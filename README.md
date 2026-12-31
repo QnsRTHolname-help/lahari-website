@@ -8,6 +8,7 @@ Next.js 16 on Cloudflare Workers (`@opennextjs/cloudflare`), with D1 and R2. The
 npm install
 npx playwright install chromium
 npm run db:migrate      # create the local D1 tables
+npm run media:load      # copy the starter photos into local R2
 npm run dev             # http://localhost:3000
 ```
 
@@ -18,6 +19,17 @@ npm run dev             # http://localhost:3000
 | `npm run deploy` | Build, migrate the remote D1 and deploy |
 
 OpenNext warns that Windows is not fully supported. Production builds run on Linux at Cloudflare.
+
+## Starter content
+
+The migrations fill an empty database with invented content, all marked as placeholder. Photos are in `media/photos`, and `media/photos.json` records the source, author and licence of each.
+
+| Command | What it does |
+|---|---|
+| `npm run placeholders` | List the rows still using starter content (add `-- --remote` for the live database) |
+| `npm run media:load -- --remote` | Copy the starter photos into the live R2 bucket, once, after the bucket exists |
+
+A row stays listed while it is flagged `is_placeholder` or uses a `stock-` photo. The launch check needs an empty list.
 
 ## One-time Cloudflare setup
 
