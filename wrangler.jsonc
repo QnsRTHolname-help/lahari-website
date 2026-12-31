@@ -14,5 +14,7 @@
     }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "lahari-media" }],
+  // Per visitor address, in memory at Cloudflare. High on purpose: many phones share one address.
+  "ratelimits": [{ "name": "PUBLIC_LIMIT", "namespace_id": "8201", "simple": { "limit": 300, "period": 60 } }],
   "observability": { "enabled": true }
 }
