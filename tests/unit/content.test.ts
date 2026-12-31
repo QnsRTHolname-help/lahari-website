@@ -5,9 +5,12 @@ import { freshDatabase } from "./database";
 type Licence = { source: string; author: string; licence: string };
 
 let database: Awaited<ReturnType<typeof freshDatabase>>;
+// Read before any test changes the rows.
+let starterPhotos: string[];
 
 beforeAll(async () => {
   database = await freshDatabase();
+  starterPhotos = await referencedPhotos();
 });
 
 afterAll(async () => {
@@ -21,7 +24,7 @@ async function rows<T = Record<string, unknown>>(sql: string): Promise<T[]> {
 async function referencedPhotos(): Promise<string[]> {
   const found = await rows<{ photo: string }>(
     `SELECT photo FROM categories UNION SELECT photo FROM project_photos
-     UNION SELECT photo FROM products UNION SELECT photo FROM services`,
+     UNION SELECT photo FROM products UNION SELECT photo FROM product_photos UNION SELECT photo FROM services`,
   );
   return found.map((row) => row.photo).sort();
 }
@@ -66,7 +69,6 @@ describe("starter content", () => {
     );
     expect(await rows("SELECT * FROM placeholders WHERE table_name <> 'settings'")).toHaveLength(total);
     expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual([
-      { label: "whatsapp_number" },
       { label: "tagline" },
       { label: "intro" },
     ]);
@@ -98,7 +100,7 @@ describe("starter content", () => {
 
 describe("photos", () => {
   test("every referenced photo exists at 800 and 1600 px", async () => {
-    const photos = await referencedPhotos();
+    const photos = starterPhotos;
     expect(photos.length).toBeGreaterThan(0);
     for (const photo of photos) {
       for (const width of [800, 1600]) {
@@ -109,9 +111,9 @@ describe("photos", () => {
     }
   });
 
-  test("every referenced photo has a licence record, with no unused records", async () => {
+  test("every referenced photo has a licence record, with no unused records", () => {
     const records = manifest();
-    expect(Object.keys(records).sort()).toEqual(await referencedPhotos());
+    expect(Object.keys(records).sort()).toEqual(starterPhotos);
     for (const [photo, record] of Object.entries(records)) {
       expect(record.source, photo).toMatch(/^https:\/\/(unsplash\.com\/photos|www\.pexels\.com\/photo)\//);
       expect(record.author, photo).not.toBe("");

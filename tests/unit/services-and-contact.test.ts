@@ -24,12 +24,17 @@ test("leaves out a hidden service", async () => {
   expect((await listServices(database.db)).map((s) => s.name)).not.toContain("Renovation");
 });
 
-test("gives no contact details until real ones are saved", async () => {
+test("gives the client's own phone, address and map link", async () => {
+  await expect(readContactDetails(database.db)).resolves.toEqual({
+    phone: { href: "tel:+918310084646", label: "+91 83100 84646" },
+    address: "1st Floor, Smart City Complex, Thiruvail, Vamanjoor, Mangaluru, Karnataka 575028",
+    mapUrl: expect.stringMatching(/^https:\/\/www\.google\.com\/maps\//),
+  });
+});
+
+test.each(["PLACEHOLDER", ""])("gives no contact details when they are %j", async (value) => {
+  await database.db.prepare("UPDATE settings SET value = ? WHERE key IN ('phone', 'address', 'map_url')").bind(value).run();
   await expect(readContactDetails(database.db)).resolves.toEqual({ phone: null, address: null, mapUrl: null });
-  await database.db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('address', 'PLACEHOLDER')").run();
-  expect((await readContactDetails(database.db)).address).toBeNull();
-  await database.db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('phone', '910000000000')").run();
-  expect((await readContactDetails(database.db)).phone).toEqual({ href: "tel:+910000000000", label: "+91 00000 00000" });
 });
 
 test("refuses unsafe or malformed details", () => {
