@@ -12,7 +12,7 @@ type Props = {
   priority?: boolean;
 };
 
-/** A photo with the site's two cut corners. The cut shrinks on small photos. */
+/** A photo with the site's soft corners. */
 export function PhotoFrame({ photo, alt, sizes, className = "aspect-[4/3]", priority = false }: Props) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- photos are already resized in R2
@@ -24,7 +24,7 @@ export function PhotoFrame({ photo, alt, sizes, className = "aspect-[4/3]", prio
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       decoding="async"
-      className={`cut block w-full bg-linen object-cover [--cut:min(2rem,14%)] ${className}`}
+      className={`cut block w-full bg-linen object-cover [--cut:1.375rem] ${className}`}
     />
   );
 }
