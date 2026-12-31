@@ -25,8 +25,10 @@ function place(shape: readonly (readonly [number, number])[]): CSSProperties {
   };
 }
 
+type Props = { title: string; text: string; button: string; photos: string[] };
+
 // One photo per category. With fewer categories the photos repeat.
-export function Intro({ title, text, photos }: { title: string; text: string; photos: string[] }) {
+export function Intro({ title, text, button, photos }: Props) {
   return (
     <section className={styles.intro} data-testid="intro">
       <div className={styles.pieces} aria-hidden="true">
@@ -41,7 +43,7 @@ export function Intro({ title, text, photos }: { title: string; text: string; ph
       <Container className={styles.words}>
         <h1 className="max-w-[14ch] font-display text-[2.75rem] leading-none text-balance lg:text-7xl">{title}</h1>
         <p className="mt-4">{text}</p>
-        <ButtonLink href="#categories" className="mt-6">See categories</ButtonLink>
+        <ButtonLink href="#categories" className="mt-6">{button}</ButtonLink>
       </Container>
     </section>
   );

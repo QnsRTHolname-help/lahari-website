@@ -55,7 +55,7 @@ test("uses the current price, and lists products no longer on sale", () => {
 });
 
 test("the order message lists name, tag, quantity and price, then the total", () => {
-  expect(orderMessage([{ product: sofa, quantity: 3 }, { product: chair, quantity: 1 }])).toBe(
+  expect(orderMessage("Hi, I am interested in these products:", [{ product: sofa, quantity: 3 }, { product: chair, quantity: 1 }])).toBe(
     "Hi, I am interested in these products:\n" +
       "1. Green velvet sofa (SOFA-001), quantity: 3, price: ₹42,000 each, ₹1,26,000\n" +
       "2. Wooden side chair (CHAIR-001), quantity: 1, price: ₹4,500\n" +
