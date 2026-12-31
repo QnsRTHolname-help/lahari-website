@@ -43,6 +43,12 @@ export type ContactDetails = {
   mapUrl: string | null;
 };
 
+// The words and photos listed in lib/page-content.ts, by key.
+export type SavedContent = {
+  values: Record<string, string>;
+  samples: string[]; // keys whose words or photo nobody has replaced yet
+};
+
 export type StatTotals = { visits: number; pageViews: number; addToCart: number; whatsappClicks: number };
 export type AdminStats = {
   today: StatTotals;
@@ -62,6 +68,7 @@ export type AdminStats = {
  *   PUT    /{resource}/order   { ids } -> { ok: true }. The ids of one kind's categories, one
  *                              category's products or works, or all services
  *   GET, PATCH /contact        -> { contact }
+ *   GET, PATCH /content        any part of values -> SavedContent
  *   GET    /stats              -> AdminStats
  *   POST   /photos             form data "small" (800 px WebP) and "large" (1600 px WebP) -> 201 { photo }
  * Any failure: { error, fields? } with 400, 401, 403, 404, 409, 413, 415 or 429.
