@@ -7,7 +7,7 @@ import { Wordmark } from "./wordmark";
 
 export function SiteHeader({ name, chatHref }: { name: string; chatHref: string }) {
   return (
-    <header className="sticky top-0 z-10 bg-cream">
+    <header className="sticky top-0 z-10 bg-cream" style={{ viewTransitionName: "site-header" }}>
       <Container className="flex h-18 items-center justify-between gap-4 lg:h-22">
         <Wordmark name={name} />
         <nav aria-label="Main" className="hidden lg:block">
