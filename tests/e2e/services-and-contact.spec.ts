@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("a service opens in place and offers its own WhatsApp enquiry", async ({ page }) => {
   await page.goto("/services");
-  const card = page.getByRole("listitem").filter({ hasText: "Renovation" });
+  const card = page.getByRole("main").getByRole("listitem").filter({ hasText: "Renovation" });
   const link = card.getByRole("link", { name: /WhatsApp/ });
   const panel = card.locator("[inert]");
   await expect(panel).toHaveCount(1); // closed content is out of reach
@@ -65,7 +65,7 @@ test("the contact form checks each card, keeps answers on Back and ends in Whats
 
 test("contact shows no invented details", async ({ page }) => {
   await page.goto("/contact");
-  await expect(page.getByRole("link", { name: "Chat on WhatsApp" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Chat on WhatsApp" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Call: number coming soon" })).toBeDisabled();
   await expect(page.getByText("Address coming soon.")).toBeVisible();
 });
