@@ -56,7 +56,7 @@ export function Dashboard() {
               {TOTALS.map(([key, label]) => (
                 <div key={key} className="flex flex-col-reverse justify-end cut bg-linen p-4">
                   <dt>{label}</dt>
-                  <dd className="text-[2.5rem] leading-11 font-semibold">{number.format(data[period][key])}</dd>
+                  <dd className="font-display text-5xl leading-12 font-semibold lining-nums">{number.format(data[period][key])}</dd>
                 </div>
               ))}
             </dl>
@@ -88,6 +88,15 @@ export function Dashboard() {
 function VisitorChart({ days }: { days: AdminStats["days"] }) {
   const [picked, setPicked] = useState<number | null>(null);
   if (days.length === 0) return null;
+
+  if (days.every(({ visits }) => visits === 0)) {
+    return (
+      <section aria-label="Visitors each day">
+        <h2 className="text-[1.75rem] leading-9">Visitors each day</h2>
+        <p>No visitors in the last {days.length} days.</p>
+      </section>
+    );
+  }
 
   const last = days.length - 1;
   const index = Math.min(picked ?? last, last);
