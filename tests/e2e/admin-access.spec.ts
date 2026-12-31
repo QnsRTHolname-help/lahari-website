@@ -23,7 +23,7 @@ function photoForm(small = "stock-kitchen-800", large = "stock-kitchen-1600") {
 
 async function everything(request: APIRequestContext): Promise<string> {
   const headers = await signedIn(request);
-  const answers = await Promise.all([...LISTS, "contact"].map((name) => request.get(`${API}/${name}`, { headers })));
+  const answers = await Promise.all([...LISTS, "contact", "content"].map((name) => request.get(`${API}/${name}`, { headers })));
   for (const answer of answers) expect(answer.status()).toBe(200);
   return JSON.stringify(await Promise.all(answers.map((answer) => answer.json())));
 }
@@ -48,7 +48,7 @@ test("a visitor who is not signed in cannot read or change any admin data", asyn
   for (const [name, login] of Object.entries(logins)) {
     const headers = { ...login, Origin: SITE };
     const calls = [
-      ...[...LISTS, "contact", "stats"].map((path) => request.get(`${API}/${path}`, { headers })),
+      ...[...LISTS, "contact", "content", "stats"].map((path) => request.get(`${API}/${path}`, { headers })),
       ...LISTS.flatMap((path) => [
         request.post(`${API}/${path}`, { headers, data: sofa }),
         request.patch(`${API}/${path}/1`, { headers, data: { visible: false } }),
@@ -56,6 +56,7 @@ test("a visitor who is not signed in cannot read or change any admin data", asyn
         request.put(`${API}/${path}/order`, { headers, data: { ids: [2, 1] } }),
       ]),
       request.patch(`${API}/contact`, { headers, data: { siteName: "Hacked" } }),
+      request.patch(`${API}/content`, { headers, data: { tagline: "Hacked" } }),
       request.post(`${API}/photos`, { headers, multipart: photoForm() }),
     ];
     for (const answer of await Promise.all(calls)) {
@@ -167,4 +168,15 @@ test("public endpoints stop answering a flood", async ({ request }) => {
     for (const answer of batch) statuses.add(answer.status());
   }
   expect([...statuses].sort()).toEqual([200, 429]);
+});
+
+test("nothing public links to or names the admin panel", async ({ request }) => {
+  const found = new Set(["/", "/robots.txt", "/sitemap.xml", "/not-a-page"]);
+  // The set grows while it is read, so every page linked from another is visited too.
+  for (const path of found) {
+    const body = await (await request.get(path)).text();
+    expect(body, path).not.toMatch(/\/admin\b/);
+    for (const [, href] of body.matchAll(/<a\b[^>]*?\bhref="(\/[^"#?]*)/g)) found.add(href);
+    for (const [, address] of body.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)) found.add(address || "/");
+  }
 });
