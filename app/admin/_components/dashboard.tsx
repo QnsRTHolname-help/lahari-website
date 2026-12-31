@@ -37,7 +37,7 @@ export function Dashboard() {
       {error && <LoadFailed message={error} onRetry={retry} />}
       {!error && !data && <p role="status">Loading…</p>}
       {data && (
-        <div className="grid gap-10">
+        <div className="grid gap-6">
           <section aria-label="Totals" className="grid gap-4">
             <div role="group" aria-label="Period" className="flex gap-2">
               {PERIODS.map(([key, label]) => (
@@ -54,7 +54,7 @@ export function Dashboard() {
             </div>
             <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {TOTALS.map(([key, label]) => (
-                <div key={key} className="flex flex-col-reverse justify-end cut bg-linen p-4">
+                <div key={key} className="flex flex-col-reverse justify-end glass rounded-3xl p-4">
                   <dt>{label}</dt>
                   <dd className="font-display text-5xl leading-12 font-semibold lining-nums">{number.format(data[period][key])}</dd>
                 </div>
@@ -67,7 +67,7 @@ export function Dashboard() {
 
           <VisitorChart days={data.days} />
 
-          <div className="grid gap-10 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2">
             <Ranking
               title="Popular pages"
               empty="No page views yet."
@@ -91,7 +91,7 @@ function VisitorChart({ days }: { days: AdminStats["days"] }) {
 
   if (days.every(({ visits }) => visits === 0)) {
     return (
-      <section aria-label="Visitors each day">
+      <section aria-label="Visitors each day" className="glass rounded-[2rem] p-5">
         <h2 className="text-[1.75rem] leading-9">Visitors each day</h2>
         <p>No visitors in the last {days.length} days.</p>
       </section>
@@ -116,7 +116,7 @@ function VisitorChart({ days }: { days: AdminStats["days"] }) {
   }
 
   return (
-    <section aria-labelledby="chart-title">
+    <section aria-labelledby="chart-title" className="glass rounded-[2rem] p-5">
       <h2 id="chart-title" className="text-[1.75rem] leading-9">
         Visitors each day
       </h2>
@@ -174,7 +174,7 @@ function VisitorChart({ days }: { days: AdminStats["days"] }) {
 function Ranking({ title, rows, empty }: { title: string; rows: { key: string; label: string; views: number }[]; empty: string }) {
   const most = Math.max(...rows.map(({ views }) => views), 1);
   return (
-    <section aria-label={title}>
+    <section aria-label={title} className="glass rounded-[2rem] p-5">
       <h2 className="text-[1.75rem] leading-9">{title}</h2>
       <p className="mb-3 text-cocoa">Views in the last 30 days</p>
       {rows.length === 0 && <p>{empty}</p>}

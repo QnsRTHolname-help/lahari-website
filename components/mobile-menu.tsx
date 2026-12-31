@@ -23,9 +23,9 @@ export function MobileMenu({ items, children }: { items: NavItem[]; children: Re
       <button type="button" className={buttonClass("secondary", "max-sm:px-4")} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         Menu
       </button>
-      <dialog ref={dialog} className="menu" aria-label="Menu">
-        <div className="flex min-h-full flex-col px-6 pb-8">
-          <div className="flex h-18 items-center justify-end">
+      <dialog ref={dialog} className="menu" aria-label="Menu" onClick={(event) => event.target === dialog.current && close()}>
+        <div className="px-6 pb-6">
+          <div className="-mr-4 flex h-15 items-center justify-end">
             <button type="button" className={buttonClass("secondary")} onClick={close}>
               Close
             </button>
@@ -35,7 +35,7 @@ export function MobileMenu({ items, children }: { items: NavItem[]; children: Re
               <NavLinks items={items} className="menu-link" onNavigate={close} />
             </ul>
           </nav>
-          <div className="mt-auto pt-8" onClick={close}>
+          <div className="pt-6" onClick={close}>
             {children}
           </div>
         </div>

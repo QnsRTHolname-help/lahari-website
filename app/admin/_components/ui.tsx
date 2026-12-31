@@ -7,7 +7,7 @@ const BUTTON_STYLES = {
   primary: buttonClass("primary"),
   secondary: buttonClass("secondary"),
   // The site has no button for deleting, so only the colour is set here.
-  danger: buttonClass("secondary", "text-cream [--fill:var(--color-error)] hover:[--fill:var(--color-error)]"),
+  danger: buttonClass("secondary", "text-cream [--edge:var(--glass-edge-tinted)] [--fill:var(--color-error)] hover:[--fill:var(--color-error)]"),
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -19,14 +19,14 @@ export function Button({ variant = "secondary", compact = false, className = "",
   return (
     <button
       type={type}
-      className={`${BUTTON_STYLES[variant]} ${compact ? "min-h-12 min-w-12 px-3 [--cut:0.625rem]" : ""} ${className}`}
+      className={`${BUTTON_STYLES[variant]} ${compact ? "min-h-12 min-w-12 px-3" : ""} ${className}`}
       {...props}
     />
   );
 }
 
 export function Badge({ children }: { children: ReactNode }) {
-  return <span className="bg-linen px-2 whitespace-nowrap text-cocoa">{children}</span>;
+  return <span className="rounded-full bg-linen px-3 whitespace-nowrap text-cocoa">{children}</span>;
 }
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
@@ -40,7 +40,7 @@ export function PageTitle({ title, children }: { title: string; children?: React
 
 export function ErrorNote({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="border-2 border-error p-3 text-error">
+    <p role="alert" className="rounded-2xl border-2 border-error bg-cream p-3 text-error">
       {children}
     </p>
   );
@@ -58,7 +58,7 @@ export function LoadFailed({ message, onRetry }: { message: string; onRetry: () 
 type DialogProps = { title: string; onClose: () => void; children: ReactNode; full?: boolean };
 
 // The browser's own dialog keeps keyboard focus inside and closes on Escape.
-// "full" fills a phone screen, for forms.
+// "full" fills a phone screen, for forms, and stays solid so they are easy to read.
 export function Dialog({ title, onClose, children, full = false }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -78,10 +78,10 @@ export function Dialog({ title, onClose, children, full = false }: DialogProps) 
         event.preventDefault();
         onClose();
       }}
-      className={`m-auto bg-cream text-ink backdrop:bg-ink/60 ${
+      className={`m-auto text-ink backdrop:bg-ink/60 ${
         full
-          ? "h-dvh max-h-none w-full max-w-none sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl"
-          : "w-[calc(100%-2rem)] max-w-md"
+          ? "h-dvh max-h-none w-full max-w-none bg-cream sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-[2rem]"
+          : "glass-float w-[calc(100%-2rem)] max-w-md rounded-[2rem]"
       }`}
     >
       {children}
