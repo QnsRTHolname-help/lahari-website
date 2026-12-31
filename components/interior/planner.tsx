@@ -116,7 +116,7 @@ export function Planner({ text, places, number }: Props) {
           >
             <span style={{ transform: `scaleX(${Math.min(1, (step + 1) / STEPS.length)})` }} />
           </div>
-          <p className="mt-2 quiet">{name ? count : text.budget_ready_title}</p>
+          <p className="mt-2 quiet">{name ? count : "Summary"}</p>
 
           <div key={step} className="planner-screen" style={{ "--from": back ? "-2rem" : "2rem" } as CSSProperties}>
             <h3 ref={focus} tabIndex={-1} className="heading">

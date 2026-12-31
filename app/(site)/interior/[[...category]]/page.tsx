@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Planner } from "../../../../components/interior/planner";
 import { Works } from "../../../../components/interior/works";
-import { serif } from "../../../../components/serif";
 import { plannerPlaces, MOVED_ROOMS } from "../../../../lib/interior";
 import { loadInteriorPage } from "../../../../lib/interior-page";
 import { getSeoSite, pageMetadata } from "../../../../lib/seo";
@@ -36,7 +35,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Interior(props: Props) {
   const { text, rooms, works, whatsappNumber } = await getPage(props);
   return (
-    <div className={`interior ${serif.variable}`}>
+    <div className="interior">
       <Works text={text} rooms={rooms} works={works} siteName={(await getSeoSite()).name} />
       <Planner text={text} places={plannerPlaces(text)} number={whatsappNumber} />
     </div>

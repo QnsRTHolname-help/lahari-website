@@ -1,37 +1,5 @@
-/* The look of Qns's PC version. Everything is under .interior, so it cannot reach other pages. */
+/* From Qns's PC version. Colours, "page" and "cut" are the site's own, in app/globals.css. */
 .interior {
-  --color-cream: #f6f1e7;
-  --color-linen: #ece5d5;
-  --color-sand: #d8cdb8;
-  --color-ink: #1c1a17; /* charcoal */
-  --color-cocoa: #55483b;
-  --color-clay: #6b4a32; /* walnut */
-  --color-clay-deep: #533825;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  background: var(--color-cream);
-  color: var(--color-ink);
-  font-size: 1.125rem;
-  line-height: 2rem;
-
-  .page {
-    width: 100%;
-    max-width: 75rem;
-    margin-inline: auto;
-    padding-inline: 1.5rem;
-  }
-
-  /* The one shape: a rectangle with two opposite corners cut. Size with --cut. */
-  .cut {
-    clip-path: polygon(
-      var(--cut, 1rem) 0,
-      100% 0,
-      100% calc(100% - var(--cut, 1rem)),
-      calc(100% - var(--cut, 1rem)) 100%,
-      0 100%,
-      0 var(--cut, 1rem)
-    );
-  }
-
   .press {
     transition: transform 150ms var(--ease-out);
   }
@@ -43,7 +11,7 @@
   .display,
   .big,
   .heading {
-    font-family: var(--font-cormorant), ui-serif, serif;
+    font-family: var(--font-display);
     font-weight: 600;
     text-wrap: balance;
   }
@@ -52,7 +20,7 @@
     font-size: clamp(2.5rem, min(max(3.5rem, 15vw), 18svh), 8rem);
     line-height: 0.98;
     letter-spacing: -0.015em;
-    animation: rise 600ms var(--ease-out) both;
+    animation: interior-rise 600ms var(--ease-out) both;
   }
 
   .big {
@@ -71,17 +39,12 @@
   }
 }
 
-@keyframes rise {
+@keyframes interior-rise {
   from {
     translate: 0 1rem;
   }
 }
 
-@media (min-width: 64rem) {
-  .interior .page {
-    padding-inline: 2rem;
-  }
-}
 .rooms-bar {
   position: sticky;
   top: 0;
@@ -191,7 +154,7 @@
 
 .work-name {
   margin-top: 1rem;
-  font-family: var(--font-cormorant), ui-serif, serif;
+  font-family: var(--font-display);
   font-size: 2.25rem;
   font-weight: 600;
   line-height: 1.1;
@@ -202,6 +165,10 @@
   background: var(--color-linen);
   padding: 2rem 1.5rem;
   animation: card-in 500ms var(--ease-out) both;
+}
+
+.works-empty .room-chip:not(.room-chip-solid) {
+  background: var(--color-cream);
 }
 
 @media (min-width: 48rem) {
@@ -306,6 +273,10 @@
   scroll-margin-top: 4rem;
 }
 
+.planner .big {
+  font-size: clamp(3rem, 8vw, 4.5rem);
+}
+
 .planner-inner {
   max-width: 40rem;
   overflow-x: clip;
@@ -343,7 +314,7 @@
 }
 
 .planner-screen h3 {
-  font-family: var(--font-cormorant), ui-serif, serif;
+  font-family: var(--font-display);
   font-weight: 600;
 }
 
@@ -382,7 +353,7 @@
 .counter output,
 .budget output {
   display: block;
-  font-family: var(--font-cormorant), ui-serif, serif;
+  font-family: var(--font-display);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;

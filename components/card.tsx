@@ -7,7 +7,7 @@ type Props = {
   photo: string;
   sizes: string;
   href?: string;
-  /** Sits in the photo's edge like a key in a joint, for example a price. */
+  /** Sits in the corner of the photo, for example a price. */
   badge?: string;
   /** Anything under the title: a description, or an Add button. */
   children?: ReactNode;
@@ -20,7 +20,7 @@ export function Card({ title, photo, sizes, href, badge, children }: Props) {
         <PhotoFrame photo={photo} alt="" sizes={sizes} />
         {badge && <p className="badge">{badge}</p>}
       </div>
-      <h3 className="mt-4 text-xl font-semibold leading-tight">
+      <h3 className="mt-4 text-title font-semibold">
         {href ? (
           <Link href={href} className="card-link">
             {title}

@@ -11,6 +11,8 @@ UPDATE projects SET sort_order = 1, category_id = (SELECT id FROM categories WHE
   WHERE category_id = (SELECT id FROM categories WHERE kind = 'interior' AND slug = 'dining-area' AND is_placeholder = 1);
 DELETE FROM categories WHERE kind = 'interior' AND slug = 'dining-area' AND is_placeholder = 1;
 
+UPDATE projects SET title = 'Light living room' WHERE title = 'Light living hall' AND is_placeholder = 1;
+
 UPDATE settings SET value = 'Interiors' WHERE key = 'interior_page_title' AND is_placeholder = 1;
 UPDATE settings SET value = 'Pick a room to see the work, then plan your own below' WHERE key = 'interior_page_text' AND is_placeholder = 1;
 UPDATE settings SET value = 'Tell us about yours and we can talk it through.' WHERE key = 'interior_empty_text' AND is_placeholder = 1;

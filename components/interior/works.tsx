@@ -51,7 +51,9 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
     if (next === slug) return;
     window.history.pushState(null, "", next ? `/interior/${next}` : "/interior");
     // From further down, start the new list at its top.
-    const top = root.current!.querySelector<HTMLElement>(".works-top")!.getBoundingClientRect().top + window.scrollY;
+    // The site header comes back on the way up, so leave room for it.
+    const header = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
+    const top = root.current!.querySelector<HTMLElement>(".works-top")!.getBoundingClientRect().top + window.scrollY - header;
     if (window.scrollY > top) window.scrollTo({ top, behavior: "instant" });
   };
 
@@ -92,9 +94,10 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
               <li key={work.id} style={{ "--i": Math.min(i, 3) } as CSSProperties}>
                 {/* A link to the large photo, so it still opens without JavaScript. */}
                 <a href={photoUrl(work.photos[0], 1600)} className="work press" aria-haspopup="dialog" onClick={(event) => view(event, work)}>
-                  <span className="work-photo cut" data-mask>
+                  <span className="work-photo cut">
                     {/* eslint-disable-next-line @next/next/no-img-element -- already resized on upload; no image service */}
                     <img
+                      data-mask
                       src={photoUrl(work.photos[0], 800)}
                       srcSet={photoSrcSet(work.photos[0])}
                       sizes="(min-width: 768px) 560px, 100vw"

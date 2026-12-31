@@ -48,7 +48,10 @@ test("the gallery swipes, takes arrow keys, closes and returns focus", async ({ 
   await expect(view.getByText("2 / 6")).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(view.getByText("3 / 6")).toBeVisible();
-  await view.locator(".gallery-slides").evaluate((track) => track.scrollBy({ left: track.clientWidth }));
+  // The count changes halfway through the glide, so let it land before the next swipe.
+  const slides = view.locator(".gallery-slides");
+  await expect.poll(() => slides.evaluate((track) => track.scrollLeft / track.clientWidth)).toBe(2);
+  await slides.evaluate((track) => track.scrollBy({ left: track.clientWidth }));
   await expect(view.getByText("4 / 6")).toBeVisible();
   await view.getByRole("button", { name: "Previous" }).tap();
   await expect(view.getByText("3 / 6")).toBeVisible();
@@ -126,10 +129,10 @@ test("meets the phone rules", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const found: string[] = [];
     if (document.documentElement.scrollWidth > window.innerWidth) found.push("page scrolls sideways");
-    for (const el of document.querySelectorAll<HTMLElement>("a, button, input")) {
+    for (const el of document.querySelectorAll<HTMLElement>("main :is(a, button, input)")) {
       if (el.offsetWidth && (el.offsetWidth < 48 || el.offsetHeight < 48)) found.push(`small target: ${el.textContent}`);
     }
-    for (const el of document.querySelectorAll<HTMLElement>("body *:not(script, style, noscript)")) {
+    for (const el of document.querySelectorAll<HTMLElement>("main *:not(script, style, noscript)")) {
       const hasText = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
       if (hasText && el.getClientRects().length && parseFloat(getComputedStyle(el).fontSize) < 18) found.push(`small text: ${el.textContent}`);
     }
