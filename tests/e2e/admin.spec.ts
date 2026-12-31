@@ -121,6 +121,7 @@ test("a category with products inside can't be deleted", async ({ page }) => {
 
 test("contact details are checked, tidied and saved", async ({ page }) => {
   await page.goto("/admin/contact");
+  await expect(page.getByLabel("WhatsApp number")).toHaveValue("918310084646");
   await page.getByLabel("WhatsApp number").fill("123");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByLabel("WhatsApp number")).toBeFocused();
@@ -130,7 +131,7 @@ test("contact details are checked, tidied and saved", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("WhatsApp number")).toHaveValue("919876543210");
 
-  await page.getByLabel("WhatsApp number").fill("");
+  await page.getByLabel("WhatsApp number").fill("918310084646");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Contact details saved.")).toBeVisible();
 });

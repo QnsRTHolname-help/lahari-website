@@ -77,7 +77,6 @@ describe("starter content", () => {
       { label: "home_story_photo" },
       { label: "intro" },
       { label: "tagline" },
-      { label: "whatsapp_number" },
     ]));
     for (const table of ["categories", "projects", "products", "services"]) {
       await expect(rows(`SELECT id FROM ${table} WHERE is_placeholder = 0`)).resolves.toEqual([]);
