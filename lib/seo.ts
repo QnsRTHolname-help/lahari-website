@@ -3,7 +3,9 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { headers } from "next/headers";
 import { cache } from "react";
 import { listCategories } from "./content";
+import { productPath } from "./links";
 import { photoUrl } from "./photos";
+import { listProducts } from "./products";
 import { readSetting } from "./settings";
 import { getSite } from "./site";
 
@@ -73,11 +75,16 @@ export function businessJsonLd(site: Site) {
 const PAGES = ["/", "/interior", "/furniture", "/furniture/products", "/services", "/contact"];
 
 export async function sitemapEntries(db: D1Database, origin: string): Promise<MetadataRoute.Sitemap> {
-  const [interior, furniture] = await Promise.all([listCategories(db, "interior"), listCategories(db, "furniture")]);
+  const [interior, furniture, products] = await Promise.all([
+    listCategories(db, "interior"),
+    listCategories(db, "furniture"),
+    listProducts(db),
+  ]);
   const paths = [
     ...PAGES,
     ...interior.map((category) => `/interior/${category.slug}`),
     ...furniture.map((category) => `/furniture/${category.slug}`),
+    ...products.map(productPath),
   ];
   return paths.map((path) => ({ url: new URL(path, origin).href }));
 }

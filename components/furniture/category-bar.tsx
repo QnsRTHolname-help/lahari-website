@@ -1,0 +1,36 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { chipClass } from "../button";
+
+export function CategoryBar({ categories }: { categories: { slug: string; name: string }[] }) {
+  const list = useRef<HTMLUListElement>(null);
+  const current = usePathname().split("/")[2];
+
+  // Brings the chosen category into view inside the bar, without moving the page.
+  useEffect(() => {
+    const bar = list.current;
+    const link = bar?.querySelector<HTMLElement>("[data-current]");
+    if (bar && link) bar.scrollLeft = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
+  }, [current]);
+
+  return (
+    <nav aria-label="Furniture categories">
+      <ul ref={list} className="relative -mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
+        {[{ slug: "products", name: "All Products" }, ...categories].map(({ slug, name }) => {
+          const chosen = slug === current;
+          return (
+            <li key={slug} className="shrink-0">
+              <Link href={`/furniture/${slug}`} aria-current={chosen ? "true" : undefined}
+                data-current={chosen ? "" : undefined} className={chipClass()}>
+                {name}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

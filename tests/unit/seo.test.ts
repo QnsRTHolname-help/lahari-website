@@ -49,7 +49,8 @@ describe("sitemapEntries", () => {
     expect(urls).toContain("https://example.com/");
     expect(urls).toContain("https://example.com/interior/kitchen");
     expect(urls).toContain("https://example.com/furniture/beds");
-    expect(urls).not.toContain("https://example.com/furniture/sofas");
+    expect(urls).toContain("https://example.com/furniture/beds/bed-001");
+    expect(urls.some((url) => url.includes("/furniture/sofas"))).toBe(false);
     expect(urls.some((url) => /admin|cart/.test(url))).toBe(false);
   });
 });
