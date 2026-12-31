@@ -5,15 +5,15 @@ import { cache } from "react";
 import { listCategories } from "./content";
 import { photoUrl } from "./photos";
 import { readSetting } from "./settings";
+import { getSite } from "./site";
 
 export type Site = { name: string; origin: string };
 
 // The "site_url" setting is the final domain. Until it is set, the address being visited is used.
-export const getSite = cache(async (): Promise<Site> => {
+export const getSeoSite = cache(async (): Promise<Site> => {
   const host = (await headers()).get("host") ?? "localhost";
   const { env } = await getCloudflareContext({ async: true });
-  const [name, siteUrl] = await Promise.all([readSetting(env.DB, "site_name"), readSetting(env.DB, "site_url")]);
-  if (name === null) throw new Error("Missing setting: site_name");
+  const [{ name }, siteUrl] = await Promise.all([getSite(), readSetting(env.DB, "site_url")]);
   return { name, origin: siteOrigin(siteUrl, host) };
 });
 
@@ -36,7 +36,7 @@ type PageSeo = {
 };
 
 export async function pageMetadata(page: PageSeo): Promise<Metadata> {
-  return buildMetadata(await getSite(), page);
+  return buildMetadata(await getSeoSite(), page);
 }
 
 export function buildMetadata(site: Site, { title, description, path, photo, index = true }: PageSeo): Metadata {

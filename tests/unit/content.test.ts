@@ -64,7 +64,12 @@ describe("starter content", () => {
       `SELECT (SELECT COUNT(*) FROM categories) + (SELECT COUNT(*) FROM projects)
             + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services) AS total`,
     );
-    expect(await rows("SELECT * FROM placeholders")).toHaveLength(total);
+    expect(await rows("SELECT * FROM placeholders WHERE table_name <> 'settings'")).toHaveLength(total);
+    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual([
+      { label: "whatsapp_number" },
+      { label: "tagline" },
+      { label: "intro" },
+    ]);
     for (const table of ["categories", "projects", "products", "services"]) {
       await expect(rows(`SELECT id FROM ${table} WHERE is_placeholder = 0`)).resolves.toEqual([]);
     }
