@@ -103,6 +103,7 @@ export const PAGES = pages({
       services_text: long("Text under the heading", "Tap a service to read more."),
       services_empty_text: long("Shown when there are no services", "Our services will be listed here soon."),
       services_button: short("WhatsApp button on each service", "Enquire on WhatsApp"),
+      services_message: long("WhatsApp message starts with (the service name follows)", "Hi, I am interested in this service:"),
       services_search_text: long("Text under the link in Google", "See what each of our services covers, and ask about it on WhatsApp."),
     },
   },
@@ -116,6 +117,7 @@ export const PAGES = pages({
       contact_name_question: short("Question 1, name", "What is your name?"),
       contact_phone_question: short("Question 2, phone", "What is your phone number?"),
       contact_interest_question: short("Question 3, interest", "What are you interested in?"),
+      contact_other_interest: short("Question 3, last choice", "Something else"),
       contact_message_question: short("Question 4, message", "What would you like to tell us?"),
       contact_message: long("WhatsApp message starts with", "Hi, I would like to get in touch."),
       contact_search_text: long(

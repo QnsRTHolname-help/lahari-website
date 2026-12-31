@@ -36,8 +36,8 @@ describe("each card", () => {
 
 test("the WhatsApp message holds every answer, tidied", () => {
   expect(
-    contactMessage({ name: " Asha ", phone: "90000 00000", interest: "Construction", message: "Two rooms & a hall\n" }),
+    contactMessage("Hello from the site.", { name: " Asha ", phone: "90000 00000", interest: "Construction", message: "Two rooms & a hall\n" }),
   ).toBe(
-    "Hi, I would like to get in touch.\nName: Asha\nPhone: +919000000000\nInterested in: Construction\nMessage: Two rooms & a hall",
+    "Hello from the site.\nName: Asha\nPhone: +919000000000\nInterested in: Construction\nMessage: Two rooms & a hall",
   );
 });

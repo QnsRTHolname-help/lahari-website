@@ -12,6 +12,6 @@ export async function listServices(db: D1Database): Promise<Service[]> {
   return results.map(({ is_placeholder, ...row }) => ({ ...row, isPlaceholder: is_placeholder === 1 }));
 }
 
-export function serviceMessage(name: string): string {
-  return `Hi, I am interested in this service: ${name}.`;
+export function serviceMessage(opening: string, name: string): string {
+  return `${opening} ${name}.`;
 }

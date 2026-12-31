@@ -7,7 +7,7 @@ export type ServiceCard = {
   id: number; name: string; description: string; photo: string; isPlaceholder: boolean; enquiryLink: string;
 };
 
-function Card({ service, eager }: { service: ServiceCard; eager: boolean }) {
+function Card({ service, buttonText, eager }: { service: ServiceCard; buttonText: string; eager: boolean }) {
   const [open, setOpen] = useState(false);
   const panel = useId();
   return (
@@ -53,7 +53,7 @@ function Card({ service, eager }: { service: ServiceCard; eager: boolean }) {
             rel="noopener noreferrer"
             className="mx-4 mb-4 flex min-h-12 items-center justify-center rounded-lg bg-ink px-4 text-cream"
           >
-            Enquire on WhatsApp<span className="sr-only"> about {service.name}</span>
+            {buttonText}<span className="sr-only"> about {service.name}</span>
           </a>
         </div>
       </div>
@@ -61,10 +61,12 @@ function Card({ service, eager }: { service: ServiceCard; eager: boolean }) {
   );
 }
 
-export function ServiceCards({ services }: { services: ServiceCard[] }) {
+export function ServiceCards({ services, buttonText }: { services: ServiceCard[]; buttonText: string }) {
   return (
     <ul className="grid items-start gap-6 md:grid-cols-2">
-      {services.map((service, index) => <Card key={service.id} service={service} eager={index === 0} />)}
+      {services.map((service, index) => (
+        <Card key={service.id} service={service} buttonText={buttonText} eager={index === 0} />
+      ))}
     </ul>
   );
 }
