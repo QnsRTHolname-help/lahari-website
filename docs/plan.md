@@ -12,6 +12,7 @@ Read "Decisions" plus the one step you are working on. Create a folder for a ste
 | Hosting | Cloudflare Workers through `@opennextjs/cloudflare` | Cloudflare now suggests vinext first, but it is still beta |
 | Deploys | Cloudflare builds from GitHub, on Linux | OpenNext does not fully support Windows builds |
 | Data | Cloudflare D1, with prepared statements | A few small tables; no ORM needed |
+| Backup copy | Neon (Postgres). A scheduled job copies D1 to it; the site never reads from Neon. Built in step 11 | Chosen by the user, as a second copy just in case |
 | Images | R2. The admin's browser resizes each upload to 800 px and 1600 px WebP | No paid image service |
 | Admin login | Cloudflare Access, email one-time code. The app also verifies the Access token | No passwords to store or leak |
 | Cart and calculator answers | Browser `localStorage` | No customer accounts or customer data on the server |
@@ -145,7 +146,7 @@ Done when: test visits match the totals shown, admin pages and known bots are no
 
 - Review the login checks, input validation, file uploads, database queries and public endpoints, and fix what is found.
 - Add security headers, a content security policy and rate limits on public writes.
-- Set up database backup and practise one restore.
+- Set up a scheduled copy of D1 to Neon, and practise one restore. The connection string is a Cloudflare secret, never in the repository.
 
 Done when: no critical or high findings remain, security headers are live, and a restore has been tested.
 
