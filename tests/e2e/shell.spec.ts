@@ -73,6 +73,17 @@ test("the shell passes the contrast, text and tap-size rules", async ({ page }) 
   await expectReadable(page);
 });
 
+for (const path of ["/furniture", "/furniture/products", "/furniture/sofas/sofa-001", "/cart"]) {
+  test(`${path} passes the contrast, text and tap-size rules`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("lahari-cart", '[{"id":1,"quantity":2}]'));
+    await page.goto(path);
+    if (path === "/cart") await expect(page.getByTestId("cart-line")).toBeVisible();
+    await expectReadable(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expectReadable(page);
+  });
+}
+
 test("the menu opens, holds focus and closes", async ({ page }) => {
   await page.goto("/");
   const open = page.getByRole("button", { name: "Menu" });

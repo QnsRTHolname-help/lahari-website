@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { AddButton } from "../../../../../components/cart/add-button";
-import { Gallery } from "../../../../../components/furniture/gallery";
-import { SampleMark } from "../../../../../components/furniture/sample-mark";
-import { database } from "../../../../../lib/database";
-import { productPath } from "../../../../../lib/links";
-import { formatRupees } from "../../../../../lib/money";
-import { findProduct } from "../../../../../lib/products";
-
-export const dynamic = "force-dynamic";
+import { AddButton } from "../../../../../../components/cart/add-button";
+import { Container } from "../../../../../../components/container";
+import { Gallery } from "../../../../../../components/furniture/gallery";
+import { SampleMark } from "../../../../../../components/furniture/sample-mark";
+import { database } from "../../../../../../lib/database";
+import { productPath } from "../../../../../../lib/links";
+import { formatRupees } from "../../../../../../lib/money";
+import { findProduct } from "../../../../../../lib/products";
 
 type Props = { params: Promise<{ category: string; tag: string }> };
 
@@ -29,7 +28,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function ProductPage(props: Props) {
   const product = await readProduct(props);
   return (
-    <main data-product className="mx-auto grid max-w-6xl gap-8 px-5 py-6 lg:grid-cols-2 lg:py-12">
+    <Container className="py-6 lg:py-12">
+      <div data-product className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
       <Gallery photos={product.photos} name={product.name} />
       <div>
         <h1 className="text-3xl font-semibold">{product.name}</h1>
@@ -38,6 +38,7 @@ export default async function ProductPage(props: Props) {
         <p className="mt-4 max-w-prose whitespace-pre-line">{product.description}</p>
         <AddButton id={product.id} name={product.name} className="mt-6 w-full sm:w-auto sm:min-w-60" />
       </div>
-    </main>
+    </div>
+    </Container>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Photo } from "./photo";
+import { PhotoFrame } from "../photo-frame";
 
 // Swipe on a phone, or tap a small photo. The strip scrolls natively, so it works without script.
 export function Gallery({ photos, name }: { photos: string[]; name: string }) {
@@ -19,9 +19,9 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
         onScroll={({ currentTarget: bar }) => setShown(Math.round(bar.scrollLeft / bar.clientWidth))}
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
         {photos.map((photo, index) => (
-          <Photo key={photo} photo={photo} eager={index === 0} sizes="(min-width: 64rem) 36rem, 100vw"
+          <PhotoFrame key={photo} photo={photo} priority={index === 0} sizes="(min-width: 64rem) 55vw, 100vw"
             alt={photos.length > 1 ? `${name}, photo ${index + 1} of ${photos.length}` : name}
-            className="aspect-[4/3] w-full shrink-0 snap-center object-cover" />
+            className="aspect-[4/3] shrink-0 snap-center" />
         ))}
       </div>
       {photos.length > 1 && (
@@ -31,7 +31,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
               <button type="button" onClick={() => show(index)} aria-label={`Show photo ${index + 1}`}
                 aria-current={index === shown ? "true" : undefined}
                 className="block border-2 border-transparent p-0.5 aria-[current]:border-ink">
-                <Photo photo={photo} sizes="5rem" className="h-14 w-20 object-cover" />
+                <PhotoFrame photo={photo} alt="" sizes="5rem" className="h-14 max-w-20 min-w-20" />
               </button>
             </li>
           ))}

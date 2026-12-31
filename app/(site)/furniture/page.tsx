@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Intro } from "../../components/furniture/intro";
-import styles from "../../components/furniture/intro.module.css";
-import { Photo } from "../../components/furniture/photo";
-import { listCategories } from "../../lib/content";
-import { database } from "../../lib/database";
-import { readSetting } from "../../lib/settings";
+import { Intro } from "../../../components/furniture/intro";
+import styles from "../../../components/furniture/intro.module.css";
+import { ButtonLink } from "../../../components/button";
+import { Container } from "../../../components/container";
+import { PhotoFrame } from "../../../components/photo-frame";
+import { listCategories } from "../../../lib/content";
+import { database } from "../../../lib/database";
+import { readSetting } from "../../../lib/settings";
 
-export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Furniture" };
 
 export default async function FurniturePage() {
@@ -18,15 +19,15 @@ export default async function FurniturePage() {
     listCategories(db, "furniture"),
   ]);
   return (
-    <main>
+    <>
       <Intro title={title ?? "Furniture"} text={text ?? ""} photos={categories.map((category) => category.photo)} />
-      <section id="categories" aria-label="Categories" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-14">
-        <ul className="grid gap-6 sm:grid-cols-2">
+      <section id="categories" aria-label="Categories" className="scroll-mt-18 pt-14 lg:scroll-mt-22">
+        <Container>
+        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
           {categories.map(({ slug, name, photo }) => (
             <li key={slug} className={styles.card}>
               <Link href={`/furniture/${slug}`} className="block">
-                <Photo photo={photo} sizes="(min-width: 40rem) 36rem, 100vw"
-                  className="aspect-[4/3] w-full object-cover [clip-path:polygon(0_0,100%_4%,100%_100%,0_96%)]" />
+                <PhotoFrame photo={photo} alt="" sizes="(min-width: 40rem) 50vw, 100vw" />
                 <span className="flex min-h-12 items-center justify-between text-2xl font-semibold">
                   {name} <span aria-hidden="true">→</span>
                 </span>
@@ -34,11 +35,11 @@ export default async function FurniturePage() {
             </li>
           ))}
         </ul>
-        <Link href="/furniture/products"
-          className="mt-10 flex min-h-12 items-center justify-center border border-ink px-6 font-semibold">
+        <ButtonLink href="/furniture/products" variant="secondary" className="mt-10 max-sm:w-full">
           See all products
-        </Link>
+        </ButtonLink>
+        </Container>
       </section>
-    </main>
+    </>
   );
 }

@@ -10,7 +10,7 @@ CREATE TABLE product_photos (
 INSERT INTO product_photos (product_id, photo, sort_order)
 SELECT id, photo || '-detail', 1 FROM products WHERE photo LIKE 'stock-%';
 
--- Words on the furniture landing page. Draft wording until the client approves it.
-INSERT INTO settings (key, value) VALUES
-  ('furniture_title', 'Furniture for every room'),
-  ('furniture_text', 'Choose a category to see the pieces.');
+-- Words on the furniture landing page. Invented, so they count as placeholders until the client agrees them.
+INSERT INTO settings (key, value, is_placeholder) VALUES
+  ('furniture_title', 'Furniture for every room', 1),
+  ('furniture_text', 'Choose a category to see the pieces.', 1);

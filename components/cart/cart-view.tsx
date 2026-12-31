@@ -7,8 +7,9 @@ import { productPath } from "../../lib/links";
 import { formatRupees } from "../../lib/money";
 import type { Product } from "../../lib/products";
 import { whatsappLink } from "../../lib/whatsapp";
-import { Photo } from "../furniture/photo";
+import { ButtonLink, buttonClass } from "../button";
 import { SampleMark } from "../furniture/sample-mark";
+import { PhotoFrame } from "../photo-frame";
 import { changeQuantity, removeProducts, useCart } from "./use-cart";
 
 type Loaded = { ids: string; products: Product[] };
@@ -59,10 +60,7 @@ export function CartView({ whatsappNumber }: { whatsappNumber: string | null }) 
       <>
         {notice}
         <p className="mb-6">Your cart is empty.</p>
-        <Link href="/furniture/products"
-          className="inline-flex min-h-12 items-center bg-ink px-6 font-semibold text-cream">
-          See all products
-        </Link>
+        <ButtonLink href="/furniture/products">See all products</ButtonLink>
       </>
     );
   }
@@ -71,7 +69,7 @@ export function CartView({ whatsappNumber }: { whatsappNumber: string | null }) 
     return (
       <div role="alert">
         <p className="mb-6">Your cart could not be loaded. Your products are still saved.</p>
-        <button type="button" className="min-h-12 bg-ink px-6 font-semibold text-cream"
+        <button type="button" className={buttonClass()}
           onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>
           Try again
         </button>
@@ -86,9 +84,9 @@ export function CartView({ whatsappNumber }: { whatsappNumber: string | null }) 
       <ul className="divide-y divide-ink/15 border-y border-ink/15">
         {items.map(({ product, quantity }) => (
           <li key={product.id} data-testid="cart-line" className="grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3 py-5">
-            <Photo photo={product.photo} sizes="6rem" className="aspect-square w-full object-cover" />
+            <PhotoFrame photo={product.photo} alt="" sizes="6rem" className="aspect-square" />
             <div>
-              <Link href={productPath(product)} className="font-semibold underline-offset-4 hover:underline">
+              <Link href={productPath(product)} className="flex min-h-12 items-center font-semibold underline-offset-4 hover:underline">
                 {product.name}
               </Link>
               <p>{product.tag} {product.isPlaceholder && <SampleMark />}</p>
@@ -115,10 +113,9 @@ export function CartView({ whatsappNumber }: { whatsappNumber: string | null }) 
         <span>Total</span>
         <span data-testid="cart-total" className="tabular-nums">{formatRupees(cartTotal(items))}</span>
       </p>
-      <a href={whatsappLink(whatsappNumber, orderMessage(items))} target="_blank" rel="noopener noreferrer"
-        className="flex min-h-14 items-center justify-center bg-ink px-6 text-xl font-semibold text-cream">
+      <ButtonLink href={whatsappLink(whatsappNumber, orderMessage(items))} variant="whatsapp" className="btn-large w-full">
         Order / Enquiry
-      </a>
+      </ButtonLink>
       <p className="mt-3 text-center">Opens WhatsApp with your list ready to send.</p>
     </>
   );

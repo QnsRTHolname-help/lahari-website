@@ -1,6 +1,7 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { buttonClass } from "../button";
 import { flyToCart } from "./fly-to-cart";
 import { addProduct } from "./use-cart";
 
@@ -23,7 +24,7 @@ export function AddButton({ id, name, className = "" }: Props) {
   return (
     <>
       <button type="button" onClick={add} aria-label={`Add ${name} to cart`}
-        className={`min-h-12 bg-ink px-5 font-semibold text-cream active:scale-[0.97] ${className}`}>
+        className={buttonClass("primary", className)}>
         {message ?? "Add"}
       </button>
       <span role="status" className="sr-only">{message && `${name}: ${message}`}</span>

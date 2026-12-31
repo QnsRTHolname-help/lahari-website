@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ProductList } from "../../../../components/furniture/product-list";
-import { listCategories } from "../../../../lib/content";
-import { database } from "../../../../lib/database";
-import { listProducts } from "../../../../lib/products";
-
-export const dynamic = "force-dynamic";
+import { ProductList } from "../../../../../components/furniture/product-list";
+import { listCategories } from "../../../../../lib/content";
+import { database } from "../../../../../lib/database";
+import { listProducts } from "../../../../../lib/products";
 
 type Props = { params: Promise<{ category: string }> };
 

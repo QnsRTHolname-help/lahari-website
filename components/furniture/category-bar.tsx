@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { chipClass } from "../button";
 
 export function CategoryBar({ categories }: { categories: { slug: string; name: string }[] }) {
   const list = useRef<HTMLUListElement>(null);
@@ -16,15 +17,14 @@ export function CategoryBar({ categories }: { categories: { slug: string; name: 
   }, [current]);
 
   return (
-    <nav aria-label="Furniture categories" className="min-w-0 flex-1">
-      <ul ref={list} className="relative flex gap-2 overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label="Furniture categories">
+      <ul ref={list} className="relative -mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
         {[{ slug: "products", name: "All Products" }, ...categories].map(({ slug, name }) => {
           const chosen = slug === current;
           return (
             <li key={slug} className="shrink-0">
               <Link href={`/furniture/${slug}`} aria-current={chosen ? "true" : undefined}
-                data-current={chosen ? "" : undefined}
-                className={`flex min-h-12 items-center px-4 ${chosen ? "bg-ink text-cream" : "border border-ink/30"}`}>
+                data-current={chosen ? "" : undefined} className={chipClass()}>
                 {name}
               </Link>
             </li>
