@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV } from "../lib/nav";
+import type { NavItem } from "../lib/nav";
 
-export function NavLinks({ className, onNavigate }: { className: string; onNavigate?: () => void }) {
+export function NavLinks({ items, className, onNavigate }: { items: NavItem[]; className: string; onNavigate?: () => void }) {
   const path = usePathname();
-  return NAV.map(({ href, label }) => (
+  return items.map(({ href, label }) => (
     <li key={href}>
       <Link
         href={href}
