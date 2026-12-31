@@ -5,6 +5,7 @@ import { RoomStory } from "../components/home/room-story";
 import type { Category, CategoryKind } from "../lib/content";
 import { readHome } from "../lib/home";
 import { photoSrcSet, photoUrl } from "../lib/photos";
+import { pageMetadata } from "../lib/seo";
 import { readSetting } from "../lib/settings";
 import { whatsappLink } from "../lib/whatsapp";
 
@@ -16,9 +17,8 @@ async function database(): Promise<D1Database> {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteName = await readSetting(await database(), "site_name");
-  if (siteName === null) throw new Error("Missing setting: site_name");
-  return { title: siteName };
+  const { text } = await readHome(await database());
+  return pageMetadata({ description: text.hero_text, path: "/", photo: text.hero_photo });
 }
 
 function CategoryLinks({ kind, categories }: { kind: CategoryKind; categories: Category[] }) {

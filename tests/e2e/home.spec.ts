@@ -32,6 +32,28 @@ test("photos come from storage", async ({ page, request }) => {
   expect((await request.get("/media/missing-800.webp")).status()).toBe(404);
 });
 
+test("a shared link shows the opening photo", async ({ page, request }) => {
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect((await request.get(new URL(image!).pathname)).status()).toBe(200);
+});
+
+test("the pieces join into the finished room while scrolling", async ({ page }) => {
+  const story = page.getByTestId("room-story");
+  const scrollStory = (part: number) =>
+    story.evaluate((el, at) => {
+      const track = el.closest("section")!;
+      const top = track.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top + (track.offsetHeight - window.innerHeight) * at);
+    }, part);
+
+  await scrollStory(0.2);
+  await expect(story.locator("> img")).toHaveCSS("opacity", "0");
+  await expect(story.locator("> div")).toBeVisible();
+  await scrollStory(1);
+  await expect(story.locator("> img")).toHaveCSS("opacity", "1");
+  await expect(story.locator("> div img").first()).toHaveCSS("opacity", "0");
+});
+
 test("with reduced motion the finished room shows without the pieces", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const story = page.getByTestId("room-story");
