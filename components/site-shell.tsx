@@ -5,17 +5,17 @@ import { SiteHeader } from "./site-header";
 
 /** Header, page and footer for the public site. The admin panel does not use it. */
 export async function SiteShell({ children }: { children: ReactNode }) {
-  const { name, tagline, chatHref } = await getSite();
+  const site = await getSite();
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#content" className="skip-link">
         Skip to content
       </a>
-      <SiteHeader name={name} chatHref={chatHref} />
+      <SiteHeader site={site} />
       <main id="content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
-      <SiteFooter name={name} tagline={tagline} chatHref={chatHref} />
+      <SiteFooter site={site} />
     </div>
   );
 }
