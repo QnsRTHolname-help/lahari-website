@@ -107,7 +107,7 @@ function ContentForm({ saved, onSaved }: { saved: SavedContent; onSaved: (saved:
         />
       ))}
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-ink/20 bg-cream p-4 lg:left-64">
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-sand bg-cream p-4 lg:left-64">
         <div className="mx-auto grid max-w-5xl gap-2">
           {problem && <ErrorNote>{problem}</ErrorNote>}
           <p role="status">{done && "Saved. The website shows it now."}</p>

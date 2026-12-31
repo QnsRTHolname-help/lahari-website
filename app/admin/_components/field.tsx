@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-export const INPUT_STYLE =
-  "min-h-12 w-full rounded-lg border border-ink/50 bg-white px-3 py-2 text-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-red-800";
+export const INPUT_STYLE = "field";
 
 export const describe = (id: string, hint?: string, error?: string) => ({
   id,
@@ -19,12 +18,12 @@ export function Field({ id, label, hint, error, children }: Props) {
       </label>
       {children}
       {hint && (
-        <p id={`${id}-hint`} className="text-base">
+        <p id={`${id}-hint`} className="text-cocoa">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="font-medium text-red-900">
+        <p id={`${id}-error`} className="font-medium text-error">
           {error}
         </p>
       )}

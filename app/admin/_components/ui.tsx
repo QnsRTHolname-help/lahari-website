@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { buttonClass } from "../../../components/button";
 
 const BUTTON_STYLES = {
-  primary: "bg-ink text-cream hover:bg-ink/85",
-  secondary: "border border-ink/50 bg-transparent text-ink hover:bg-ink/5",
-  danger: "bg-red-800 text-white hover:bg-red-900",
+  primary: buttonClass("primary"),
+  secondary: buttonClass("secondary"),
+  // The site has no button for deleting, so only the colour is set here.
+  danger: buttonClass("secondary", "text-cream [--fill:var(--color-error)] hover:[--fill:var(--color-error)]"),
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -17,20 +19,20 @@ export function Button({ variant = "secondary", compact = false, className = "",
   return (
     <button
       type={type}
-      className={`min-h-12 min-w-12 cursor-pointer rounded-lg font-medium disabled:cursor-not-allowed disabled:opacity-40 ${compact ? "px-2.5" : "px-4"} ${BUTTON_STYLES[variant]} ${className}`}
+      className={`${BUTTON_STYLES[variant]} ${compact ? "min-h-12 min-w-12 px-3 [--cut:0.625rem]" : ""} ${className}`}
       {...props}
     />
   );
 }
 
 export function Badge({ children }: { children: ReactNode }) {
-  return <span className="rounded border border-ink/40 px-2 text-base whitespace-nowrap">{children}</span>;
+  return <span className="bg-linen px-2 whitespace-nowrap text-cocoa">{children}</span>;
 }
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-3xl font-semibold">{title}</h1>
+      <h1 className="text-heading">{title}</h1>
       {children}
     </div>
   );
@@ -38,7 +40,7 @@ export function PageTitle({ title, children }: { title: string; children?: React
 
 export function ErrorNote({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-lg border-2 border-red-800 p-3 text-red-900">
+    <p role="alert" className="border-2 border-error p-3 text-error">
       {children}
     </p>
   );
@@ -78,8 +80,8 @@ export function Dialog({ title, onClose, children, full = false }: DialogProps) 
       }}
       className={`m-auto bg-cream text-ink backdrop:bg-ink/60 ${
         full
-          ? "h-dvh max-h-none w-full max-w-none sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-xl"
-          : "w-[calc(100%-2rem)] max-w-md rounded-xl"
+          ? "h-dvh max-h-none w-full max-w-none sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl"
+          : "w-[calc(100%-2rem)] max-w-md"
       }`}
     >
       {children}
@@ -102,7 +104,7 @@ export function Confirm({ title, children, confirmLabel, cancelLabel, busy = fal
   return (
     <Dialog title={title} onClose={onCancel}>
       <div className="grid gap-4 p-5">
-        <h2 className="text-2xl font-semibold">{title}</h2>
+        <h2 className="text-[1.75rem] leading-9">{title}</h2>
         <div className="grid gap-3">{children}</div>
         <div className="flex flex-wrap gap-3">
           <Button onClick={onCancel} autoFocus>

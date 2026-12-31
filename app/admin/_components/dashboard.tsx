@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { AdminStats, StatTotals } from "../../../lib/admin/contract";
+import { chipClass } from "../../../components/button";
 import { client } from "../_lib/client";
 import { LoadFailed, PageTitle } from "./ui";
 import { useLoaded } from "./use-loaded";
@@ -45,7 +46,7 @@ export function Dashboard() {
                   type="button"
                   aria-pressed={period === key}
                   onClick={() => setPeriod(key)}
-                  className="min-h-12 cursor-pointer rounded-lg border border-ink/50 px-4 font-medium aria-pressed:bg-ink aria-pressed:text-cream"
+                  className={chipClass()}
                 >
                   {label}
                 </button>
@@ -53,13 +54,13 @@ export function Dashboard() {
             </div>
             <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {TOTALS.map(([key, label]) => (
-                <div key={key} className="flex flex-col-reverse justify-end rounded-lg border border-ink/20 p-4">
+                <div key={key} className="flex flex-col-reverse justify-end cut bg-linen p-4">
                   <dt>{label}</dt>
-                  <dd className="text-4xl font-semibold">{number.format(data[period][key])}</dd>
+                  <dd className="font-display text-5xl leading-12 font-semibold lining-nums">{number.format(data[period][key])}</dd>
                 </div>
               ))}
             </dl>
-            <p className="text-base">
+            <p className="text-cocoa">
               A visitor is one browser session, so someone who comes back later counts again. An enquiry click is a tap that opens WhatsApp.
             </p>
           </section>
@@ -88,6 +89,15 @@ function VisitorChart({ days }: { days: AdminStats["days"] }) {
   const [picked, setPicked] = useState<number | null>(null);
   if (days.length === 0) return null;
 
+  if (days.every(({ visits }) => visits === 0)) {
+    return (
+      <section aria-label="Visitors each day">
+        <h2 className="text-[1.75rem] leading-9">Visitors each day</h2>
+        <p>No visitors in the last {days.length} days.</p>
+      </section>
+    );
+  }
+
   const last = days.length - 1;
   const index = Math.min(picked ?? last, last);
   const most = Math.max(...days.map(({ visits }) => visits), 1);
@@ -107,7 +117,7 @@ function VisitorChart({ days }: { days: AdminStats["days"] }) {
 
   return (
     <section aria-labelledby="chart-title">
-      <h2 id="chart-title" className="text-2xl font-semibold">
+      <h2 id="chart-title" className="text-[1.75rem] leading-9">
         Visitors each day
       </h2>
       <p className="mb-3">
@@ -124,17 +134,17 @@ function VisitorChart({ days }: { days: AdminStats["days"] }) {
         onPointerDown={pick}
         onPointerMove={pick}
         onKeyDown={step}
-        className="flex h-44 touch-pan-y items-end gap-0.5 border-b border-ink/50"
+        className="flex h-44 touch-pan-y items-end gap-0.5 border-b border-cocoa"
       >
         {days.map(({ day, visits }, position) => (
           <div
             key={day}
-            className={`flex-1 rounded-t ${position === index ? "bg-ink" : "bg-ink/55"}`}
+            className={`flex-1 rounded-t ${position === index ? "bg-clay" : "bg-clay/60"}`}
             style={{ height: `${(visits / most) * 100}%` }}
           />
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-base">
+      <div className="mt-1 flex justify-between text-cocoa">
         <span>{nameDay(days[0].day)}</span>
         <span>{nameDay(days[last].day)}</span>
       </div>
@@ -149,7 +159,7 @@ function VisitorChart({ days }: { days: AdminStats["days"] }) {
           </thead>
           <tbody>
             {[...days].reverse().map(({ day, visits }) => (
-              <tr key={day} className="border-t border-ink/20">
+              <tr key={day} className="border-t border-sand">
                 <td className="py-1">{nameDay(day)}</td>
                 <td className="py-1 text-right tabular-nums">{number.format(visits)}</td>
               </tr>
@@ -165,8 +175,8 @@ function Ranking({ title, rows, empty }: { title: string; rows: { key: string; l
   const most = Math.max(...rows.map(({ views }) => views), 1);
   return (
     <section aria-label={title}>
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      <p className="mb-3 text-base">Views in the last 30 days</p>
+      <h2 className="text-[1.75rem] leading-9">{title}</h2>
+      <p className="mb-3 text-cocoa">Views in the last 30 days</p>
       {rows.length === 0 && <p>{empty}</p>}
       <ol className="grid gap-3">
         {rows.map(({ key, label, views }) => (
@@ -175,7 +185,7 @@ function Ranking({ title, rows, empty }: { title: string; rows: { key: string; l
               <span className="min-w-0 break-words">{label}</span>
               <span className="tabular-nums">{number.format(views)}</span>
             </div>
-            <div className="mt-1 h-2 rounded-r bg-ink/55" style={{ width: `${(views / most) * 100}%` }} />
+            <div className="mt-1 h-2 rounded-r bg-clay/60" style={{ width: `${(views / most) * 100}%` }} />
           </li>
         ))}
       </ol>

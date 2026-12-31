@@ -157,8 +157,8 @@ export function RecordForm({ resource, item, categories, categoryId, onClose, on
   return (
     <Dialog title={title} onClose={close} full>
       <form onSubmit={save} noValidate className="grid">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ink/20 bg-cream px-4 py-2">
-          <h2 className="min-w-0 text-xl font-semibold break-words">{title}</h2>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-sand bg-cream px-4 py-2">
+          <h2 className="min-w-0 text-[1.75rem] leading-9 break-words">{title}</h2>
           <Button onClick={close}>Close</Button>
         </div>
         <div className="grid gap-5 p-4">
@@ -173,7 +173,7 @@ export function RecordForm({ resource, item, categories, categoryId, onClose, on
           <label className="flex min-h-12 items-center gap-3">
             <input
               type="checkbox"
-              className="size-6 accent-ink"
+              className="size-6 accent-clay"
               checked={draft.visible}
               onChange={(event) => setDraft((current) => ({ ...current, visible: event.target.checked }))}
             />
@@ -181,7 +181,7 @@ export function RecordForm({ resource, item, categories, categoryId, onClose, on
           </label>
           {problem && <ErrorNote>{problem}</ErrorNote>}
         </div>
-        <div className="sticky bottom-0 border-t border-ink/20 bg-cream p-4">
+        <div className="sticky bottom-0 border-t border-sand bg-cream p-4">
           <Button type="submit" variant="primary" className="w-full" disabled={busy !== null}>
             {busy === "saving" ? "Saving…" : busy === "photos" ? "Adding photos…" : "Save"}
           </Button>

@@ -152,16 +152,16 @@ export function RecordScreen({ resource }: { resource: AdminResource }) {
           const members = items.filter((item) => groupOf(item) === group.key);
           return (
             <section key={group.key} aria-label={group.title ?? title}>
-              {group.title && <h2 className="mb-2 text-2xl font-semibold">{group.title}</h2>}
+              {group.title && <h2 className="mb-2 text-[1.75rem] leading-9">{group.title}</h2>}
               {members.length === 0 && <p>Nothing here yet.</p>}
-              <ul className="divide-y divide-ink/20 border-y border-ink/20">
+              <ul className="divide-y divide-sand border-y border-sand">
                 {members.map((item, index) => {
                   const name = nameOf(item);
                   const info = detail(item);
                   return (
                     <li key={item.id} className="grid gap-3 py-4 md:flex md:items-center">
                       <div className="flex min-w-0 flex-1 gap-3">
-                        <AdminPhoto photo={coverOf(item)} alt="" className={`size-20 shrink-0 rounded-lg ${item.visible ? "" : "opacity-40"}`} />
+                        <AdminPhoto photo={coverOf(item)} alt="" className={`cut size-20 shrink-0 [--cut:0.625rem] ${item.visible ? "" : "opacity-40"}`} />
                         <div className="min-w-0">
                           <h3 className="font-semibold break-words">{name}</h3>
                           {info && <p className="line-clamp-2">{info}</p>}
@@ -213,11 +213,11 @@ export function RecordScreen({ resource }: { resource: AdminResource }) {
 
       {/* Fixed to the screen, because the row it is about can be far down the page. */}
       <div className="pointer-events-none fixed inset-x-4 bottom-4 z-10 grid justify-items-center">
-        <p role="status" className={message ? "pointer-events-auto rounded-lg bg-ink px-4 py-3 text-cream" : ""}>
+        <p role="status" className={message ? "pointer-events-auto bg-ink px-4 py-3 text-cream" : ""}>
           {message}
         </p>
         {problem && (
-          <div className="pointer-events-auto flex max-w-xl items-center gap-3 rounded-lg bg-cream p-2">
+          <div className="pointer-events-auto flex max-w-xl items-center gap-3 bg-cream p-2">
             <ErrorNote>{problem}</ErrorNote>
             <Button onClick={() => setProblem(null)}>OK</Button>
           </div>
