@@ -33,25 +33,13 @@ A row stays listed while it is flagged `is_placeholder` or uses a `stock-` photo
 
 ## One-time Cloudflare setup
 
-1. Sign in and create the database and bucket (R2 must first be enabled in the Cloudflare dashboard):
+Everything here is done in the [Cloudflare dashboard](https://dash.cloudflare.com). No ids need copying into the code: wrangler finds the database and bucket by name.
 
-   ```sh
-   npx wrangler login
-   npx wrangler d1 create lahari-db
-   npx wrangler r2 bucket create lahari-media
-   ```
+1. **Database:** under **Storage & databases** > **D1**, create a database named exactly `lahari-db`.
 
-   If wrangler offers to add the binding to the config, answer no; it is already there.
+2. **Bucket:** enable **R2**, then create a bucket named exactly `lahari-media`.
 
-2. In `wrangler.jsonc`, replace the placeholder `database_id` (all zeros) with the id printed by `d1 create`.
-
-3. Optional first deploy from your computer: `npm run deploy`. It prints the workers.dev address.
-
-## Deploy on every push to main
-
-1. Push `main` to GitHub. Do this after committing the real `database_id`.
-
-2. In the Cloudflare dashboard: **Workers & Pages** > **Create** > **Import a repository**, and pick that repository. Then set:
+3. **Site:** under **Workers & Pages** > **Create** > **Import a repository**, pick this repository. Then set:
 
    | Setting | Value |
    |---|---|
@@ -61,4 +49,12 @@ A row stays listed while it is flagged `is_placeholder` or uses a `stock-` photo
    | Deploy command | `npm run db:migrate:remote && npx opennextjs-cloudflare deploy` |
    | Builds for non-production branches | Off |
 
-3. The deploy command changes the database, so the build's API token needs **D1: Edit**. Check it under the Worker's **Settings** > **Build** > **API token**, and add the permission if it is missing.
+4. **Permission:** the deploy command changes the database, but the build token Cloudflare creates does not include D1. Find the token's name under the Worker's **Settings** > **Build** > **API token**, add **Account** > **D1** > **Edit** to it under **My Profile** > **API Tokens**, then retry the build. Until this is done, the deploy step fails.
+
+After that, every push to `main` deploys.
+
+To deploy from a computer instead, run `npx wrangler login`, then `npm run deploy`.
+
+## Vercel does not work for this site
+
+The pages read Cloudflare D1, which Vercel does not have. A Vercel build passes, but the page has no database to read and returns a server error.

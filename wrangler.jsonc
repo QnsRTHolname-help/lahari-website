@@ -9,9 +9,7 @@
     {
       "binding": "DB",
       "database_name": "lahari-db",
-      // PLACEHOLDER: replace with the id printed by `npx wrangler d1 create lahari-db`.
-      // Local development works with it; deploying does not.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // No database_id: wrangler finds the database in the account by its name.
       "migrations_dir": "migrations"
     }
   ],
