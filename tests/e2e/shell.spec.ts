@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // Contrast of each visible run of text against the colour painted behind it, by WCAG 2.
-// Text over a shape uses that shape's --fill.
+// Text over a shape uses that shape's --fill. See-through layers are mixed over what is behind them;
+// floating glass is mixed over black, the darkest photo it can cover.
 async function textProblems(page: Page) {
   return page.evaluate(() => {
     const parse = (value: string) => {
@@ -20,15 +21,21 @@ async function textProblems(page: Page) {
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     const behind = (start: Element) => {
+      const glass: { rgb: number[]; a: number }[] = [];
+      const over = (base: number[]) => glass.reduceRight((under, { rgb, a }) => rgb.map((c, i) => c * a + under[i] * (1 - a)), base);
       for (let el: Element | null = start; el; el = el.parentElement) {
-        const fill = el.matches(".btn, .chip, .badge")
+        const fill = el.matches(".btn, .chip")
           ? getComputedStyle(el).getPropertyValue("--fill").trim()
           : "";
         for (const value of [fill, getComputedStyle(el).backgroundColor]) {
-          if (value && resolve(value).a === 1) return resolve(value).rgb;
+          if (!value) continue;
+          const layer = resolve(value);
+          if (layer.a === 1) return over(layer.rgb);
+          glass.push(layer);
         }
+        if (el.matches(".site-header, .menu, .badge")) return over([0, 0, 0]);
       }
-      return [255, 255, 255];
+      return over([255, 255, 255]);
     };
 
     const problems: string[] = [];
