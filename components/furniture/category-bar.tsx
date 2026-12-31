@@ -20,7 +20,7 @@ export function CategoryBar({ allProducts, categories }: Props) {
 
   return (
     <nav aria-label="Furniture categories">
-      <ul ref={list} className="relative -mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
+      <ul ref={list} className="relative -mx-6 flex gap-2 overflow-x-auto px-6 py-1 lg:-mx-8 lg:px-8 [scrollbar-width:none]">
         {[{ slug: "products", name: allProducts }, ...categories].map(({ slug, name }) => {
           const chosen = slug === current;
           return (

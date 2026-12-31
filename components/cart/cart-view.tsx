@@ -50,7 +50,7 @@ export function CartView({ words, productsButton, whatsappNumber }: Props) {
   }, [ids, known, attempt]);
 
   const notice = removedCount > 0 && (
-    <p role="status" className="mb-6 border-l-4 border-ink pl-4">
+    <p role="status" className="mb-6 border-l-4 border-brass pl-4">
       {removedCount === 1
         ? "One product is no longer available, so it was removed from your cart."
         : `${removedCount} products are no longer available, so they were removed from your cart.`}
@@ -84,7 +84,7 @@ export function CartView({ words, productsButton, whatsappNumber }: Props) {
   return (
     <>
       {notice}
-      <ul className="divide-y divide-ink/15 border-y border-ink/15">
+      <ul className="divide-y divide-sand border-y border-sand">
         {items.map(({ product, quantity }) => (
           <li key={product.id} data-testid="cart-line" className="grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3 py-5">
             <PhotoFrame photo={product.photo} alt="" sizes="6rem" className="aspect-square" />
@@ -93,28 +93,28 @@ export function CartView({ words, productsButton, whatsappNumber }: Props) {
                 {product.name}
               </Link>
               <p>{product.tag} {product.isPlaceholder && <SampleMark />}</p>
-              <p>{formatRupees(product.price)}</p>
+              <p className="font-display text-title font-semibold lining-nums">{formatRupees(product.price)}</p>
             </div>
             <div className="col-span-2 flex flex-wrap items-center justify-between gap-2">
-              <div role="group" aria-label={`Quantity of ${product.name}`} className="flex items-center border border-ink/40">
+              <div role="group" aria-label={`Quantity of ${product.name}`} className="flex items-center border-2 border-cocoa">
                 <button type="button" aria-label={`One less ${product.name}`} disabled={quantity === 1}
                   onClick={() => changeQuantity(product.id, quantity - 1)}
                   className="size-12 text-2xl disabled:opacity-40">−</button>
-                <span aria-live="polite" className="min-w-10 text-center tabular-nums">{quantity}</span>
+                <span aria-live="polite" className="min-w-10 text-center font-display text-title font-semibold lining-nums">{quantity}</span>
                 <button type="button" aria-label={`One more ${product.name}`} disabled={quantity === MAX_QUANTITY}
                   onClick={() => changeQuantity(product.id, quantity + 1)}
                   className="size-12 text-2xl disabled:opacity-40">+</button>
               </div>
               <button type="button" aria-label={`Remove ${product.name}`} onClick={() => removeProducts([product.id])}
                 className="min-h-12 px-3 underline underline-offset-4">Remove</button>
-              <p className="font-semibold tabular-nums">{formatRupees(product.price * quantity)}</p>
+              <p className="font-display text-title font-semibold lining-nums">{formatRupees(product.price * quantity)}</p>
             </div>
           </li>
         ))}
       </ul>
-      <p className="flex justify-between py-6 text-2xl font-semibold">
+      <p className="flex justify-between items-baseline py-6 font-display text-heading font-semibold">
         <span>Total</span>
-        <span data-testid="cart-total" className="tabular-nums">{formatRupees(cartTotal(items))}</span>
+        <span data-testid="cart-total" className="lining-nums">{formatRupees(cartTotal(items))}</span>
       </p>
       <ButtonLink href={whatsappLink(whatsappNumber, orderMessage(words.cart_message, items))} variant="whatsapp" className="btn-large w-full">
         {words.cart_button}
