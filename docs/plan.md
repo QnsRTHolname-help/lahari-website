@@ -152,8 +152,8 @@ Done when: no critical or high findings remain, security headers are live, and a
 
 ## Step 12: Opening sequence and motion
 
-1. Closed walnut doors with the polygon and a count to 100%, tied to the door video's real download. After 6 s it goes on without the doors.
-2. The doors open and the camera walks through, into the room that the home page builds later. Rendered by `scripts/render-doors.py`.
+1. The polygon draws itself on plain cream with a count to 100%, tied to the door video's real download. After 6 s it goes on without the doors.
+2. The walnut doors appear and open, and the camera walks through, into the room that the home page builds later. Rendered by `scripts/render-doors.py`.
 3. "Welcome to Lahari Furnitures and Interiors" over the hero photo, in the place where the headline then appears. The client dropped the "What are you interested in?" question.
 
 It plays once per browser session and can be skipped. The page is already loaded underneath, so search engines and shared links still work. After that, add page transitions, card and cart feedback and scroll effects across the site.

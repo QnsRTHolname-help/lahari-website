@@ -178,11 +178,12 @@ test.describe("story", () => {
     await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(1);
   });
 
-  test("the WhatsApp button carries the number and a message", async ({ page }) => {
+  // The number itself is a setting in the database, so only its shape is checked here.
+  test("the WhatsApp button carries a number and a message", async ({ page }) => {
     await page.goto("/");
     const href = await page.getByRole("link", { name: "Chat on WhatsApp" }).getAttribute("href");
     const url = new URL(href!);
-    expect(url.origin + url.pathname).toBe("https://wa.me/918123808308");
+    expect(url.origin + url.pathname).toMatch(/^https:\/\/wa\.me\/91\d{10}$/);
     expect(url.searchParams.get("text")).toContain("design");
   });
 
