@@ -77,9 +77,10 @@ test("a new order needs exactly one whole group", async () => {
 });
 
 test("contact details are saved, and emptied details count as not set", async () => {
-  expect(await readContact(db)).toMatchObject({
-    whatsappNumber: "918310084646", phone: "918310084646", address: null,
-  });
+  const address = "1st Floor, Smart City Complex, Thiruvail, Vamanjoor, Mangaluru, Karnataka 575028";
+  const saved = await readContact(db);
+  expect(saved).toMatchObject({ whatsappNumber: "918310084646", phone: "918310084646", address });
+  expect(new URL(saved.mapUrl ?? "").searchParams.get("query")).toBe(address);
   expect(await updateContact(db, { whatsappNumber: "910000000000", address: " A road " })).toMatchObject({
     whatsappNumber: "910000000000", address: "A road",
   });
