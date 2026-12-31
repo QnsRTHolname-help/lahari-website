@@ -1,10 +1,7 @@
-"""Renders the home page room scene into public/room-layers. Everything is modelled here; nothing is downloaded.
+"""The living room of the home page: model, materials, light and render settings. Nothing is downloaded.
 
-  blender --background --python scripts/render-room.py            full render and export
-  blender --background --python scripts/render-room.py -- draft   one quick full-room PNG in scripts/.room/
-
-Each stage is rendered with everything up to it; a layer is what changed, so stacking the layers
-in order gives back the last render.
+render-doors.py (the intro) and render-story.py (the four-step scene) run this file, then add their own camera.
+`stage_of` and `stage_until` say which objects belong to the finished room (8) and to earlier states.
 """
 
 import math
@@ -17,16 +14,11 @@ import numpy as np
 from mathutils import Matrix, Vector, noise
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "public", "room-layers")
 TMP = os.path.join(ROOT, "scripts", ".room")
 DRAFT = "draft" in sys.argv
-WIDTH, HEIGHT = (540, 675) if DRAFT else (1080, 1350)
-SAMPLES = 48 if DRAFT else 384
 
-NAMES = ["01-empty-room", "02-walls", "03-lighting", "04-rug", "05-sofa", "06-table", "07-storage-and-art", "08-chair-and-plant"]
 
 random.seed(7)
-os.makedirs(OUT, exist_ok=True)
 os.makedirs(TMP, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -843,13 +835,11 @@ for backend in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
         print("GPU:", backend, [d.name for d in gpus])
         break
 
-scene.cycles.samples = SAMPLES
 scene.cycles.use_adaptive_sampling = True
 scene.cycles.adaptive_threshold = 0.008
 scene.cycles.use_denoising = True
 scene.cycles.seed = 11
 scene.cycles.max_bounces = 8
-scene.render.resolution_x, scene.render.resolution_y = WIDTH, HEIGHT
 scene.render.dither_intensity = 0.0
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
@@ -857,113 +847,3 @@ scene.view_settings.exposure = 0.22
 settings = scene.render.image_settings
 settings.file_format = "PNG"
 settings.color_mode = "RGBA"
-
-
-def render(path, stage):
-    for obj, first in stage_of.items():
-        obj.hide_render = not (first <= stage <= stage_until[obj])
-    scene.render.filepath = path
-    bpy.ops.render.render(write_still=True)
-
-
-def pixels(path):
-    image = bpy.data.images.load(path, check_existing=False)
-    data = np.empty(WIDTH * HEIGHT * 4, np.float32)
-    image.pixels.foreach_get(data)
-    bpy.data.images.remove(image)
-    return data.reshape(HEIGHT, WIDTH, 4)
-
-
-def mask(stage):
-    """Where the objects added at this stage are seen, occlusion included."""
-    scene.render.engine = "BLENDER_WORKBENCH"
-    scene.display.shading.light = "FLAT"
-    scene.display.shading.color_type = "OBJECT"
-    scene.display.render_aa = "16"
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "None"
-    scene.view_settings.exposure = 0
-    scene.render.film_transparent = True
-    for obj, first in stage_of.items():
-        obj.color = (1, 1, 1, 1) if first == stage else (0, 0, 0, 1)
-    path = os.path.join(TMP, f"mask-{stage}.png")
-    render(path, stage)
-    data = pixels(path)
-    return data[..., 0] * data[..., 3]
-
-
-def blur(a, radius):
-    for axis in (0, 1):
-        pad = [(radius + 1, radius) if i == axis else (0, 0) for i in range(a.ndim)]
-        total = np.cumsum(np.pad(a, pad, mode="edge"), axis=axis, dtype=np.float64)
-        n = a.shape[axis]
-        a = ((total.take(range(2 * radius + 1, 2 * radius + 1 + n), axis) - total.take(range(0, n), axis)) / (2 * radius + 1)).astype(np.float32)
-    return a
-
-
-def layer(before, after, seen):
-    """What this stage adds: the object itself, and the shadow it casts close by.
-
-    Faint bounce light across the rest of the room is left out: it would travel with a sliding layer.
-    """
-    luma = np.array([0.2126, 0.7152, 0.0722], np.float32)
-    darker = 1 - blur(after @ luma, 4) / np.maximum(blur(before @ luma, 4), 1e-3)
-    near = np.clip(blur(blur(seen, 45), 45) * 5, 0, 1)
-    shadow = np.clip((darker - 0.02) * 1.15, 0, 0.85) * near
-    shadow = np.round(shadow * 64) / 64
-    under = (1 - seen) * shadow
-    alpha = seen + under
-    dark = np.array([0.11, 0.06, 0.03], np.float32)
-    colour = (seen[..., None] * after + under[..., None] * dark) / np.maximum(alpha, 1e-4)[..., None]
-    colour[alpha == 0] = 0
-    return np.dstack([np.clip(colour, 0, 1), alpha]).astype(np.float32)
-
-
-def save(rgba, name, quality):
-    image = bpy.data.images.new(name, WIDTH, HEIGHT, alpha=True)
-    image.alpha_mode = "STRAIGHT"
-    image.pixels.foreach_set(rgba.astype(np.float32).ravel())
-    image.file_format = "WEBP"
-    path = os.path.join(OUT, f"{name}.webp")
-    image.save(filepath=path, quality=quality)
-    bpy.data.images.remove(image)
-    return os.path.getsize(path)
-
-
-def over(base, top):
-    a = top[..., 3:]
-    return top[..., :3] * a + base * (1 - a)
-
-
-if DRAFT:
-    render(os.path.join(TMP, "draft.png"), 8)
-    sys.exit(0)
-
-# "-- export" reuses the stage renders from the last full run.
-if "export" not in sys.argv:
-    for stage in range(1, 9):
-        render(os.path.join(TMP, f"stage-{stage}.png"), stage)
-stages = [pixels(os.path.join(TMP, f"stage-{s}.png"))[..., :3] for s in range(1, 9)]
-
-total, built = 0, None
-for i, name in enumerate(NAMES):
-    if i < 3:
-        rgba = np.dstack([stages[i], np.ones((HEIGHT, WIDTH), np.float32)])
-    else:
-        rgba = layer(built, stages[i][..., :3], mask(i + 1))
-    size = save(rgba, name, 90 if i < 3 else 84)
-    total += size
-    # Build on what the browser will really show, compression included.
-    shown = pixels(os.path.join(OUT, f"{name}.webp"))
-    built = over(built, shown) if i >= 3 else shown[..., :3]
-    print(f"{name}: {size / 1024:.0f} KB")
-
-error = np.abs(built - stages[7]) * 255
-flat = np.dstack([built, np.ones((HEIGHT, WIDTH), np.float32)]).astype(np.float32)
-check = bpy.data.images.new("stacked", WIDTH, HEIGHT, alpha=True)
-check.pixels.foreach_set(flat.ravel())
-check.file_format = "PNG"
-check.save(filepath=os.path.join(TMP, "stacked.png"))
-print(f"TOTAL {total / 1024:.0f} KB; stacked vs final render: mean {error.mean():.2f}, 99th percentile {np.percentile(error, 99):.1f} of 255")
-assert total < 900 * 1024, "over the size budget"
-assert error.mean() < 6, "stacking the layers does not reproduce the render"

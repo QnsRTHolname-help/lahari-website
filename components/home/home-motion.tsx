@@ -10,6 +10,8 @@ import { buildReveals, buildScenes, scrollForCard, scrollForStacked } from "./sc
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
+const CALM = "(prefers-reduced-motion: reduce)";
+
 // The page is short until the scenes are built, so the browser's own restore lands in the wrong place
 // after Back. The position is kept on leaving and put back once the page has its full height.
 const PLACE = "home-place";
@@ -59,11 +61,11 @@ export function HomeMotion({ children }: { children: ReactNode }) {
     () => {
       const home = root.current!;
       const media = gsap.matchMedia();
-      // A short landscape phone has no room to pin a scene.
-      media.add({ all: "all", tall: "(min-height: 34rem)" }, (context) => {
-        const { tall } = context.conditions!;
-        buildReveals(home);
-        if (!tall) return;
+      // A short landscape phone has no room to pin a scene, and reduced motion asks for none.
+      media.add({ all: "all", tall: "(min-height: 34rem)", calm: CALM }, (context) => {
+        const { tall, calm } = context.conditions!;
+        buildReveals(home, calm);
+        if (!tall || calm) return;
         home.dataset.motion = "";
         ScrollTrigger.config({ ignoreMobileResize: true });
         const cleanup = buildScenes(home);
@@ -122,13 +124,14 @@ export function HomeMotion({ children }: { children: ReactNode }) {
     const onClick = (event: MouseEvent) => {
       if ((event.target as Element).closest("a[href]")) keepPlace();
       const target = card(event);
-      if (!target || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!target || window.matchMedia(CALM).matches || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (overlay) return;
       const image = target.querySelector("img")!;
       const box = target.getBoundingClientRect();
       overlay = image.cloneNode() as HTMLImageElement;
       overlay.className = "expand";
+      overlay.style.transform = "none"; // the scroll scene moves the original
       overlay.setAttribute("alt", "");
       home.appendChild(overlay);
       const go = () => router.push(target.getAttribute("href")!);

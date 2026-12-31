@@ -6,10 +6,11 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect, useRef } from "react";
 
-/** Smooth wheel scrolling. Touch, keyboard and anchor links stay the browser's own. */
+/** Smooth wheel scrolling. Touch, keyboard and anchor links stay the browser's own, as does all of it under reduced motion. */
 export function useSmoothScroll() {
   const smooth = useRef<Lenis>(null);
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({ anchors: true, virtualScroll: () => !document.querySelector("dialog[open]") });
     const tick = (time: number) => lenis.raf(time * 1000);

@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { HomeMotion } from "../components/home/home-motion";
 import { Intro } from "../components/home/intro";
-import { Closing, FurnitureGallery, Hero, Interiors, Statement, Transformation } from "../components/home/sections";
+import { Closing, FurnitureGallery, Hero, Interiors, RoomStory, Statement } from "../components/home/sections";
 import { SiteFooter } from "../components/site-footer";
 import { serif } from "../components/serif";
 import { SiteHeader } from "../components/site-header";
 import { listCategories } from "../lib/content";
-import { photoUrl } from "../lib/photos";
 import { readSetting, readSettings } from "../lib/settings";
 import { whatsappUrl } from "../lib/whatsapp";
 import "./home.css";
@@ -40,17 +39,7 @@ export default async function Home() {
 
   return (
     <div className={serif.variable}>
-      <Intro
-        welcome={setting("intro_welcome")}
-        question={setting("intro_question")}
-        skip={setting("intro_skip")}
-        backdrop={photoUrl(hero, 800)}
-        choices={[
-          { label: setting("intro_interior"), href: "/interior", photo: photoUrl(rooms[2]?.photo ?? hero, 800) },
-          { label: setting("intro_furniture"), href: "/furniture", photo: photoUrl(furniture[0]?.photo ?? hero, 800) },
-          { label: setting("intro_both"), photo: photoUrl(hero, 800) },
-        ]}
-      />
+      <Intro welcome={setting("intro_welcome")} skip={setting("intro_skip")} photo={hero} />
       <HomeMotion>
         <div className="home-bar">
           <SiteHeader siteName={siteName} />
@@ -58,7 +47,7 @@ export default async function Home() {
         <main>
           <Hero title={setting("hero_title")} photo={hero} alt={setting("hero_alt")} />
           <Statement text={setting("statement_text")} />
-          <Transformation title={setting("story_title")} note={setting("room_note")} captions={Array.from({ length: 9 }, (_, i) => setting(`step_${i + 1}`))} />
+          <RoomStory title={setting("story_title")} note={setting("room_note")} />
           {rooms.length > 0 && <Interiors title={setting("interior_title")} more={setting("see_all_work")} rooms={rooms} />}
           {furniture.length > 0 && <FurnitureGallery title={setting("furniture_title")} categories={furniture} />}
           <Closing

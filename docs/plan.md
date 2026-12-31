@@ -24,7 +24,7 @@ Read "Decisions" plus the one step you are working on. Create a folder for a ste
 - Design at 375 px wide first, then tablet and desktop.
 - Body text at least 18 px, tap targets at least 48 px, text contrast at least 4.5:1.
 - Everything works by tap and by keyboard. No feature depends on hover.
-- Animations are always on for every visitor, whatever the device's reduced-motion setting (the client's decision, 2026-12-31). There is no off switch.
+- Animations are on for every visitor, with no off switch. A device set to reduce motion gets a calmer version: fades only, no door video, nothing pinned, no smooth scrolling (the client's decision, 2026-12-31).
 - Text, prices and photos come from the database, never from page code.
 - The WhatsApp number is one setting, read in one place.
 
@@ -76,9 +76,9 @@ Done when: the user approves the direction, and all parts pass the contrast and 
 
 Tell one story by scrolling: interior and furniture become one home.
 
-- Intro once per visit, then hero, statement, the room built layer by layer, 4 stacking interior cards, a sideways furniture gallery and a WhatsApp close.
-- The room layers are placeholder drawings. See `public/room-layers/README.md` for the real images.
-- The WhatsApp number (migration 0008) comes from the public Instagram and is not confirmed.
+- Intro once per visit, then hero, statement, the room taken apart and put back, 4 stacking interior cards, a sideways furniture gallery and a WhatsApp close.
+- The room comes apart in four steps: all of it, the room alone, the furniture alone, together again. Rendered by `scripts/render-story.py`; the words are in `components/home/room-story.ts` until they get keys in D1.
+- The WhatsApp number in migration 0008 is out of date; the client gave +91 831 008 4646.
 
 Done when: all links reach the right category, the story still reads correctly without animation, and the largest image appears within 2.5 s on a mid-range phone over 4G.
 
@@ -152,14 +152,13 @@ Done when: no critical or high findings remain, security headers are live, and a
 
 ## Step 12: Opening sequence and motion
 
-1. A cream screen with a polygon in the centre and a count to 100%, tied to real loading, 2.5 s at most.
-2. The screen splits like a door to show: "Welcome to LAHARI FURNITURES AND INTERIOR".
-3. The question "What are you interested in?" with three choices: Interior opens `/interior`, Furniture opens `/furniture`, Both opens `/`.
-4. The chosen page opens with a smooth transition.
+1. Closed walnut doors with the polygon and a count to 100%, tied to the door video's real download. After 6 s it goes on without the doors.
+2. The doors open and the camera walks through, into the room that the home page builds later. Rendered by `scripts/render-doors.py`.
+3. "Welcome to Lahari Furnitures and Interiors" over the hero photo, in the place where the headline then appears. The client dropped the "What are you interested in?" question.
 
 It plays once per browser session and can be skipped. The page is already loaded underneath, so search engines and shared links still work. After that, add page transitions, card and cart feedback and scroll effects across the site.
 
-Done when: all three choices work, it does not replay in the same session, animation stays smooth on a mid-range Android phone, and it plays on every device.
+Done when: it does not replay in the same session, animation stays smooth on a mid-range Android phone, and it plays on every device.
 
 ## Step 13: Launch check
 
@@ -173,7 +172,7 @@ Done when: all journeys pass on phone and desktop sizes, the placeholder check i
 
 | What | Needed by |
 |---|---|
-| WhatsApp number. Instagram shows 8123808308 and a second number that was cut off | Step 6 |
+| WhatsApp number. Given by the client on 2026-12-31: +91 831 008 4646. The setting in migration 0008 still has the old one | Step 6 |
 | Logo file, if there is one | Step 3 |
 | List of services | Step 8 |
 | Admin email address | Step 9 |

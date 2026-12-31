@@ -1,22 +1,8 @@
 import Link from "next/link";
+import type { ComponentProps } from "react";
 import type { Category } from "../../lib/content";
-import { photoUrl } from "../../lib/photos";
-import { ROOM_LAYERS } from "./room-layers";
-
-/** Full-bleed or card photo, resized on upload. */
-function Photo({ photo, alt = "", sizes, eager = false }: { photo: string; alt?: string; sizes: string; eager?: boolean }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- already resized on upload; no image service
-    <img
-      src={photoUrl(photo, 800)}
-      srcSet={`${photoUrl(photo, 800)} 800w, ${photoUrl(photo, 1600)} 1600w`}
-      sizes={sizes}
-      alt={alt}
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "high" : "auto"}
-    />
-  );
-}
+import { Photo } from "./photo";
+import { BARE_RUG, FURNITURE, ROOM, ROOM_STEPS } from "./room-story";
 
 export function Hero({ title, photo, alt }: { title: string; photo: string; alt: string }) {
   return (
@@ -51,27 +37,46 @@ export function Statement({ text }: { text: string }) {
   );
 }
 
-export function Transformation({ title, note, captions }: { title: string; note: string; captions: string[] }) {
+function Layer({ src, ...props }: { src: string } & ComponentProps<"img">) {
+  // eslint-disable-next-line @next/next/no-img-element -- static renders in public/
+  return <img src={src} alt="" loading="lazy" width={1200} height={1200} {...props} />;
+}
+
+/** One room taken apart and put back. Without motion, four stills; with it, one stage that the scroll drives. */
+export function RoomStory({ title, note }: { title: string; note: string }) {
   return (
     <section className="room" aria-labelledby="room-title">
       <div className="stage">
-        <h2 id="room-title" className="page heading">
+        <h2 id="room-title" className="sr-only">
           {title}
         </h2>
-        <div className="room-view cut" role="img" aria-label={`${title}. ${note} of one living room.`}>
-          {ROOM_LAYERS.map((src) => (
-            // eslint-disable-next-line @next/next/no-img-element -- static renders in public/
-            <img key={src} data-layer src={src} alt="" loading="lazy" width={1080} height={1350} />
-          ))}
-        </div>
-        <p className="room-note">{note}</p>
-        <ol className="room-captions page">
-          {captions.map((caption) => (
-            <li key={caption} data-caption>
-              {caption}
+        <ol className="room-steps page">
+          {ROOM_STEPS.map(({ text, images }) => (
+            <li key={text}>
+              <p className="big" data-step>
+                {text}
+              </p>
+              <div className="room-still" data-rise>
+                {images.map((src) => (
+                  <Layer key={src} src={src} />
+                ))}
+              </div>
             </li>
           ))}
         </ol>
+        <div className="room-view" aria-hidden="true">
+          <Layer src={ROOM.bare} data-room="bare" />
+          <Layer src={ROOM.shaded} data-room="shaded" />
+          <div className="room-pieces">
+            {FURNITURE.map((src, i) => (
+              <div key={src} data-piece>
+                {i === 0 && <Layer src={BARE_RUG} />}
+                <Layer src={src} data-shade={i === 0 ? "" : undefined} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="room-note">{note}</p>
       </div>
     </section>
   );
@@ -88,7 +93,7 @@ export function Interiors({ title, more, rooms }: { title: string; more: string;
           {rooms.map((room) => (
             <li key={room.slug} data-stacked>
               <Link href={`/interior/${room.slug}`} className="stack-card cut press">
-                <span className="mask" data-mask>
+                <span className="mask">
                   <Photo photo={room.photo} sizes="(min-width: 1024px) 1136px, 100vw" />
                 </span>
                 <span className="card-name">{room.name}</span>
@@ -115,7 +120,7 @@ export function FurnitureGallery({ title, categories }: { title: string; categor
           {categories.map((category) => (
             <li key={category.slug}>
               <a href={`/furniture/${category.slug}`} className="gallery-card cut press" data-expand>
-                <span className="mask" data-mask>
+                <span className="mask">
                   <Photo photo={category.photo} sizes="(min-width: 1024px) 560px, 80vw" />
                 </span>
                 <span className="card-name">{category.name}</span>

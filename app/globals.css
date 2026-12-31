@@ -54,7 +54,7 @@
     outline-offset: 3px;
   }
 
-  html:has(dialog[open]) {
+  html:has(dialog[open]:not(.intro)) {
     overflow: hidden;
   }
 }
@@ -71,7 +71,7 @@
   );
 }
 
-/* Menu sheet: short fade and drop. Motion is always on: the client decided against a reduced-motion variant. */
+/* Menu sheet: short fade and drop. */
 @utility menu-sheet {
   opacity: 0;
   translate: 0 -0.75rem;
@@ -125,5 +125,16 @@
 @keyframes rise {
   from {
     translate: 0 1rem;
+  }
+}
+
+/* A device that asks for less motion: fades stay, movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+
+  .menu-sheet {
+    translate: none !important;
   }
 }

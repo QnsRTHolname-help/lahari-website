@@ -20,19 +20,61 @@ const playing = (page: Page) => expect(page.locator(".home")).toHaveAttribute("d
 test.describe("intro", () => {
   const intro = (page: Page) => page.locator("dialog#intro");
 
-  test("counts, opens, welcomes and asks, once per visit", async ({ page }) => {
+  test("counts, opens the doors, welcomes and gives way to the page, once per visit", async ({ page }) => {
     await page.goto("/");
     await expect(intro(page)).toBeVisible();
     await expect(intro(page).getByRole("button", { name: "Skip" })).toBeFocused();
+    await expect(intro(page)).toHaveAttribute("data-phase", "open", { timeout: 8000 });
+    await expect(intro(page).locator(".intro-count")).toHaveText("100%");
+    await expect.poll(() => intro(page).locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0.3);
+    await expect(intro(page)).toHaveAttribute("data-phase", "welcome", { timeout: 8000 });
     await expect(intro(page).locator(".intro-welcome")).toHaveText("Welcome to Lahari Furnitures and Interiors");
-    await expect(intro(page).getByRole("heading", { name: "What are you interested in?" })).toBeVisible({ timeout: 8000 });
-    await expect(intro(page).getByRole("link", { name: "Interior" })).toHaveAttribute("href", "/interior");
-    await expect(intro(page).getByRole("link", { name: "Furniture" })).toHaveAttribute("href", "/furniture");
-    await intro(page).getByRole("button", { name: "Both" }).tap();
+    await expect(page.getByText("What are you interested in?")).toHaveCount(0);
+    await expect(intro(page).getByRole("link")).toHaveCount(0);
+    // Closes by itself, onto the same photo at the same size.
+    await expect(intro(page)).toHaveAttribute("data-phase", "leave", { timeout: 8000 });
+    const box = (selector: string) => page.locator(selector).evaluate((img) => JSON.stringify(img.getBoundingClientRect()));
+    expect(await box(".intro-photo img")).toBe(await box(".hero .hero-photo img"));
     await expect(intro(page)).toBeHidden();
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(intro(page)).toBeHidden();
+  });
+
+  test("goes on without the doors when their video does not arrive", async ({ page }) => {
+    await page.route("**/doors/*.{webm,mp4}", (route) => route.abort());
+    await page.goto("/");
+    await expect(intro(page)).toHaveAttribute("data-phase", "welcome", { timeout: 8000 });
+    await expect(intro(page)).toBeHidden({ timeout: 8000 });
+    await playing(page);
+  });
+
+  test("goes on when the video stops halfway", async ({ page }) => {
+    await page.goto("/");
+    await expect(intro(page)).toHaveAttribute("data-phase", "open", { timeout: 8000 });
+    await intro(page).locator("video").evaluate((video: HTMLVideoElement) => video.pause());
+    await expect(intro(page)).toHaveAttribute("data-phase", "welcome", { timeout: 8000 });
+  });
+
+  test("going back during the doors leaves nothing running", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/interior");
+    await page.getByRole("banner").getByRole("link", { name: /Lahari/i }).tap();
+    await expect(intro(page)).toHaveAttribute("data-phase", "open", { timeout: 8000 });
+    await page.goBack();
+    await expect(intro(page)).toHaveCount(0);
+    await page.waitForTimeout(6000); // past every timer of the intro
+    expect(errors).toEqual([]);
+  });
+
+  test("Skip in the middle of the doors stops everything", async ({ page }) => {
+    await page.goto("/");
+    await expect(intro(page)).toHaveAttribute("data-phase", "open", { timeout: 8000 });
+    await intro(page).getByRole("button", { name: "Skip" }).tap();
+    await expect(intro(page)).toBeHidden();
+    await expect(intro(page)).not.toHaveAttribute("data-phase");
+    expect(await intro(page).locator("video").evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
   });
 
   test("Skip works from the start, even if the app's scripts never arrive", async ({ page }) => {
@@ -50,27 +92,12 @@ test.describe("intro", () => {
     await expect(intro(page)).toBeHidden();
   });
 
-  test("Interior opens the interior page", async ({ page }) => {
-    await page.goto("/");
-    await intro(page).getByRole("link", { name: "Interior" }).tap();
-    await expect(page).toHaveURL("/interior");
-  });
-
   test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false });
     test("is never shown", async ({ page }) => {
       await page.goto("/");
       await expect(intro(page)).toBeHidden();
     });
-  });
-
-  test("the two doors are closed first, then swing open", async ({ page }) => {
-    await page.goto("/");
-    const door = intro(page).locator(".intro-door-left");
-    await expect(door).toBeVisible();
-    await expect(intro(page).locator(".intro-handle")).toHaveCount(2);
-    await expect(door).toHaveCSS("animation-name", "swing");
-    await expect(door).toBeHidden({ timeout: 8000 });
   });
 
   test("shows and plays when the home page is reached from another page", async ({ page }) => {
@@ -85,15 +112,35 @@ test.describe("intro", () => {
 test.describe("on a device that asks for reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  test("everything still plays, with no buttons to turn it off", async ({ page }) => {
+  test("the intro is a short fade, without the door video", async ({ page }) => {
+    const doors: string[] = [];
+    page.on("request", (request) => request.url().includes("/doors/") && doors.push(request.url()));
     await page.goto("/");
     const intro = page.locator("dialog#intro");
-    await expect(intro.locator(".intro-door-left")).toHaveCSS("animation-name", "swing");
-    await intro.getByRole("button", { name: "Skip" }).tap();
-    await playing(page);
-    await expect(page.locator("html")).toHaveClass(/lenis/);
-    await expect(page.locator(".hero .stage")).toHaveCSS("position", "sticky");
-    await expect(page.getByRole("button", { name: /animations|replay/i })).toHaveCount(0);
+    await expect(intro).toHaveAttribute("data-phase", "welcome");
+    await expect(intro.locator("video")).toBeHidden();
+    await expect(intro.locator(".intro-welcome")).toHaveText("Welcome to Lahari Furnitures and Interiors");
+    await expect(intro).toBeHidden({ timeout: 8000 });
+    expect(doors).toEqual([]);
+  });
+
+  test("the page is complete, unpinned and scrolls by itself, with no buttons for it", async ({ page }) => {
+    await skipIntro(page);
+    await page.goto("/");
+    await expect(page.locator(".gallery-card").last()).toBeVisible();
+    await expect(page.locator("html")).not.toHaveClass(/lenis/);
+    await expect(page.locator(".home[data-motion]")).toHaveCount(0);
+    for (const stage of await page.locator(".stage").all()) await expect(stage).not.toHaveCSS("position", "sticky");
+    for (const item of await page.locator("[data-word], [data-step], .room-still img").all()) await expect(item).toHaveCSS("opacity", "1");
+    // Headings fade in where they stand.
+    for (const heading of await page.locator("main h2").all()) {
+      await heading.scrollIntoViewIfNeeded();
+      await expect(heading).toHaveCSS("transform", "none");
+      await expect(heading).toHaveCSS("opacity", "1");
+    }
+    await expect(page.getByRole("button", { name: /animation|replay/i })).toHaveCount(0);
+    await page.locator(".gallery-card").first().tap();
+    await expect(page).toHaveURL("/furniture/sofas");
   });
 });
 
@@ -144,7 +191,7 @@ test.describe("story", () => {
     await expect(page.getByText("3D illustration", { exact: true })).toBeVisible();
   });
 
-  test("scrolling lights the words and builds the room", async ({ page }) => {
+  test("scrolling lights the words and takes the room apart and back", async ({ page }) => {
     await page.goto("/");
     await playing(page);
     const lastWord = page.locator("[data-word]").last();
@@ -153,14 +200,29 @@ test.describe("story", () => {
     await scrollScene(page, "statement", 1);
     await expect(lastWord).toHaveCSS("opacity", "1");
 
-    const sofa = page.locator("[data-layer]").nth(4);
+    const steps = page.locator("[data-step]");
+    const [bare, shaded] = [page.locator('[data-room="bare"]'), page.locator('[data-room="shaded"]')];
+    const sofa = page.locator("[data-piece]").nth(3);
+    const shows = async (step: number, room: string, shadows: string, furniture: string) => {
+      for (let i = 0; i < 4; i++) await expect(steps.nth(i)).toHaveCSS("opacity", i === step ? "1" : "0");
+      await expect(bare).toHaveCSS("opacity", room);
+      await expect(shaded).toHaveCSS("opacity", shadows);
+      await expect(sofa).toHaveCSS("opacity", furniture);
+    };
+    await expect(steps).toHaveCount(4);
+    // Whole room, room alone, furniture alone, together again; then back up the same way.
     await scrollScene(page, "room", 0);
-    await expect(sofa).toHaveCSS("opacity", "0");
-    await expect(page.locator("[data-caption]").first()).toHaveCSS("opacity", "1");
+    await shows(0, "1", "1", "1");
+    await scrollScene(page, "room", 0.36);
+    await shows(1, "1", "0", "0");
+    await scrollScene(page, "room", 0.7);
+    await shows(2, "0", "0", "1");
     await scrollScene(page, "room", 1);
-    await expect(sofa).toHaveCSS("opacity", "1");
-    await expect(page.locator("[data-caption]").last()).toHaveCSS("opacity", "1");
-    await expect(page.locator("[data-caption]").first()).toHaveCSS("opacity", "0");
+    await shows(3, "1", "1", "1");
+    await scrollScene(page, "room", 0.36);
+    await shows(1, "1", "0", "0");
+    await scrollScene(page, "room", 0);
+    await shows(0, "1", "1", "1");
   });
 
   test("vertical scroll drives the gallery, and keyboard focus brings a card into view", async ({ page }) => {
@@ -184,6 +246,7 @@ test.describe("story", () => {
     await scrollScene(page, "gallery", 0);
     const left = await page.evaluate(() => window.scrollY);
     await page.locator(".gallery-card").first().tap();
+    await expect(page.locator(".expand")).toHaveCSS("transform", "none");
     await expect(page).toHaveURL("/furniture/sofas");
     await expect(page.locator(".expand")).toHaveCount(0);
     await page.goBack();
@@ -217,7 +280,7 @@ test.describe("story", () => {
       await page.goto("/");
       await expect(page.locator(".home[data-motion]")).toHaveCount(0);
       for (const stage of await page.locator(".stage").all()) await expect(stage).not.toHaveCSS("position", "sticky");
-      for (const item of await page.locator("[data-word], [data-caption], [data-layer]").all()) {
+      for (const item of await page.locator("[data-word], [data-step], .room-still img").all()) {
         await expect(item).toHaveCSS("opacity", "1");
       }
     });
