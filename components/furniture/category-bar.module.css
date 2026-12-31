@@ -1,0 +1,28 @@
+/* Sticks below the site header, and moves up into its place while the header is hidden. */
+.bar {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 9;
+  background: var(--color-cream);
+  transition: translate 320ms var(--ease-settle);
+}
+
+:global(html:has(.site-header[data-hidden]:not(:focus-within))) .bar {
+  translate: 0 -4.5rem;
+}
+
+@media (min-width: 64rem) {
+  .bar {
+    top: 5.5rem;
+  }
+
+  :global(html:has(.site-header[data-hidden]:not(:focus-within))) .bar {
+    translate: 0 -5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

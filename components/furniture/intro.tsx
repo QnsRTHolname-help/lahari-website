@@ -39,7 +39,7 @@ export function Intro({ title, text, photos }: { title: string; text: string; ph
         ))}
       </div>
       <Container className={styles.words}>
-        <h1 className="max-w-[14ch] text-[2.75rem] font-semibold leading-none text-balance lg:text-7xl">{title}</h1>
+        <h1 className="max-w-[14ch] font-display text-[2.75rem] leading-none text-balance lg:text-7xl">{title}</h1>
         <p className="mt-4">{text}</p>
         <ButtonLink href="#categories" className="mt-6">See categories</ButtonLink>
       </Container>

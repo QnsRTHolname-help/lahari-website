@@ -1,5 +1,15 @@
 const DURATION = 650;
 
+// The site header hides on the way down the page. This brings it back so the cart can be seen.
+// Gives the distance the header still has to slide down.
+function showHeader(target: HTMLElement): number {
+  const header = target.closest<HTMLElement>(".site-header");
+  if (!header) return 0;
+  const distance = Math.max(0, -header.getBoundingClientRect().top);
+  header.removeAttribute("data-hidden");
+  return distance;
+}
+
 function onScreen(element: Element): boolean {
   const box = element.getBoundingClientRect();
   return box.width > 0 && box.bottom > 0 && box.top < window.innerHeight;
@@ -8,8 +18,10 @@ function onScreen(element: Element): boolean {
 // Sends a copy of the product photo in an arc to the cart icon, which then bumps.
 // Decoration only: the product is already in the cart when this starts.
 export function flyToCart(photo: HTMLImageElement | null) {
-  const target = [...document.querySelectorAll<HTMLElement>("[data-cart-target]")].find(onScreen);
-  if (!target || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const target = document.querySelector<HTMLElement>("[data-cart-target]");
+  if (!target) return;
+  const slide = showHeader(target);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const bump = () =>
     target.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], {
@@ -27,7 +39,7 @@ export function flyToCart(photo: HTMLImageElement | null) {
   const startX = from.left + (from.width - size) / 2;
   const startY = from.top + (from.height - size) / 2;
   const moveX = to.left + to.width / 2 - (startX + size / 2);
-  const moveY = to.top + to.height / 2 - (startY + size / 2);
+  const moveY = to.top + slide + to.height / 2 - (startY + size / 2);
 
   const copy = new Image();
   copy.src = photo.currentSrc || photo.src;

@@ -17,7 +17,7 @@ export function CartLink() {
       </svg>
       {count > 0 && (
         <span aria-hidden="true" data-testid="cart-count"
-          className="absolute -right-0.5 -top-0.5 min-w-7 rounded-full bg-marigold px-1.5 text-center font-semibold leading-7">
+          className="absolute -right-0.5 -top-0.5 min-w-7 rounded-full bg-brass px-1.5 text-center font-semibold leading-7">
           {count > 99 ? "99+" : count}
         </span>
       )}

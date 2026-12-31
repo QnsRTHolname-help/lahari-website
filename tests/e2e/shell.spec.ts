@@ -121,8 +121,13 @@ test("a missing page keeps the shell and leads home", async ({ page }) => {
 test("the header leaves on the way down and returns on the way up", async ({ page }) => {
   await page.goto("/");
   const header = page.getByRole("banner");
-  await page.evaluate(() => window.scrollTo(0, 900));
-  await expect(header).not.toBeInViewport();
+  // Scrolls again until the page's script is listening.
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect(header).not.toBeInViewport({ timeout: 600 });
+  }).toPass();
   await page.evaluate(() => window.scrollTo(0, 700));
   await expect(header).toBeInViewport({ ratio: 1 });
 });

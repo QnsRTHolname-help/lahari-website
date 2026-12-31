@@ -13,7 +13,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="mt-2 flex items-center justify-between gap-3">
           <p>{product.tag} {product.isPlaceholder && <SampleMark />}</p>
           {/* Above the card's link, which covers the whole card. */}
-          <AddButton id={product.id} name={product.name} className="z-1" />
+          <AddButton id={product.id} name={product.name} tag={product.tag} className="z-1" />
         </div>
       </Card>
     </li>

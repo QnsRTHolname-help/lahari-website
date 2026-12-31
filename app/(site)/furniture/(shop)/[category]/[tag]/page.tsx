@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { AddButton } from "../../../../../../components/cart/add-button";
 import { Container } from "../../../../../../components/container";
 import { Gallery } from "../../../../../../components/furniture/gallery";
+import { ProductView } from "../../../../../../components/furniture/product-view";
 import { SampleMark } from "../../../../../../components/furniture/sample-mark";
 import { database } from "../../../../../../lib/database";
 import { productPath } from "../../../../../../lib/links";
@@ -29,14 +30,15 @@ export default async function ProductPage(props: Props) {
   const product = await readProduct(props);
   return (
     <Container className="py-6 lg:py-12">
+      <ProductView tag={product.tag} />
       <div data-product className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
       <Gallery photos={product.photos} name={product.name} />
       <div>
-        <h1 className="text-3xl font-semibold">{product.name}</h1>
+        <h1 className="font-display text-4xl leading-tight">{product.name}</h1>
         <p className="mt-1">{product.tag} {product.isPlaceholder && <SampleMark />}</p>
         <p className="mt-4 text-3xl font-semibold tabular-nums">{formatRupees(product.price)}</p>
         <p className="mt-4 max-w-prose whitespace-pre-line">{product.description}</p>
-        <AddButton id={product.id} name={product.name} className="mt-6 w-full sm:w-auto sm:min-w-60" />
+        <AddButton id={product.id} name={product.name} tag={product.tag} className="mt-6 w-full sm:w-auto sm:min-w-60" />
       </div>
     </div>
     </Container>

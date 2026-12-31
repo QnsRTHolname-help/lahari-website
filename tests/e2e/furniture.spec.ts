@@ -1,6 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const count = (page: Page) => page.getByTestId("cart-count");
+// Scrolls again until the page's script is listening and the header has hidden.
+async function scrollDown(page: Page) {
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await expect(page.getByRole("banner")).not.toBeInViewport({ timeout: 600 });
+  }).toPass();
+}
 const saveCart = (page: Page, cart: string) => page.addInitScript((value) => localStorage.setItem("lahari-cart", value), cart);
 
 test("the landing page fills the screen, then leads to four categories", async ({ page }) => {
@@ -31,10 +40,13 @@ test("the category bar stays in view and marks the current page", async ({ page 
   await expect(bar.getByRole("link")).toHaveText(["All Products", "Sofas", "Beds", "Dining Tables", "Chairs"]);
   await expect(page.getByTestId("product-card")).toHaveCount(8);
 
-  await page.mouse.wheel(0, 1500);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
-  const header = (await page.getByRole("banner").boundingBox())!;
-  expect((await bar.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  await scrollDown(page);
+  // The header hides on the way down, and the bar takes its place. On the way up the bar sits below it.
+  const top = async () => (await bar.boundingBox())!.y;
+  await expect.poll(top).toBeLessThan(20);
+  expect(await top()).toBeGreaterThanOrEqual(0);
+  await page.mouse.wheel(0, -200);
+  await expect.poll(top).toBeGreaterThanOrEqual(72);
   await bar.getByRole("link", { name: "Chairs" }).tap();
   await expect(page).toHaveURL("/furniture/chairs");
   await expect(bar.locator("[aria-current]")).toHaveText("Chairs");
@@ -58,6 +70,16 @@ test("Add flies the photo to the cart, counts it, and the cart survives a refres
   await expect(count(page)).toHaveText("2");
   await page.reload();
   await expect(count(page)).toHaveText("2");
+});
+
+test("Add brings a hidden header back, so the photo lands on the cart", async ({ page }) => {
+  await page.goto("/furniture/products");
+  await scrollDown(page);
+  const cart = page.getByRole("banner").getByRole("link", { name: /^Cart/ });
+  await expect(cart).not.toBeInViewport();
+  await page.locator("button:visible", { hasText: "Add" }).nth(3).tap();
+  await expect(cart).toBeInViewport({ ratio: 1 });
+  await expect(count(page)).toHaveText("1");
 });
 
 test("with reduced motion Add still counts, without the flight", async ({ page }) => {
