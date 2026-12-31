@@ -74,11 +74,11 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
   const described = { "aria-invalid": error !== null, "aria-describedby": error === null ? undefined : "contact-error" };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="bg-linen p-6 cut [--cut:2rem] sm:p-10">
+    <form onSubmit={onSubmit} noValidate className="glass p-6 cut [--cut:2rem] sm:p-10">
       <p className="text-cocoa">Question {step + 1} of {STEPS.length}</p>
       <div aria-hidden className="mt-3 flex gap-2">
         {STEPS.map((name, index) => (
-          <span key={name} className={`h-1.5 flex-1 transition-colors duration-300 ${index <= step ? "bg-clay" : "bg-sand"}`} />
+          <span key={name} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${index <= step ? "bg-clay" : "bg-sand"}`} />
         ))}
       </div>
 
@@ -102,7 +102,7 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
             {interests.map((interest) => (
               <label
                 key={interest}
-                className="flex min-h-13 cursor-pointer items-center gap-3 bg-cream px-5 py-2 font-semibold transition-colors duration-150 has-checked:bg-clay has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-clay"
+                className="flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl bg-white/60 px-5 py-2 font-semibold transition-colors duration-150 has-checked:bg-clay has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-clay"
               >
                 <input
                   {...described} type="radio" name="interest" value={interest} checked={value === interest}
@@ -123,7 +123,7 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
 
       <p id="contact-error" role="alert" className="mt-3 min-h-7 font-semibold text-error">{error}</p>
 
-      <div className="mt-3 flex gap-3 [--cut:1rem]">
+      <div className="mt-3 flex gap-3">
         {step > 0 && (
           <button type="button" onClick={() => go(step - 1)} className={buttonClass("light", "flex-1")}>Back</button>
         )}
