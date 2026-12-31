@@ -2,6 +2,7 @@ import type { Metadata, MetadataRoute } from "next";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { headers } from "next/headers";
 import { cache } from "react";
+import type { ContactDetails } from "./contact-details";
 import { listCategories } from "./content";
 import { productPath } from "./links";
 import { photoUrl } from "./photos";
@@ -61,14 +62,16 @@ export function buildMetadata(site: Site, { title, description, path, photo, ind
   };
 }
 
-// Address, phone and opening hours are left out until the client confirms them.
-export function businessJsonLd(site: Site) {
+// Phone and address appear once they are filled in on the admin's contact screen.
+export function businessJsonLd(site: Site, { phone, address }: Pick<ContactDetails, "phone" | "address">) {
   return {
     "@context": "https://schema.org",
     "@type": "FurnitureStore",
     "@id": `${site.origin}/#business`,
     name: site.name,
     url: `${site.origin}/`,
+    ...(phone && { telephone: phone.href.replace("tel:", "") }),
+    ...(address && { address }),
   };
 }
 

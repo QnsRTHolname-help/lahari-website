@@ -68,7 +68,8 @@ test("pages fit a small phone, with large tap targets and no layout jumps", asyn
         .map((el) => ({ name: el.textContent || el.getAttribute("name"), el }))
         // A tick box or choice is tapped through its label.
         .map(({ name, el }) => ({ name, box: ((el.matches("[type=radio], [type=checkbox]") && el.closest("label")) || el).getBoundingClientRect() }))
-        .filter(({ box }) => box.width < 48 || box.height < 48)
+        // Half a pixel of slack, because a sticky bar can sit between two pixels.
+        .filter(({ box }) => box.width < 47.5 || box.height < 47.5)
         .map(({ name, box }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)}`);
       return {
         small,

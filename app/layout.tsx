@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Cormorant_Garamond } from "next/font/google";
 import type { ReactNode } from "react";
-import { JsonLd } from "../components/json-ld";
-import { businessJsonLd, getSeoSite } from "../lib/seo";
+import { getSeoSite } from "../lib/seo";
 import { getSite } from "../lib/site";
 import "./globals.css";
 import { SiteTracker } from "./site-tracker";
@@ -27,12 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" className={`${body.variable} ${display.variable}`}>
       <body className="min-h-dvh bg-cream font-sans text-ink">
         {children}
-        <JsonLd data={businessJsonLd(await getSeoSite())} />
         <SiteTracker />
       </body>
     </html>
