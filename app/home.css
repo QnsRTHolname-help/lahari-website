@@ -160,7 +160,7 @@ body:has(.home, .interior) {
 
 .room-steps .big {
   max-width: 16ch;
-  font-size: clamp(2.5rem, 9.5vw, 4.5rem);
+  font-size: clamp(2.5rem, 9.5vw, 3.75rem);
 }
 
 .room-still,
