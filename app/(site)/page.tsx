@@ -13,7 +13,7 @@ type Product = { tag: string; name: string; photo: string; price: number };
 // A sample of the look, for approval. Step 4 of docs/plan.md replaces this page.
 export default async function Home() {
   const { env } = await getCloudflareContext({ async: true });
-  const [{ tagline, intro, chatHref }, rooms, furniture, { results: products }] = await Promise.all([
+  const [{ tagline, intro, chatHref, chatLabel }, rooms, furniture, { results: products }] = await Promise.all([
     getSite(),
     listCategories(env.DB, "interior"),
     listCategories(env.DB, "furniture"),
@@ -78,7 +78,7 @@ export default async function Home() {
           <ButtonLink href="/interior" variant="secondary">
             See interior work
           </ButtonLink>
-          <ChatButton href={chatHref} />
+          <ChatButton href={chatHref} label={chatLabel} />
         </div>
       </Container>
     </>
