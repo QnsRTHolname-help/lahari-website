@@ -31,8 +31,8 @@ describe("buildMetadata", () => {
 test("business metadata states only confirmed facts", () => {
   const empty = businessJsonLd(SITE, { phone: null, address: null });
   expect(Object.keys(empty).sort()).toEqual(["@context", "@id", "@type", "name", "url"]);
-  const filled = businessJsonLd(SITE, { phone: { href: "tel:+919000000000", label: "+91 90000 00000" }, address: "1 Test Road" });
-  expect(filled).toMatchObject({ telephone: "+919000000000", address: "1 Test Road" });
+  const filled = businessJsonLd(SITE, { phone: { href: "tel:+919000000000", label: "+91 90000 00000" }, address: "1 Test Road,\nMangaluru 575001" });
+  expect(filled).toMatchObject({ telephone: "+919000000000", address: { streetAddress: "1 Test Road, Mangaluru 575001", postalCode: "575001" } });
 });
 
 describe("sitemapEntries", () => {

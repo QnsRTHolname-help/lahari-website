@@ -63,11 +63,12 @@ test("the contact form checks each card, keeps answers on Back and ends in Whats
   expect(posted).toEqual([]);
 });
 
-test("contact offers a call, and shows no invented address", async ({ page }) => {
+test("contact offers a call and shows the address with a map link", async ({ page }) => {
   await page.goto("/contact");
   await expect(page.getByRole("main").getByRole("link", { name: "Chat on WhatsApp" })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Call \+91/ })).toHaveAttribute("href", /^tel:\+91\d{10}$/);
-  await expect(page.getByText("Address coming soon.")).toBeVisible();
+  await expect(page.getByText("Vamanjoor, Mangaluru")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open in Google Maps" })).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\//);
 });
 
 for (const [path, title] of [["/services", "Services"], ["/contact", "Contact"]]) {

@@ -71,7 +71,14 @@ export function businessJsonLd(site: Site, { phone, address }: Pick<ContactDetai
     name: site.name,
     url: `${site.origin}/`,
     ...(phone && { telephone: phone.href.replace("tel:", "") }),
-    ...(address && { address }),
+    ...(address && {
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: address.replace(/,?\s*\n\s*/g, ", "),
+        postalCode: address.match(/\b[1-9]\d{5}\b(?!.*\b[1-9]\d{5}\b)/s)?.[0],
+        addressCountry: "IN",
+      },
+    }),
   };
 }
 

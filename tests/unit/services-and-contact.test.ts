@@ -24,9 +24,11 @@ test("leaves out a hidden service", async () => {
   expect((await listServices(database.db)).map((s) => s.name)).not.toContain("Renovation");
 });
 
-test("gives the client's number, and no other details until real ones are saved", async () => {
+test("gives the client's details, and nothing for a placeholder", async () => {
   await expect(readContactDetails(database.db)).resolves.toEqual({
-    phone: { href: "tel:+918310084646", label: "+91 83100 84646" }, address: null, mapUrl: null,
+    phone: { href: "tel:+918310084646", label: "+91 83100 84646" },
+    address: "1st Floor, Smart City Complex, Thiruvail, Vamanjoor, Mangaluru, Karnataka 575028",
+    mapUrl: expect.stringMatching(/^https:\/\/www\.google\.com\/maps\/search\//),
   });
   await database.db.prepare("UPDATE settings SET value = 'PLACEHOLDER' WHERE key = 'phone'").run();
   expect((await readContactDetails(database.db)).phone).toBeNull();
