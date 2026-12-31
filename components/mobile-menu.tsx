@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import type { NavItem } from "../lib/nav";
 import { buttonClass } from "./button";
 import { NavLinks } from "./nav-links";
 
 /** A native dialog: it traps focus, closes on Escape and returns focus to the Menu button. */
-export function MobileMenu({ children }: { children: ReactNode }) {
+export function MobileMenu({ items, children }: { items: NavItem[]; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
 
@@ -31,7 +32,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
           </div>
           <nav aria-label="Main">
             <ul>
-              <NavLinks className="menu-link" onNavigate={close} />
+              <NavLinks items={items} className="menu-link" onNavigate={close} />
             </ul>
           </nav>
           <div className="mt-auto pt-8" onClick={close}>

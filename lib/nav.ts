@@ -1,6 +1,1 @@
-export const NAV = [
-  { href: "/interior", label: "Interior" },
-  { href: "/furniture", label: "Furniture" },
-  { href: "/services", label: "Services" },
-  { href: "/contact", label: "Contact" },
-] as const;
+export type NavItem = { href: string; label: string };
