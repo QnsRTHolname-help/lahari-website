@@ -27,7 +27,6 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 export const apiClient: AdminClient = {
-  isSample: false,
   list: async (resource) => (await call<{ items: never[] }>("GET", resource)).items,
   create: async (resource, input) => (await call<{ item: never }>("POST", resource, input)).item,
   update: async (resource, id, input) => (await call<{ item: never }>("PATCH", `${resource}/${id}`, input)).item,

@@ -13,9 +13,9 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true },
     },
   ],
-  // Tests run against the Workers runtime, not `next dev`.
   webServer: [
     { command: "node tests/e2e/access-server.mjs", url: "http://127.0.0.1:8799", reuseExistingServer: false },
+    // Tests run against the Workers runtime, not `next dev`.
     {
       command: "npm run preview -- --var ACCESS_TEAM_DOMAIN:http://127.0.0.1:8799 --var ACCESS_AUD:test-audience",
       url: BASE_URL,

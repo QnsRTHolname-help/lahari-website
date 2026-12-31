@@ -82,8 +82,10 @@ async function findItem<R extends AdminResource>(db: D1Database, resource: R, id
   return toItem<R>(row);
 }
 
+const MARKED = "Check the marked fields.";
+
 function refuseErrors(fields: FieldErrors): void {
-  if (Object.keys(fields).length > 0) throw new RequestError(400, "Check the marked fields.", fields);
+  if (Object.keys(fields).length > 0) throw new RequestError(400, MARKED, fields);
 }
 
 // The value for each column, from input that has passed checkRecord.
@@ -117,15 +119,14 @@ function explain(error: unknown, resource: AdminResource): never {
   const message = error instanceof Error ? error.message : "";
   if (message.includes("UNIQUE constraint failed")) {
     const [field, text] =
-      resource === "categories" ? ["slug", "Another category already uses this address."] : ["tag", "Another product already uses this tag."];
-    throw new RequestError(409, text, { [field]: text });
+      resource === "categories" ? ["slug", "Another category already uses this address."] : ["tag", "Another product already uses this code."];
+    throw new RequestError(409, MARKED, { [field]: text });
   }
   if (message.includes("FOREIGN KEY constraint failed")) {
     if (resource === "categories") {
       throw new RequestError(409, "This category still has items in it. Move or delete them first.");
     }
-    const text = "Choose a category from the list.";
-    throw new RequestError(400, text, { categoryId: text });
+    throw new RequestError(400, MARKED, { categoryId: "Choose a category from the list." });
   }
   throw error;
 }

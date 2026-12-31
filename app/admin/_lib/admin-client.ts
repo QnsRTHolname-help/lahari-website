@@ -2,7 +2,6 @@ import type { AdminInput, AdminRecords, AdminResource, AdminStats, ContactDetail
 import type { PhotoWidth } from "../../../lib/photos";
 
 export interface AdminClient {
-  isSample: boolean;
   list<R extends AdminResource>(resource: R): Promise<AdminRecords[R][]>;
   create<R extends AdminResource>(resource: R, input: AdminInput<R>): Promise<AdminRecords[R]>;
   update<R extends AdminResource>(resource: R, id: number, input: Partial<AdminInput<R>>): Promise<AdminRecords[R]>;

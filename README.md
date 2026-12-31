@@ -87,7 +87,7 @@ To deploy from a computer instead, run `npx wrangler login`, then `npm run deplo
 
 - Cloudflare Access asks for a login before a request reaches the website.
 - The website then checks Cloudflare's signed login token itself, on every admin page (`requireAdmin`) and every admin API call (`adminRoute`). If the two settings are missing, it refuses everyone. A unit test fails if a new admin page or API leaves the check out.
-- `next dev` skips the login, so the admin panel opens on a developer's computer. Builds never do.
+- `npm run dev` skips the login, so the admin panel opens on a developer's computer. Builds never do.
 
 ## Visitor statistics
 
