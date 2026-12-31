@@ -135,16 +135,16 @@ type InputProps = {
   onBusy: (busy: boolean) => void;
 };
 
-function ContentInput({ field: { key, label, kind, optional }, value, isSample, error, onChange, onBusy }: InputProps) {
+function ContentInput({ field: { key, label, kind, hint, optional }, value, isSample, error, onChange, onBusy }: InputProps) {
   const id = `content-${key}`;
   const shared = {
-    ...describe(id, undefined, error),
+    ...describe(id, hint, error),
     className: INPUT_STYLE,
     value,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   };
   return (
-    <Field id={id} label={label} error={error}>
+    <Field id={id} label={label} hint={hint} error={error}>
       {isSample && (
         <p>
           <Badge>Sample</Badge>

@@ -6,6 +6,7 @@ type Field = {
   label: string;
   kind: "short" | "long" | "photo";
   fallback: string;
+  hint?: string;
   optional?: true; // may be left empty
 };
 
@@ -20,7 +21,13 @@ export const PAGES = pages({
     title: "Every page",
     path: "/",
     fields: {
-      site_logo: { label: "Logo", kind: "photo", fallback: "", optional: true },
+      site_logo: {
+        label: "Logo",
+        kind: "photo",
+        fallback: "",
+        optional: true,
+        hint: "Shown on a cream background, so a white or very pale logo won't be visible. Without one, the business name is shown.",
+      },
       tagline: short("Slogan", "Rooms and furniture, made to fit together"),
       intro: long("Line under the slogan", "We plan your interior and build the furniture for it."),
       nav_interior: short("Menu: interior", "Interior"),
