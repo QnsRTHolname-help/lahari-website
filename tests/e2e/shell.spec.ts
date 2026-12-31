@@ -117,3 +117,12 @@ test("a missing page keeps the shell and leads home", async ({ page }) => {
   await page.getByRole("link", { name: "Go to the home page" }).tap();
   await expect(page).toHaveURL("/");
 });
+
+test("the header leaves on the way down and returns on the way up", async ({ page }) => {
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect(header).not.toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await expect(header).toBeInViewport({ ratio: 1 });
+});

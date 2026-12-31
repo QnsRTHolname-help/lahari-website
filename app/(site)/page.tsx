@@ -26,7 +26,7 @@ export default async function Home() {
   return (
     <>
       <Container className="pt-6 lg:grid lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-x-12 lg:pt-12">
-        <h1 className="max-w-[14ch] text-[2.75rem] font-semibold leading-none text-balance lg:text-7xl">{tagline}</h1>
+        <h1 className="max-w-[14ch] font-display text-[3.125rem] leading-none text-balance lg:text-8xl">{tagline}</h1>
         <div className="mt-4">
           <p className="max-w-[36ch] text-balance">{intro}</p>
         </div>
@@ -51,7 +51,7 @@ export default async function Home() {
       </Container>
 
       <Container className="mt-16 lg:mt-24">
-        <h2 className="text-3xl font-semibold leading-tight lg:text-4xl">Furniture</h2>
+        <h2 className="font-display text-4xl leading-tight lg:text-5xl">Furniture</h2>
         <ul className="mt-6 flex flex-wrap gap-2">
           <li>
             <Link href="/furniture/products" className={chipClass()} aria-current="true">

@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Anek_Latin } from "next/font/google";
+import { Anek_Latin, Libre_Caslon_Display } from "next/font/google";
 import { getSite } from "../lib/site";
 import "./globals.css";
 
 // Pages read D1 on each request, never at build time.
 export const dynamic = "force-dynamic";
 
-// Next.js downloads the font at build time and serves it from this site.
-const anek = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anek", display: "swap" });
+// Next.js downloads the fonts at build time and serves them from this site.
+const anek = Anek_Latin({ subsets: ["latin"], variable: "--font-anek", display: "swap" });
 
-export const viewport: Viewport = { themeColor: "#f7f1e3" };
+const caslon = Libre_Caslon_Display({ subsets: ["latin"], weight: "400", variable: "--font-caslon", display: "swap" });
+
+export const viewport: Viewport = { themeColor: "#f6f1e7" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { name, intro } = await getSite();
@@ -19,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={anek.variable}>
+    <html lang="en-IN" className={`${anek.variable} ${caslon.variable}`}>
       <body className="min-h-dvh bg-cream text-ink">{children}</body>
     </html>
   );
