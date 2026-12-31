@@ -79,6 +79,8 @@ export const PAGES = pages({
       furniture_text: long("Text under the heading", "Choose a category to see the pieces."),
       furniture_categories_button: short("Button to the categories", "See categories"),
       furniture_products_button: short("Button to all products", "See all products"),
+      furniture_all_title: short("Name of the page with every product", "All Products"),
+      furniture_empty_text: long("Shown when a category has no products", "There are no products here yet."),
       furniture_search_text: long("Text under the link in Google", "See our furniture by category, with prices, and order on WhatsApp."),
     },
   },

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ProductList } from "../../../../../components/furniture/product-list";
 import { listCategories } from "../../../../../lib/content";
 import { database } from "../../../../../lib/database";
+import { readPageContent } from "../../../../../lib/page-content";
 import { listProducts } from "../../../../../lib/products";
 import { pageMetadata } from "../../../../../lib/seo";
 
@@ -26,5 +27,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function CategoryPage(props: Props) {
   const { slug, name } = await findCategory(props);
-  return <ProductList title={name} products={await listProducts(await database(), slug)} />;
+  const db = await database();
+  const [words, products] = await Promise.all([readPageContent(db, "furniture"), listProducts(db, slug)]);
+  return <ProductList title={name} words={words} products={products} />;
 }

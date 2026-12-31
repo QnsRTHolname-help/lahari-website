@@ -72,11 +72,12 @@ export function cartTotal(items: Item[]): number {
   return items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
 }
 
-export function orderMessage(items: Item[]): string {
+// "opening" is the cart_message wording, which the admin can change.
+export function orderMessage(opening: string, items: Item[]): string {
   const lines = items.map(
     ({ product, quantity }, index) =>
       `${index + 1}. ${product.name} (${product.tag}), quantity: ${quantity}, price: ${formatRupees(product.price)}` +
       (quantity > 1 ? ` each, ${formatRupees(product.price * quantity)}` : ""),
   );
-  return ["Hi, I am interested in these products:", ...lines, `Total: ${formatRupees(cartTotal(items))}`].join("\n");
+  return [opening, ...lines, `Total: ${formatRupees(cartTotal(items))}`].join("\n");
 }

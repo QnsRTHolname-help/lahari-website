@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { cartTotal, matchCart, MAX_QUANTITY, orderMessage } from "../../lib/cart";
 import { productPath } from "../../lib/links";
 import { formatRupees } from "../../lib/money";
+import type { PageContent } from "../../lib/page-content";
 import type { Product } from "../../lib/products";
 import { whatsappLink } from "../../lib/whatsapp";
 import { ButtonLink, buttonClass } from "../button";
@@ -14,7 +15,9 @@ import { changeQuantity, removeProducts, useCart } from "./use-cart";
 
 type Loaded = { ids: string; products: Product[] };
 
-export function CartView({ whatsappNumber }: { whatsappNumber: string | null }) {
+type Props = { words: PageContent<"cart">; productsButton: string; whatsappNumber: string | null };
+
+export function CartView({ words, productsButton, whatsappNumber }: Props) {
   const lines = useCart();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
@@ -59,8 +62,8 @@ export function CartView({ whatsappNumber }: { whatsappNumber: string | null }) 
     return (
       <>
         {notice}
-        <p className="mb-6">Your cart is empty.</p>
-        <ButtonLink href="/furniture/products">See all products</ButtonLink>
+        <p className="mb-6">{words.cart_empty_text}</p>
+        <ButtonLink href="/furniture/products">{productsButton}</ButtonLink>
       </>
     );
   }
@@ -113,10 +116,10 @@ export function CartView({ whatsappNumber }: { whatsappNumber: string | null }) 
         <span>Total</span>
         <span data-testid="cart-total" className="tabular-nums">{formatRupees(cartTotal(items))}</span>
       </p>
-      <ButtonLink href={whatsappLink(whatsappNumber, orderMessage(items))} variant="whatsapp" className="btn-large w-full">
-        Order / Enquiry
+      <ButtonLink href={whatsappLink(whatsappNumber, orderMessage(words.cart_message, items))} variant="whatsapp" className="btn-large w-full">
+        {words.cart_button}
       </ButtonLink>
-      <p className="mt-3 text-center">Opens WhatsApp with your list ready to send.</p>
+      <p className="mt-3 text-center">{words.cart_note}</p>
     </>
   );
 }

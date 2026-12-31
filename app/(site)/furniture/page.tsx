@@ -6,15 +6,15 @@ import { Container } from "../../../components/container";
 import { PhotoFrame } from "../../../components/photo-frame";
 import { listCategories } from "../../../lib/content";
 import { database } from "../../../lib/database";
+import { readPageContent } from "../../../lib/page-content";
 import { pageMetadata } from "../../../lib/seo";
-import { readSetting } from "../../../lib/settings";
 
 export async function generateMetadata() {
   const db = await database();
-  const [text, categories] = await Promise.all([readSetting(db, "furniture_text"), listCategories(db, "furniture")]);
+  const [text, categories] = await Promise.all([readPageContent(db, "furniture"), listCategories(db, "furniture")]);
   return pageMetadata({
     title: "Furniture",
-    description: text ?? "Browse furniture by category and enquire on WhatsApp.",
+    description: text.furniture_search_text,
     path: "/furniture",
     photo: categories[0]?.photo,
   });
@@ -22,14 +22,14 @@ export async function generateMetadata() {
 
 export default async function FurniturePage() {
   const db = await database();
-  const [title, text, categories] = await Promise.all([
-    readSetting(db, "furniture_title"),
-    readSetting(db, "furniture_text"),
+  const [words, categories] = await Promise.all([
+    readPageContent(db, "furniture"),
     listCategories(db, "furniture"),
   ]);
   return (
     <>
-      <Intro title={title ?? "Furniture"} text={text ?? ""} photos={categories.map((category) => category.photo)} />
+      <Intro title={words.furniture_title} text={words.furniture_text} button={words.furniture_categories_button}
+        photos={categories.map((category) => category.photo)} />
       <section id="categories" aria-label="Categories" className="scroll-mt-18 pt-14 lg:scroll-mt-22">
         <Container>
         <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
@@ -45,7 +45,7 @@ export default async function FurniturePage() {
           ))}
         </ul>
         <ButtonLink href="/furniture/products" variant="secondary" className="mt-10 max-sm:w-full">
-          See all products
+          {words.furniture_products_button}
         </ButtonLink>
         </Container>
       </section>
