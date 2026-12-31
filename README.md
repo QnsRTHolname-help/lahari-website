@@ -33,7 +33,7 @@ A row stays listed while it is flagged `is_placeholder` or uses a `stock-` photo
 
 ## Deploy to Cloudflare, step by step
 
-Do these once, in order. Steps 1 to 4 put the website online. Steps 5 to 8 turn on the admin panel, which stays locked for everyone until they are done.
+Do these once, in order. Steps 1 to 5 put the website and its starter photos online. Steps 6 to 8 turn on the admin panel, which stays locked for everyone until they are done.
 
 Everything except step 5 is done in the [Cloudflare dashboard](https://dash.cloudflare.com). No ids need copying into the code: wrangler finds the database and bucket by name.
 
