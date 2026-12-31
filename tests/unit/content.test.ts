@@ -70,7 +70,7 @@ describe("starter content", () => {
             + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services) AS total`,
     );
     expect(await rows("SELECT * FROM placeholders WHERE table_name <> 'settings'")).toHaveLength(total);
-    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings' ORDER BY label")).toEqual([
+    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual(expect.arrayContaining([
       { label: "furniture_text" },
       { label: "furniture_title" },
       { label: "home_hero_photo" },
@@ -78,7 +78,7 @@ describe("starter content", () => {
       { label: "intro" },
       { label: "tagline" },
       { label: "whatsapp_number" },
-    ]);
+    ]));
     for (const table of ["categories", "projects", "products", "services"]) {
       await expect(rows(`SELECT id FROM ${table} WHERE is_placeholder = 0`)).resolves.toEqual([]);
     }

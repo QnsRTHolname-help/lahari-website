@@ -5,25 +5,33 @@ import {
   BUDGET_STOPS, LAST_STEP, MAX_ROOMS, MIN_ROOMS, PLACES, canContinue, enquiryMessage, type Area,
 } from "../../lib/calculator";
 import { formatRupees } from "../../lib/money";
+import type { PageContent } from "../../lib/page-content";
 import { whatsappLink } from "../../lib/whatsapp";
 import { useAnswers } from "./use-answers";
 
 const QUESTIONS = [
-  "Which place is it?",
-  "Which areas need work?",
-  "How many rooms in total?",
-  "What is your budget?",
-  "Ready to send",
-];
+  "budget_place_question",
+  "budget_areas_question",
+  "budget_rooms_question",
+  "budget_amount_question",
+  "budget_ready_title",
+] as const;
+
+type Props = {
+  text: PageContent<"interior">;
+  areas: Area[];
+  whatsappNumber: string | null;
+};
 
 const option = "flex min-h-12 cursor-pointer items-center gap-3 px-4";
 const button = "min-h-12 min-w-12 px-4 disabled:opacity-50";
 
-export function BudgetCalculator({ areas, whatsappNumber }: { areas: Area[]; whatsappNumber: string | null }) {
+export function BudgetCalculator({ text, areas, whatsappNumber }: Props) {
   const [answers, save] = useAnswers(areas);
   const { step, place, rooms, budget } = answers;
   const question = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const message = enquiryMessage(answers, areas, text.budget_message);
 
   // After Next or Back, keyboard and screen reader users start at the new question.
   useEffect(() => {
@@ -45,11 +53,11 @@ export function BudgetCalculator({ areas, whatsappNumber }: { areas: Area[]; wha
 
   return (
     <section aria-labelledby="calculator-title" id="budget">
-      <h2 id="calculator-title">Plan your interior</h2>
+      <h2 id="calculator-title">{text.budget_title}</h2>
       <p>Question {step + 1} of {QUESTIONS.length}</p>
       <progress value={step + 1} max={QUESTIONS.length} aria-label="Progress" className="w-full" />
 
-      <h3 ref={question} tabIndex={-1} id="calculator-question">{QUESTIONS[step]}</h3>
+      <h3 ref={question} tabIndex={-1} id="calculator-question">{text[QUESTIONS[step]]}</h3>
 
       {step === 0 && (
         <div role="radiogroup" aria-labelledby="calculator-question">
@@ -99,8 +107,8 @@ export function BudgetCalculator({ areas, whatsappNumber }: { areas: Area[]; wha
 
       {step === LAST_STEP && (
         <div>
-          <p data-testid="enquiry">{enquiryMessage(answers, areas)}</p>
-          <a href={whatsappLink(whatsappNumber, enquiryMessage(answers, areas))} target="_blank" rel="noopener noreferrer"
+          <p data-testid="enquiry">{message}</p>
+          <a href={whatsappLink(whatsappNumber, message)} target="_blank" rel="noopener noreferrer"
             className="inline-flex min-h-12 items-center px-4">Send on WhatsApp</a>
         </div>
       )}

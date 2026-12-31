@@ -1,7 +1,8 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cache } from "react";
 import { listCategories } from "./content";
-import { listInteriorWorks, readInteriorText } from "./interior";
+import { listInteriorWorks } from "./interior";
+import { readPageContent } from "./page-content";
 import { readSetting } from "./settings";
 
 // Everything /interior and /interior/<slug> show, or null when the category is unknown or hidden.
@@ -9,7 +10,7 @@ import { readSetting } from "./settings";
 export const loadInteriorPage = cache(async (slug: string | null) => {
   const { env } = await getCloudflareContext({ async: true });
   const [text, categories, works, whatsappNumber] = await Promise.all([
-    readInteriorText(env.DB),
+    readPageContent(env.DB, "interior"),
     listCategories(env.DB, "interior"),
     listInteriorWorks(env.DB, slug),
     readSetting(env.DB, "whatsapp_number"),

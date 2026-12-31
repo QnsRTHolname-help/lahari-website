@@ -64,10 +64,11 @@ export function restoreAnswers(saved: string | null, areas: Area[]): Answers {
   return answers;
 }
 
-export function enquiryMessage(answers: Answers, areas: Area[]): string {
+// "opening" is the budget_message setting, the first sentence.
+export function enquiryMessage(answers: Answers, areas: Area[], opening: string): string {
   const names = areas.filter((area) => answers.areas.includes(area.slug)).map((area) => area.name);
   return (
-    `Hi, I want interior work for my place. Place: ${answers.place}. Areas: ${names.join(", ")}. ` +
+    `${opening} Place: ${answers.place}. Areas: ${names.join(", ")}. ` +
     `Total rooms: ${answers.rooms}. Budget: ${formatRupees(answers.budget)}.`
   );
 }

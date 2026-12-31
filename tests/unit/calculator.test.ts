@@ -31,13 +31,15 @@ describe("budget slider", () => {
   });
 });
 
+const opening = "Hi, I want interior work for my place.";
+
 describe("message", () => {
   test("matches the plan", () => {
-    expect(enquiryMessage(complete, areas)).toBe(message);
+    expect(enquiryMessage(complete, areas, opening)).toBe(message);
   });
 
   test.each([[50_000, "₹50,000."], [5_00_00_000, "₹5,00,00,000."]])("ends with a budget of %i", (budget, end) => {
-    expect(enquiryMessage({ ...complete, budget }, areas).endsWith(`Budget: ${end}`)).toBe(true);
+    expect(enquiryMessage({ ...complete, budget }, areas, opening).endsWith(`Budget: ${end}`)).toBe(true);
   });
 });
 

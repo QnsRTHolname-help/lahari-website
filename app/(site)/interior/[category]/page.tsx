@@ -17,7 +17,7 @@ async function load({ params }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { text, current } = await load(props);
   return pageMetadata({
-    title: `${current.name} interior work`, description: text.intro, path: `/interior/${current.slug}`, photo: current.photo,
+    title: `${current.name} interior work`, description: text.interior_page_text, path: `/interior/${current.slug}`, photo: current.photo,
   });
 }
 

@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const content = await loadInteriorPage(null);
   if (!content) notFound();
   const { text, works } = content;
-  return pageMetadata({ title: text.title, description: text.intro, path: "/interior", photo: works[0]?.photos[0] });
+  return pageMetadata({ title: text.interior_page_title, description: text.interior_page_text, path: "/interior", photo: works[0]?.photos[0] });
 }
 
 export default async function AllInteriorWorks() {

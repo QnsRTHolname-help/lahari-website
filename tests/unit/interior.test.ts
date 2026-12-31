@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { listInteriorWorks, readInteriorText } from "../../lib/interior";
+import { listInteriorWorks } from "../../lib/interior";
 import { freshDatabase } from "./database";
 
 let database: Awaited<ReturnType<typeof freshDatabase>>;
@@ -33,10 +33,4 @@ test("filters to one category, with photos in order", async () => {
 test("gives an empty list for an empty or unknown category", async () => {
   await expect(listInteriorWorks(database.db, "garden")).resolves.toEqual([]);
   await expect(listInteriorWorks(database.db, "' OR 1=1 --")).resolves.toEqual([]);
-});
-
-test("reads the page's words", async () => {
-  const text = await readInteriorText(database.db);
-  expect(text.title).toBe("Interior work");
-  expect(text.empty).not.toBe("");
 });
