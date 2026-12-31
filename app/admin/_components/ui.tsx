@@ -87,10 +87,11 @@ export function Dialog({ title, onClose, children, full = false }: DialogProps) 
 type ConfirmProps = {
   title: string;
   children: ReactNode;
-  confirmLabel: string;
   cancelLabel: string;
+  // Left out when there is nothing to confirm, only something to read.
+  confirmLabel?: string;
+  onConfirm?: () => void;
   busy?: boolean;
-  onConfirm: () => void;
   onCancel: () => void;
 };
 
@@ -104,9 +105,11 @@ export function Confirm({ title, children, confirmLabel, cancelLabel, busy = fal
           <Button onClick={onCancel} autoFocus>
             {cancelLabel}
           </Button>
-          <Button variant="danger" onClick={onConfirm} disabled={busy}>
-            {confirmLabel}
-          </Button>
+          {confirmLabel && (
+            <Button variant="danger" onClick={onConfirm} disabled={busy}>
+              {confirmLabel}
+            </Button>
+          )}
         </div>
       </div>
     </Dialog>

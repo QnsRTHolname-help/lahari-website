@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AdminError } from "../_lib/admin-client";
 
 export const messageOf = (error: unknown): string =>
-  error instanceof Error && error.name === "Error" ? error.message : "Something went wrong. Try again.";
+  error instanceof AdminError ? error.message : "Something went wrong. Try again.";
 
 // Loads once when the screen opens. "load" must be the same function on every render.
 export function useLoaded<T>(load: () => Promise<T>) {

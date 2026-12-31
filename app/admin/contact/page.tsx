@@ -1,5 +1,7 @@
+import { requireAdmin } from "../../../lib/admin/auth";
 import { ContactScreen } from "../_components/contact-screen";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  await requireAdmin();
   return <ContactScreen />;
 }

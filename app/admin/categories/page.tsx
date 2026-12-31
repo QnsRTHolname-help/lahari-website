@@ -1,5 +1,7 @@
+import { requireAdmin } from "../../../lib/admin/auth";
 import { RecordScreen } from "../_components/record-screen";
 
-export default function CategoriesPage() {
+export default async function CategoriesPage() {
+  await requireAdmin();
   return <RecordScreen resource="categories" />;
 }

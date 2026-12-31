@@ -4,6 +4,8 @@ import { photoUrl } from "../../../lib/photos";
 import { AdminError, type AdminClient } from "./admin-client";
 import { sampleContact, sampleRecords, sampleStats } from "./sample-data";
 
+const photosOf = (item: AdminRecords[AdminResource]): string[] => ("photos" in item ? item.photos : [item.photo]);
+
 export function createSampleClient(): AdminClient {
   // One loose view of the lists, because each call works on whichever list it is given.
   type AnyRecord = AdminRecords[AdminResource];
@@ -51,6 +53,10 @@ export function createSampleClient(): AdminClient {
     },
     async update(resource, id, input) {
       const item = { ...find(resource, id), ...input } as AnyRecord;
+      // As on the server: editing a record makes it the client's own, unless it still has a starter photo.
+      if (Object.keys(input).some((key) => key !== "visible")) {
+        item.isPlaceholder = photosOf(item).some((photo) => photo.startsWith("stock-"));
+      }
       check(resource, item);
       records[resource] = records[resource].map((candidate) => (candidate.id === id ? item : candidate));
       return show(item);
