@@ -54,7 +54,7 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
     >
       <div className="gallery-top">
         <p aria-live="polite">{slides.length > 1 ? `${index + 1} / ${slides.length}` : ""}</p>
-        <button type="button" className="room-chip cut press" autoFocus onClick={() => dialog.current?.close()}>
+        <button type="button" className="room-chip press" autoFocus onClick={() => dialog.current?.close()}>
           Close
         </button>
       </div>
@@ -85,10 +85,10 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
       </ul>
       {slides.length > 1 && (
         <div className="gallery-steps">
-          <button type="button" className="room-chip cut press" aria-disabled={index === 0} onClick={() => go(index - 1)}>
+          <button type="button" className="room-chip press" aria-disabled={index === 0} onClick={() => go(index - 1)}>
             Previous
           </button>
-          <button type="button" className="room-chip cut press" aria-disabled={index === slides.length - 1} onClick={() => go(index + 1)}>
+          <button type="button" className="room-chip press" aria-disabled={index === slides.length - 1} onClick={() => go(index + 1)}>
             Next
           </button>
         </div>

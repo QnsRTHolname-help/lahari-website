@@ -101,7 +101,8 @@ test("the planner validates, goes back, survives reload and writes the message",
 
   const href = await planner.getByRole("link", { name: "Contact us on WhatsApp" }).getAttribute("href");
   const url = new URL(href!);
-  expect(url.origin + url.pathname).toBe("https://wa.me/");
+  // The number is a setting: none until the client's is in the database.
+  expect(url.origin + url.pathname).toMatch(/^https:\/\/wa\.me\/\d*$/);
   expect(url.searchParams.get("text")).toBe(
     "Hi, I want interior work for my place. Place: Apartment, Areas: Kitchen, Living Room, Rooms: 2, Budget: ₹1,00,000",
   );

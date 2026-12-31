@@ -53,7 +53,8 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
     window.history.pushState(null, "", next ? `/interior/${next}` : "/interior");
     // From further down, start the new list at its top.
     // The site header comes back on the way up, so leave room for it.
-    const header = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
+    const siteHeader = document.querySelector<HTMLElement>(".site-header");
+    const header = siteHeader ? siteHeader.offsetHeight + 2 * parseFloat(getComputedStyle(siteHeader).marginTop) : 0;
     const top = root.current!.querySelector<HTMLElement>(".works-top")!.getBoundingClientRect().top + window.scrollY - header;
     if (window.scrollY > top) window.scrollTo({ top, behavior: "instant" });
   };
@@ -72,12 +73,12 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
       </div>
       <div className="works-top" />
       <nav aria-label="Rooms" className="rooms-bar">
-        <ul ref={bar} className="page" data-lenis-prevent-wheel>
+        <ul ref={bar} data-lenis-prevent-wheel>
           {tabs.map((tab) => (
             <li key={tab.slug}>
               <a
                 href={tab.slug ? `/interior/${tab.slug}` : "/interior"}
-                className="room-chip cut press"
+                className="room-chip press"
                 aria-current={tab.slug === slug ? "page" : undefined}
                 onClick={(event) => choose(event, tab.slug)}
               >
@@ -107,10 +108,10 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
                       fetchPriority={i === 0 ? "high" : undefined}
                     />
                   </span>
-                  <h2 className="work-name">{work.title}</h2>
+                  <h2 className="work-name px-2">{work.title}</h2>
                 </a>
-                <p className="mt-2 max-w-prose">{work.description}</p>
-                {work.sample && <p className="quiet">Sample photo</p>}
+                <p className="mt-2 max-w-prose px-2">{work.description}</p>
+                {work.sample && <p className="quiet px-2">Sample photo</p>}
               </li>
             ))}
           </ul>
@@ -119,11 +120,11 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
             <h2 className="heading">{text.interior_empty_title.replace("{room}", room?.name.toLowerCase() ?? "")}</h2>
             <p className="mt-4">{text.interior_empty_text}</p>
             <div className="mt-6 flex flex-wrap gap-4">
-              <a href="#planner" className="room-chip room-chip-solid cut press">
+              <a href="#planner" className="room-chip room-chip-solid press">
                 Plan my space
               </a>
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- pushState, not a navigation; the href is for no-JavaScript */}
-              <a href="/interior" className="room-chip cut press" onClick={(event) => choose(event, "")}>
+              <a href="/interior" className="room-chip press" onClick={(event) => choose(event, "")}>
                 See all work
               </a>
             </div>

@@ -101,7 +101,7 @@ export function Planner({ text, places, number }: Props) {
         </h2>
         <noscript>
           <style>{".planner-app { display: none }"}</style>
-          <a href={whatsappLink(number, text.budget_message)} className="plan-contact cut">
+          <a href={whatsappLink(number, text.budget_message)} className="plan-contact">
             {text.budget_button}
           </a>
         </noscript>
@@ -129,7 +129,7 @@ export function Planner({ text, places, number }: Props) {
                   <button
                     key={item.name}
                     type="button"
-                    className="choice cut press"
+                    className="choice press"
                     aria-pressed={place === item.name}
                     // Areas belong to a place, so a new place starts them again.
                     onClick={() => set(item.name === place ? {} : { place: item.name, areas: [] })}
@@ -148,7 +148,7 @@ export function Planner({ text, places, number }: Props) {
                     <button
                       key={area}
                       type="button"
-                      className="choice cut press"
+                      className="choice press"
                       aria-pressed={areas.includes(area)}
                       onClick={() => set({ areas: areas.includes(area) ? areas.filter((a) => a !== area) : options.filter((a) => a === area || areas.includes(a)) })}
                     >
@@ -161,11 +161,11 @@ export function Planner({ text, places, number }: Props) {
 
             {name === "rooms" && (
               <div className="counter">
-                <button type="button" className="room-chip cut press" aria-label="One room fewer" aria-disabled={rooms <= 1} onClick={() => set({ rooms: Math.max(1, rooms - 1) })}>
+                <button type="button" className="room-chip press" aria-label="One room fewer" aria-disabled={rooms <= 1} onClick={() => set({ rooms: Math.max(1, rooms - 1) })}>
                   −
                 </button>
                 <output aria-live="polite">{rooms}</output>
-                <button type="button" className="room-chip cut press" aria-label="One room more" aria-disabled={rooms >= ROOMS_MAX} onClick={() => set({ rooms: Math.min(ROOMS_MAX, rooms + 1) })}>
+                <button type="button" className="room-chip press" aria-label="One room more" aria-disabled={rooms >= ROOMS_MAX} onClick={() => set({ rooms: Math.min(ROOMS_MAX, rooms + 1) })}>
                   +
                 </button>
               </div>
@@ -206,7 +206,7 @@ export function Planner({ text, places, number }: Props) {
                     </div>
                   ))}
                 </dl>
-                <a href={whatsappLink(number, plannerMessage(text.budget_message, answers))} className="plan-contact cut press" rel="noopener">
+                <a href={whatsappLink(number, plannerMessage(text.budget_message, answers))} className="plan-contact press" rel="noopener">
                   {text.budget_button}
                 </a>
               </>
@@ -218,12 +218,12 @@ export function Planner({ text, places, number }: Props) {
           </p>
           <div className="planner-nav">
             {step > 0 && (
-              <button type="button" className="room-chip cut press" onClick={() => go(step - 1)}>
+              <button type="button" className="room-chip press" onClick={() => go(step - 1)}>
                 Back
               </button>
             )}
             {name && (
-              <button type="button" className="room-chip room-chip-solid cut press ml-auto" onClick={next}>
+              <button type="button" className="room-chip room-chip-solid press ml-auto" onClick={next}>
                 {step === STEPS.length - 1 ? "See summary" : "Next"}
               </button>
             )}
