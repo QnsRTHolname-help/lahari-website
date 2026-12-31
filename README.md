@@ -14,7 +14,7 @@ npm run dev             # http://localhost:3000
 
 | Command | What it does |
 |---|---|
-| `npm run check` | Typecheck, lint, unit tests and e2e |
+| `npm run check` | Typecheck, lint, unit tests and e2e (e2e first loads the photos into local R2, about a minute) |
 | `npm run preview` | Migrate, build and serve in the Workers runtime on port 8787 |
 | `npm run deploy` | Build, migrate the remote D1 and deploy |
 

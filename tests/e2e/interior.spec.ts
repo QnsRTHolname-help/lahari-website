@@ -1,0 +1,153 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const rooms = (page: Page) => page.getByRole("navigation", { name: "Rooms" });
+const works = (page: Page) => page.getByRole("main").locator(".works h2");
+/** Buttons do nothing before hydration; Lenis starting shows the page is live. */
+const open = async (page: Page, path = "/interior") => {
+  await page.goto(path);
+  await expect(page.locator("html")).toHaveClass(/lenis/);
+};
+
+test("filters by room, and back and refresh keep the room", async ({ page }) => {
+  await open(page);
+  await expect(works(page)).toHaveCount(6);
+  await rooms(page).getByRole("link", { name: "Kitchen" }).tap();
+  await expect(page).toHaveURL("/interior/kitchen");
+  await expect(works(page)).toHaveText(["Grey modular kitchen"]);
+  await expect(page).toHaveTitle(/^Kitchen/);
+  await expect(rooms(page).getByRole("link", { name: "Kitchen" })).toHaveAttribute("aria-current", "page");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/lenis/);
+  await expect(works(page)).toHaveText(["Grey modular kitchen"]);
+  await rooms(page).getByRole("link", { name: "Living Room" }).tap();
+  await expect(works(page)).toHaveText(["Light living room", "Family dining room"]);
+  await page.goBack();
+  await expect(page).toHaveURL("/interior/kitchen");
+  await expect(works(page)).toHaveText(["Grey modular kitchen"]);
+});
+
+test("a room with no work says so, and old and unknown addresses are handled", async ({ page }) => {
+  await open(page, "/interior/bathroom");
+  await expect(page.getByRole("heading", { name: "No bathroom work to show yet" })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "See all work" }).tap();
+  await expect(works(page)).toHaveCount(6);
+  await page.goto("/interior/dining-area");
+  await expect(page).toHaveURL("/interior/living-hall");
+  for (const path of ["/interior/garage", "/interior/kitchen/more"]) {
+    expect((await page.goto(path))?.status(), path).toBe(404);
+  }
+});
+
+test("the gallery swipes, takes arrow keys, closes and returns focus", async ({ page }) => {
+  await open(page);
+  const card = page.getByRole("link", { name: "Calm master bedroom" });
+  await card.press("Enter");
+  const view = page.getByRole("dialog");
+  await expect(view).toHaveAccessibleName("Calm master bedroom");
+  await expect(view.getByText("2 / 6")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(view.getByText("3 / 6")).toBeVisible();
+  await view.locator(".gallery-slides").evaluate((track) => track.scrollBy({ left: track.clientWidth }));
+  await expect(view.getByText("4 / 6")).toBeVisible();
+  await view.getByRole("button", { name: "Previous" }).tap();
+  await expect(view.getByText("3 / 6")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(view).toBeHidden();
+  await expect(card).toBeFocused();
+  await card.tap();
+  await view.getByRole("button", { name: "Close" }).tap();
+  await expect(view).toBeHidden();
+});
+
+test("the planner validates, goes back, survives reload and writes the message", async ({ page }) => {
+  await open(page);
+  const planner = page.locator("#planner");
+  const button = (name: string) => planner.getByRole("button", { name, exact: true });
+  const question = planner.getByRole("heading", { level: 3 });
+
+  await button("Next").tap();
+  await expect(planner.getByRole("alert")).toHaveText("Choose a place to continue");
+  await button("Apartment").tap();
+  await button("Next").tap();
+  await button("Next").tap();
+  await expect(planner.getByRole("alert")).toHaveText("Choose at least one area");
+  await button("Living Room").tap();
+  await button("Kitchen").tap();
+  await button("Next").tap();
+  await button("One room more").tap();
+  await button("One room more").tap();
+  await button("One room fewer").tap();
+  await button("Next").tap();
+
+  const slider = planner.getByRole("slider");
+  await expect(slider).toHaveAttribute("aria-valuetext", "₹5,00,000");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuetext", "₹5,50,000");
+  await slider.press("End");
+  await expect(slider).toHaveAttribute("aria-valuetext", "₹5,00,00,000");
+  await slider.press("Home");
+  await slider.press("ArrowRight");
+
+  await page.reload();
+  await expect(question).toHaveText("What is your budget?");
+  await button("Back").tap();
+  await expect(planner.locator("output")).toHaveText("2");
+  await button("Next").tap();
+  await button("See summary").tap();
+
+  const href = await planner.getByRole("link", { name: "Contact us on WhatsApp" }).getAttribute("href");
+  const url = new URL(href!);
+  expect(url.origin + url.pathname).toBe("https://wa.me/918123808308");
+  expect(url.searchParams.get("text")).toBe(
+    "Hi, I want interior work for my place. Place: Apartment, Areas: Kitchen, Living Room, Rooms: 2, Budget: ₹1,00,000",
+  );
+});
+
+test("the planner works when the browser blocks site data", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    }),
+  );
+  await open(page);
+  await page.locator("#planner").getByRole("button", { name: "House" }).tap();
+  await page.locator("#planner").getByRole("button", { name: "Next" }).tap();
+  await expect(page.locator("#planner h3")).toHaveText("Which areas should we design?");
+  expect(errors).toEqual([]);
+});
+
+test("meets the phone rules", async ({ page }) => {
+  await open(page);
+  const problems = await page.evaluate(() => {
+    const found: string[] = [];
+    if (document.documentElement.scrollWidth > window.innerWidth) found.push("page scrolls sideways");
+    for (const el of document.querySelectorAll<HTMLElement>("a, button, input")) {
+      if (el.offsetWidth && (el.offsetWidth < 48 || el.offsetHeight < 48)) found.push(`small target: ${el.textContent}`);
+    }
+    for (const el of document.querySelectorAll<HTMLElement>("body *:not(script, style, noscript)")) {
+      const hasText = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
+      if (hasText && el.getClientRects().length && parseFloat(getComputedStyle(el).fontSize) < 18) found.push(`small text: ${el.textContent}`);
+    }
+    return found;
+  });
+  expect(problems).toEqual([]);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("shows every work, filters by link and offers WhatsApp", async ({ page }) => {
+    await page.goto("/interior");
+    for (const heading of await works(page).all()) await expect(heading).toBeVisible();
+    await rooms(page).getByRole("link", { name: "Kitchen" }).click();
+    await expect(works(page)).toHaveText(["Grey modular kitchen"]);
+    await expect(page.getByRole("link", { name: "Grey modular kitchen" })).toHaveAttribute("href", /stock-kitchen-1600\.webp$/);
+    await expect(page.getByRole("link", { name: "Contact us on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/918123808308\?text=/);
+    await expect(page.getByRole("button", { name: "Next" })).toBeHidden();
+  });
+});

@@ -16,7 +16,7 @@ Read "Decisions" plus the one step you are working on. Create a folder for a ste
 | Images | R2. The admin's browser resizes each upload to 800 px and 1600 px WebP | No paid image service |
 | Admin login | Cloudflare Access, email one-time code. The app also verifies the Access token | No passwords to store or leak |
 | Cart and calculator answers | Browser `localStorage` | No customer accounts or customer data on the server |
-| Motion | `motion` library plus CSS | One animation dependency |
+| Motion | CSS for feedback and the intro, GSAP ScrollTrigger for scroll scenes, Lenis for smooth scrolling | Asked for by the client |
 | Money | Whole rupees as integers, shown with `en-IN` formatting (5,00,00,000) | Indian number grouping |
 
 ## Rules for every step
@@ -24,7 +24,7 @@ Read "Decisions" plus the one step you are working on. Create a folder for a ste
 - Design at 375 px wide first, then tablet and desktop.
 - Body text at least 18 px, tap targets at least 48 px, text contrast at least 4.5:1.
 - Everything works by tap and by keyboard. No feature depends on hover.
-- With `prefers-reduced-motion`, movement becomes a short fade.
+- Animations are always on for every visitor, whatever the device's reduced-motion setting (the client's decision, 2026-12-31). There is no off switch.
 - Text, prices and photos come from the database, never from page code.
 - The WhatsApp number is one setting, read in one place.
 
@@ -74,11 +74,11 @@ Done when: the user approves the direction, and all parts pass the contrast and 
 
 ## Step 4: Home page
 
-Tell one story by scrolling: an interior and its furniture come together as a single home.
+Tell one story by scrolling: interior and furniture become one home.
 
-- Open on one large interior photo.
-- Then the interior section with 4 main photos, and the furniture section with 4 main categories.
-- Between them, polygon pieces of interior and furniture photos join into one finished room as the visitor scrolls. This works with any photos, so the client's own can replace them later.
+- Intro once per visit, then hero, statement, the room built layer by layer, 4 stacking interior cards, a sideways furniture gallery and a WhatsApp close.
+- The room layers are placeholder drawings. See `public/room-layers/README.md` for the real images.
+- The WhatsApp number (migration 0008) comes from the public Instagram and is not confirmed.
 
 Done when: all links reach the right category, the story still reads correctly without animation, and the largest image appears within 2.5 s on a mid-range phone over 4G.
 
@@ -159,7 +159,7 @@ Done when: no critical or high findings remain, security headers are live, and a
 
 It plays once per browser session and can be skipped. The page is already loaded underneath, so search engines and shared links still work. After that, add page transitions, card and cart feedback and scroll effects across the site.
 
-Done when: all three choices work, it does not replay in the same session, animation stays smooth on a mid-range Android phone, and the reduced-motion version works.
+Done when: all three choices work, it does not replay in the same session, animation stays smooth on a mid-range Android phone, and it plays on every device.
 
 ## Step 13: Launch check
 
