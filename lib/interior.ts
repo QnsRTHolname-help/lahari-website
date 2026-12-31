@@ -1,5 +1,3 @@
-import { readSetting } from "./settings";
-
 export type InteriorWork = {
   id: number;
   title: string;
@@ -23,17 +21,4 @@ export async function listInteriorWorks(db: D1Database, categorySlug: string | n
     .bind(categorySlug)
     .all<Omit<InteriorWork, "photos"> & { photos: string }>();
   return results.map((row) => ({ ...row, photos: JSON.parse(row.photos) as string[] }));
-}
-
-export type InteriorText = { title: string; intro: string; empty: string };
-
-export async function readInteriorText(db: D1Database): Promise<InteriorText> {
-  const [title, intro, empty] = await Promise.all(
-    ["interior_page_title", "interior_page_text", "interior_empty_text"].map(async (key) => {
-      const value = await readSetting(db, key);
-      if (value === null) throw new Error(`Missing setting: ${key}`);
-      return value;
-    }),
-  );
-  return { title, intro, empty };
 }

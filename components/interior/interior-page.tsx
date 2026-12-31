@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Category } from "../../lib/content";
-import type { InteriorText, InteriorWork } from "../../lib/interior";
+import type { InteriorWork } from "../../lib/interior";
+import type { PageContent } from "../../lib/page-content";
 import { BudgetCalculator } from "./budget-calculator";
 import { WorkGallery } from "./work-gallery";
 
 type Props = {
-  text: InteriorText;
+  text: PageContent<"interior">;
   categories: Category[];
   current: Category | null; // null shows all works
   works: InteriorWork[];
@@ -18,9 +19,9 @@ export function InteriorPage({ text, categories, current, works, whatsappNumber 
     ...categories.map(({ slug, name }) => ({ href: `/interior/${slug}`, name, active: current?.slug === slug })),
   ];
   return (
-    <main>
-      <h1>{current?.name ?? text.title}</h1>
-      <p>{text.intro}</p>
+    <>
+      <h1>{current?.name ?? text.interior_page_title}</h1>
+      <p>{text.interior_page_text}</p>
 
       <nav aria-label="Rooms">
         <ul className="flex gap-2 overflow-x-auto">
@@ -35,9 +36,9 @@ export function InteriorPage({ text, categories, current, works, whatsappNumber 
         </ul>
       </nav>
 
-      {works.length > 0 ? <WorkGallery works={works} /> : <p>{text.empty}</p>}
+      {works.length > 0 ? <WorkGallery works={works} /> : <p>{text.interior_empty_text}</p>}
 
-      <BudgetCalculator areas={categories.map(({ slug, name }) => ({ slug, name }))} whatsappNumber={whatsappNumber} />
-    </main>
+      <BudgetCalculator text={text} areas={categories.map(({ slug, name }) => ({ slug, name }))} whatsappNumber={whatsappNumber} />
+    </>
   );
 }

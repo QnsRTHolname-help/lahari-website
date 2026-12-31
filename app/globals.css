@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #f7f1e3;
-  --color-cream-deep: #eadfc8;
-  --color-ink: #2b2620;
-  --color-ink-soft: #5c5245;
-  --color-indigo: #28306e;
-  --color-indigo-deep: #1b2150;
-  --color-marigold: #e8a92f;
-  --color-leaf: #0f6b43; /* WhatsApp buttons only */
-  --color-leaf-deep: #0a5233;
+  /* 60% cream, 30% walnut and charcoal, 10% brass. */
+  --color-cream: #f6f1e7;
+  --color-cream-deep: #e8decb;
+  --color-ink: #1c1a17; /* charcoal */
+  --color-ink-soft: #5a5148;
+  --color-walnut: #6b4a32;
+  --color-walnut-deep: #503624;
+  --color-brass: #b08d57; /* The one accent: WhatsApp and the current page. Too light for text on cream. */
+  --color-brass-light: #c6a671;
   --color-error: #a3271b;
 
   --font-sans: var(--font-anek), system-ui, sans-serif;
+  --font-display: var(--font-caslon), Georgia, serif; /* Headings of 28px and up */
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -44,16 +45,30 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-indigo);
+    outline: 3px solid var(--color-walnut);
     outline-offset: 3px;
   }
 
   :is(.on-dark, .menu) :focus-visible {
-    outline-color: var(--color-marigold);
+    outline-color: var(--color-brass);
   }
 }
 
 @layer components {
+  /* Glass bar: away on the way down the page, back on the way up. */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgb(246 241 231 / 0.85);
+    backdrop-filter: blur(16px);
+    transition: translate 320ms var(--ease-settle);
+  }
+
+  .site-header[data-hidden]:not(:focus-within) {
+    translate: 0 -100%;
+  }
+
   .photo-frame {
     clip-path: var(--clip);
   }
@@ -130,7 +145,7 @@
   }
 
   .btn-primary {
-    --fill: var(--color-indigo);
+    --fill: var(--color-walnut);
   }
 
   .btn-secondary {
@@ -139,12 +154,13 @@
   }
 
   .btn-whatsapp {
-    --fill: var(--color-leaf);
+    --fill: var(--color-brass);
+    color: var(--color-ink);
   }
 
   .btn-light {
     --fill: var(--color-cream);
-    color: var(--color-indigo);
+    color: var(--color-walnut);
   }
 
   .chip {
@@ -159,7 +175,8 @@
   }
 
   .chip:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
-    --fill: var(--color-marigold);
+    --fill: var(--color-walnut);
+    color: var(--color-cream);
     font-weight: 600;
   }
 
@@ -173,7 +190,7 @@
   }
 
   .nav-link[aria-current] {
-    --fill: var(--color-marigold);
+    --fill: var(--color-brass);
   }
 
   .menu-link,
@@ -184,14 +201,16 @@
 
   .menu-link {
     min-height: 4rem;
-    border-bottom: 1px solid rgb(247 241 227 / 0.25);
-    font-size: 2rem;
-    font-weight: 600;
+    border-bottom: 1px solid rgb(246 241 231 / 0.25);
+    font-family: var(--font-display);
+    font-size: 2.25rem;
     line-height: 1.1;
   }
 
   .menu-link[aria-current] {
-    color: var(--color-marigold);
+    text-decoration: underline;
+    text-decoration-color: var(--color-brass);
+    text-underline-offset: 0.2em;
   }
 
   .footer-link {
@@ -203,7 +222,7 @@
     max-width: none;
     height: 100dvh;
     max-height: none;
-    background: var(--color-indigo);
+    background: var(--color-walnut);
     color: var(--color-cream);
     overscroll-behavior: contain;
   }
@@ -225,7 +244,8 @@
   }
 
   .badge {
-    --fill: var(--color-marigold);
+    --fill: var(--color-walnut);
+    color: var(--color-cream);
     position: absolute;
     bottom: -0.5rem;
     left: 1rem;
@@ -257,7 +277,7 @@
   }
 
   .card-link:focus-visible::after {
-    outline: 3px solid var(--color-indigo);
+    outline: 3px solid var(--color-walnut);
     outline-offset: 3px;
   }
 
@@ -297,7 +317,7 @@
     display: flex;
     min-height: 3rem;
     align-items: center;
-    background: var(--color-indigo);
+    background: var(--color-walnut);
     padding-inline: 1.25rem;
     color: var(--color-cream);
   }
@@ -338,11 +358,11 @@
 
   @media (hover: hover) {
     .btn-primary:hover {
-      --fill: var(--color-indigo-deep);
+      --fill: var(--color-walnut-deep);
     }
 
     .btn-whatsapp:hover {
-      --fill: var(--color-leaf-deep);
+      --fill: var(--color-brass-light);
     }
 
     .nav-link:not([aria-current]):hover {
@@ -379,5 +399,9 @@
 
   .btn:active {
     scale: none;
+  }
+
+  .site-header {
+    transition: none;
   }
 }

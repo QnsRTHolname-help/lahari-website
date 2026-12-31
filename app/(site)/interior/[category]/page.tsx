@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { InteriorPage } from "../../../components/interior/interior-page";
-import { loadInteriorPage } from "../../../lib/interior-page";
-import { pageMetadata } from "../../../lib/seo";
+import { InteriorPage } from "../../../../components/interior/interior-page";
+import { loadInteriorPage } from "../../../../lib/interior-page";
+import { pageMetadata } from "../../../../lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ async function load({ params }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { text, current } = await load(props);
   return pageMetadata({
-    title: `${current.name} interior work`, description: text.intro, path: `/interior/${current.slug}`, photo: current.photo,
+    title: `${current.name} interior work`, description: text.interior_page_text, path: `/interior/${current.slug}`, photo: current.photo,
   });
 }
 
