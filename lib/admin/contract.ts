@@ -5,7 +5,13 @@ import type { CategoryKind } from "../content";
 // "photos" are keys such as stock-kitchen, main photo first. lib/photos.ts turns one into an address.
 type Listed = { id: number; visible: boolean; isPlaceholder: boolean };
 
-export type AdminCategory = Listed & { kind: CategoryKind; name: string; slug: string; photo: string };
+export type AdminCategory = Listed & {
+  kind: CategoryKind;
+  slug: string;
+  name: string;
+  photo: string;
+  itemCount: number; // products or works inside, hidden ones too
+};
 export type AdminProduct = Listed & {
   categoryId: number;
   name: string;
@@ -14,52 +20,51 @@ export type AdminProduct = Listed & {
   price: number; // whole rupees
   photos: string[];
 };
-export type AdminProject = Listed & { categoryId: number; title: string; description: string; photos: string[] };
+export type AdminWork = Listed & { categoryId: number; title: string; description: string; photos: string[] };
 export type AdminService = Listed & { name: string; description: string; photo: string };
 
 export type AdminRecords = {
   categories: AdminCategory;
   products: AdminProduct;
-  projects: AdminProject;
+  works: AdminWork;
   services: AdminService;
 };
 export type AdminResource = keyof AdminRecords;
 
-// What the browser sends to create or replace a record. The server sets the rest.
-export type AdminInput<R extends AdminResource> = Omit<AdminRecords[R], "id" | "isPlaceholder">;
+// What the browser sends to create a record. An edit sends any part of it.
+export type AdminInput<R extends AdminResource> = Omit<AdminRecords[R], "id" | "isPlaceholder" | "itemCount">;
 
+// null means not set yet. Phone numbers are the country code then the number, digits only.
 export type ContactDetails = {
-  whatsappNumber: string; // country code then number, digits only; "" when not set
-  phoneNumber: string; // same format
-  address: string;
-  mapUrl: string; // https link, or ""
+  siteName: string;
+  whatsappNumber: string | null;
+  phone: string | null;
+  address: string | null;
+  mapUrl: string | null;
 };
 
-export const STATS_DAYS = [1, 7, 30] as const;
-export type StatsDays = (typeof STATS_DAYS)[number];
+export type StatTotals = { visits: number; pageViews: number; addToCart: number; whatsappClicks: number };
 export type AdminStats = {
-  days: StatsDays;
-  visits: number;
-  pageViews: number;
-  enquiryClicks: number;
-  daily: { date: string; visits: number }[]; // oldest first, YYYY-MM-DD, days with no visits included
-  topPages: { path: string; views: number }[];
-  topProducts: { id: number; name: string; tag: string; views: number }[];
+  today: StatTotals;
+  last7: StatTotals;
+  last30: StatTotals;
+  days: ({ day: string } & StatTotals)[]; // YYYY-MM-DD
+  pages: { path: string; views: number }[];
+  products: { id: number; name: string; tag: string; views: number }[];
 };
 
 /*
- * Routes, all under /api/admin and all behind the login check:
- *   GET    /{resource}              every record, hidden ones too, in display order -> { items }
- *   POST   /{resource}              AdminInput -> 201 { item }; new records go last
- *   PUT    /{resource}/{id}         AdminInput -> { item }
- *   PATCH  /{resource}/{id}         { visible } -> { item }
- *   DELETE /{resource}/{id}         -> 204; 409 for a category that still has records
- *   PUT    /{resource}/order        { ids } -> 204; every id of one list, in its new order. A list is
- *                                   one category's products or projects, one kind's categories, or all services
- *   GET, PUT /contact               ContactDetails -> { item }
- *   GET    /stats?days=1|7|30       -> { item: AdminStats }
- *   POST   /photos                  form data "small" (800 px WebP) and "large" (1600 px WebP) -> 201 { photo }
- * Any failure: { error: string, fields?: FieldErrors } with 400, 401, 403, 404, 409, 413, 415 or 429.
+ * Routes, all under /admin/api and all behind the login check:
+ *   GET    /{resource}         every record, hidden ones too, in display order -> { items }
+ *   POST   /{resource}         AdminInput -> 201 { item }
+ *   PATCH  /{resource}/{id}    part of AdminInput -> { item }
+ *   DELETE /{resource}/{id}    -> { ok: true }; 409 for a category that is not empty
+ *   PUT    /{resource}/order   { ids } -> { ok: true }. The ids of one kind's categories, one
+ *                              category's products or works, or all services
+ *   GET, PATCH /contact        -> { contact }
+ *   GET    /stats              -> AdminStats
+ *   POST   /photos             form data "small" (800 px WebP) and "large" (1600 px WebP) -> 201 { photo }
+ * Any failure: { error, fields? } with 400, 401, 403, 404, 409, 413, 415 or 429.
  */
 export type FieldErrors = Record<string, string>;
 export type AdminFailure = { error: string; fields?: FieldErrors };
@@ -114,7 +119,7 @@ const rules: Rules = {
     description: checkText(input.description, "a description", 1000),
     photos: checkPhotos(input.photos),
   }),
-  projects: (input) => ({
+  works: (input) => ({
     title: checkText(input.title, "a title", 100),
     categoryId: checkCategory(input.categoryId),
     description: checkText(input.description, "a description", 1000),
@@ -149,15 +154,17 @@ function isHttps(value: string): boolean {
 
 export function checkContact(input: Record<string, unknown>): FieldErrors {
   const phone = (value: unknown) =>
-    value === "" || (typeof value === "string" && PHONE.test(value))
+    value === null || (typeof value === "string" && PHONE.test(value))
       ? null
       : "Enter the country code and number, digits only, such as 91 then the 10-digit number.";
+  const { address, mapUrl } = input;
   return onlyErrors({
+    siteName: checkText(input.siteName, "the business name", 100),
     whatsappNumber: phone(input.whatsappNumber),
-    phoneNumber: phone(input.phoneNumber),
-    address: typeof input.address === "string" && input.address.length <= 500 ? null : "Keep this under 500 characters.",
+    phone: phone(input.phone),
+    address: address === null || (typeof address === "string" && address.length <= 500) ? null : "Keep this under 500 characters.",
     mapUrl:
-      input.mapUrl === "" || (typeof input.mapUrl === "string" && input.mapUrl.length <= 2000 && isHttps(input.mapUrl))
+      mapUrl === null || (typeof mapUrl === "string" && mapUrl.length <= 2000 && isHttps(mapUrl))
         ? null
         : "Paste the full map link, starting with https://",
   });
