@@ -1,12 +1,8 @@
 import { CONTENT_FIELDS, checkPageContent } from "../page-content";
 import { RequestError } from "../requests";
+import type { SavedContent } from "./contract";
 
-export type AdminPageContent = {
-  values: Record<string, string>; // every editable key, with the fallback where nothing is saved
-  samples: string[]; // keys still marked as a sample, or showing a stock photo
-};
-
-export async function readAllPageContent(db: D1Database): Promise<AdminPageContent> {
+export async function readAllPageContent(db: D1Database): Promise<SavedContent> {
   const { results } = await db
     .prepare("SELECT key, value, is_placeholder FROM settings")
     .all<{ key: string; value: string; is_placeholder: number }>();
@@ -22,7 +18,7 @@ export async function readAllPageContent(db: D1Database): Promise<AdminPageConte
 }
 
 // Saves every change or none of them. Saved words are the client's own, so they stop being samples.
-export async function updatePageContent(db: D1Database, changes: Record<string, unknown>): Promise<AdminPageContent> {
+export async function updatePageContent(db: D1Database, changes: Record<string, unknown>): Promise<SavedContent> {
   if (Object.keys(changes).length === 0) throw new RequestError(400, "There is nothing to save.");
   const errors = checkPageContent(changes);
   if (Object.keys(errors).length > 0) throw new RequestError(400, "Check the marked fields.", errors);
