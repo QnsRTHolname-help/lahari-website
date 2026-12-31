@@ -31,9 +31,11 @@ The migrations fill an empty database with invented content, all marked as place
 
 A row stays listed while it is flagged `is_placeholder` or uses a `stock-` photo. The launch check needs an empty list.
 
-## One-time Cloudflare setup
+## Deploy to Cloudflare, step by step
 
-Everything here is done in the [Cloudflare dashboard](https://dash.cloudflare.com). No ids need copying into the code: wrangler finds the database and bucket by name.
+Do these once, in order. Steps 1 to 5 put the website and its starter photos online. Steps 6 to 8 turn on the admin panel, which stays locked for everyone until they are done.
+
+Everything except step 5 is done in the [Cloudflare dashboard](https://dash.cloudflare.com). No ids need copying into the code: wrangler finds the database and bucket by name.
 
 1. **Database:** under **Storage & databases** > **D1**, create a database named exactly `lahari-db`.
 
@@ -51,9 +53,45 @@ Everything here is done in the [Cloudflare dashboard](https://dash.cloudflare.co
 
 4. **Permission:** the deploy command changes the database, but the build token Cloudflare creates does not include D1. Find the token's name under the Worker's **Settings** > **Build** > **API token**, add **Account** > **D1** > **Edit** to it under **My Profile** > **API Tokens**, then retry the build. Until this is done, the deploy step fails.
 
-After that, every push to `main` deploys.
+5. **Starter photos:** on a computer with Node.js 22, in this project's folder, run:
+
+   ```sh
+   npm install
+   npx wrangler login
+   npm run media:load -- --remote
+   ```
+
+6. **Admin login:** open **Zero Trust**. The first time, it asks for a team name and a plan. The Free plan is enough, though Cloudflare still asks for payment details.
+   - Under **Integrations** > **Identity providers**, add **One-time PIN**. The owner then signs in with a code sent by email.
+   - Under **Access controls** > **Applications**, create a **Self-hosted and private** application with a public hostname. Use the website's address and the path `admin`, with no `*`. This covers `/admin` and everything under it.
+   - Add a policy with the action **Allow** that includes only the owner's email address, and choose One-time PIN as the login method.
+
+7. **Connect the login to the website:** in the Worker's **Settings** > **Variables and Secrets**, add these two. Choose the type **Secret** for both, because a deploy removes plain text variables added here.
+
+   | Name | Value |
+   |---|---|
+   | `ACCESS_TEAM_DOMAIN` | `https://<team name>.cloudflareaccess.com`. The team name is under **Zero Trust** > **Settings** |
+   | `ACCESS_AUD` | The **Application Audience (AUD) Tag**, in the application's **Additional settings** |
+
+8. **Check it:** open `/admin` in a private window. You should see a Cloudflare login page, and after the emailed code, the admin panel. Then sign out, open `/admin/api/products`, and check that you see the login page and no product list.
+
+If `/admin` says "not found" after signing in, one of the two values in step 7 is missing or wrong.
+
+After that, every push to `main` deploys. Changes made in the admin panel show on the website at the next page load, without a deploy.
+
+When the website gets its own domain, add the new address with the path `admin` to the same Access application.
 
 To deploy from a computer instead, run `npx wrangler login`, then `npm run deploy`.
+
+## How the admin panel is protected
+
+- Cloudflare Access asks for a login before a request reaches the website.
+- The website then checks Cloudflare's signed login token itself, on every admin page (`requireAdmin`) and every admin API call (`adminRoute`). If the two settings are missing, it refuses everyone. A unit test fails if a new admin page or API leaves the check out.
+- `npm run dev` skips the login, so the admin panel opens on a developer's computer. Builds never do.
+
+## Visitor statistics
+
+The site stores one total per day for visits, page views, product views, items added to the cart and WhatsApp taps. It stores no names, addresses, devices or cookies. A mark in the browser's session storage stops one visit being counted twice.
 
 ## Vercel does not work for this site
 

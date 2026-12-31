@@ -5,6 +5,7 @@ import { JsonLd } from "../components/json-ld";
 import { businessJsonLd, getSeoSite } from "../lib/seo";
 import { getSite } from "../lib/site";
 import "./globals.css";
+import { SiteTracker } from "./site-tracker";
 import "./transitions.css";
 
 // Pages read D1 on each request, never at build time.
@@ -32,6 +33,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="min-h-dvh bg-cream text-ink">
         {children}
         <JsonLd data={businessJsonLd(await getSeoSite())} />
+        <SiteTracker />
       </body>
     </html>
   );

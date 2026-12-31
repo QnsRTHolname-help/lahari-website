@@ -18,7 +18,7 @@ export function InteriorPage({ text, categories, current, works, whatsappNumber 
     ...categories.map(({ slug, name }) => ({ href: `/interior/${slug}`, name, active: current?.slug === slug })),
   ];
   return (
-    <main>
+    <>
       <h1>{current?.name ?? text.title}</h1>
       <p>{text.intro}</p>
 
@@ -38,6 +38,6 @@ export function InteriorPage({ text, categories, current, works, whatsappNumber 
       {works.length > 0 ? <WorkGallery works={works} /> : <p>{text.empty}</p>}
 
       <BudgetCalculator areas={categories.map(({ slug, name }) => ({ slug, name }))} whatsappNumber={whatsappNumber} />
-    </main>
+    </>
   );
 }
