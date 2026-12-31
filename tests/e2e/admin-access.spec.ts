@@ -163,8 +163,9 @@ test("a page view and a WhatsApp tap are counted", async ({ page, request, conte
 
 test("public endpoints stop answering a flood", async ({ request }) => {
   const statuses = new Set<number>();
+  const headers = { "CF-Connecting-IP": "203.0.113.7" }; // Its own address, so the cart tests are not limited too.
   for (let sent = 0; sent < 700 && !statuses.has(429); sent += 50) {
-    const batch = await Promise.all(Array.from({ length: 50 }, () => request.get("/api/products?ids=1")));
+    const batch = await Promise.all(Array.from({ length: 50 }, () => request.get("/api/products?ids=1", { headers })));
     for (const answer of batch) statuses.add(answer.status());
   }
   expect([...statuses].sort()).toEqual([200, 429]);

@@ -430,6 +430,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .contact-card {
-    --card-shift: 0px;
+    animation-name: fade;
   }
 }

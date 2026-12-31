@@ -23,6 +23,12 @@ test("every page in the sitemap loads with its own title, description and addres
   }
 });
 
+test("nothing public names the admin address", async ({ page }) => {
+  for (const path of [...(await sitePaths(page)), "/cart", "/robots.txt", "/sitemap.xml"]) {
+    expect.soft(await (await page.request.get(path)).text(), path).not.toContain("/admin");
+  }
+});
+
 test("every internal link and photo works", async ({ page }) => {
   const targets = new Map<string, string>();
   for (const path of await sitePaths(page)) {
@@ -59,7 +65,9 @@ test("pages fit a small phone, with large tap targets and no layout jumps", asyn
       }
       const small = [...document.querySelectorAll("a, button, input, select, textarea, summary")]
         .filter((el) => el.checkVisibility() && !el.matches(".skip-link, .card-link, [type=hidden]"))
-        .map((el) => ({ name: el.textContent || el.getAttribute("name"), box: el.getBoundingClientRect() }))
+        .map((el) => ({ name: el.textContent || el.getAttribute("name"), el }))
+        // A tick box or choice is tapped through its label.
+        .map(({ name, el }) => ({ name, box: ((el.matches("[type=radio], [type=checkbox]") && el.closest("label")) || el).getBoundingClientRect() }))
         .filter(({ box }) => box.width < 48 || box.height < 48)
         .map(({ name, box }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)}`);
       return {

@@ -18,7 +18,7 @@ test("a service opens in place and offers its own WhatsApp enquiry", async ({ pa
 test("the contact form checks each card, keeps answers on Back and ends in WhatsApp", async ({ page, context }) => {
   await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
   const posted: string[] = [];
-  page.on("request", (request) => { if (request.method() !== "GET") posted.push(request.url()); });
+  page.on("request", (request) => { if (request.method() !== "GET" && !request.url().endsWith("/api/count")) posted.push(request.url()); });
 
   await page.goto("/contact");
   const next = page.getByRole("button", { name: "Next" });
@@ -65,7 +65,7 @@ test("the contact form checks each card, keeps answers on Back and ends in Whats
 
 test("contact shows no invented details", async ({ page }) => {
   await page.goto("/contact");
-  await expect(page.getByRole("link", { name: "Chat on WhatsApp" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Chat on WhatsApp" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Call: number coming soon" })).toBeDisabled();
   await expect(page.getByText("Address coming soon.")).toBeVisible();
 });

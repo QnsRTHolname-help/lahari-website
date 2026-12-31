@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import Link from "next/link";
+import { ChatButton } from "../../components/chat-button";
 import { RoomStory } from "../../components/home/room-story";
 import type { Category, CategoryKind } from "../../lib/content";
 import { readHome } from "../../lib/home";
@@ -76,7 +77,7 @@ export default async function Home() {
       <section>
         <h2>{text.contact_title}</h2>
         <p>{text.contact_text}</p>
-        <a href={whatsappLink(number, text.whatsapp_message)}>WhatsApp</a>
+        <ChatButton href={whatsappLink(number, text.whatsapp_message)} label="WhatsApp" />
       </section>
     </>
   );
