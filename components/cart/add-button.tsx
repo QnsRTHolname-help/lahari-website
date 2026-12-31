@@ -29,7 +29,11 @@ export function AddButton({ id, name, tag, className = "" }: Props) {
     <>
       <button type="button" onClick={add} aria-label={`Add ${name} to cart`}
         className={buttonClass("primary", className)}>
-        {message ?? "Add"}
+        {/* "Added" always takes up its width, so the button never changes size. */}
+        <span className="grid justify-items-center *:[grid-area:1/1]">
+          <span>{message === "Limit reached" ? "Full" : (message ?? "Add")}</span>
+          <span aria-hidden="true" className="invisible">Added</span>
+        </span>
       </button>
       <span role="status" className="sr-only">{message && `${name}: ${message}`}</span>
     </>

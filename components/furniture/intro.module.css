@@ -5,8 +5,7 @@
   /* The screen, less the site header. */
   min-height: calc(100svh - 4.5rem);
   overflow: hidden;
-  background: var(--color-ink);
-  color: var(--color-cream);
+  padding: 0 0.5rem 1rem;
 }
 
 .pieces {
@@ -14,7 +13,6 @@
   flex: 1;
   grid-template: repeat(2, minmax(9rem, 1fr)) / repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  padding: 0.5rem;
 }
 
 /* The photo fills its cell without making the cell taller. */
@@ -27,26 +25,31 @@
   inset: 0;
 }
 
+/* A glass panel that overlaps the photos. */
 .words {
-  padding-block: 1rem 2rem;
+  position: relative;
+  z-index: 1;
+  margin: -2.5rem 0.5rem 0;
+  border-radius: 2rem;
+  padding: 1.25rem 1.5rem 1.5rem;
 }
 
 @media (min-width: 64rem) {
   .intro {
     flex-direction: row-reverse;
     min-height: calc(100svh - 5.5rem);
+    padding: 0 max(0.5rem, (100% - 75rem) / 2) 1rem;
   }
 
   .pieces {
     gap: 1rem;
-    padding: 1rem;
   }
 
   .words {
-    flex: 0 0 42%;
+    flex: 0 0 44%;
     align-self: center;
-    /* Lines up with the logo, whose column is 75rem wide. */
-    padding-left: max(2rem, calc((100vw - 75rem) / 2 + 2rem));
+    margin: 0 -5rem 0 0;
+    padding: 3rem;
   }
 }
 

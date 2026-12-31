@@ -54,7 +54,7 @@ export function flyToCart(photo: HTMLImageElement | null) {
     height: `${size}px`,
     maxWidth: "none",
     objectFit: "cover",
-    clipPath: "polygon(14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%, 0 14%)",
+    borderRadius: "22%",
     zIndex: "100",
     pointerEvents: "none",
   });
