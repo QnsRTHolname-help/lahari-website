@@ -1,0 +1,450 @@
+/* From Qns's PC version. Colours, "page" and "cut" are the site's own, in app/globals.css. */
+.interior {
+  .press {
+    transition: transform 150ms var(--ease-out);
+  }
+
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  .display,
+  .big,
+  .heading {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .display {
+    font-size: clamp(2.5rem, min(max(3.5rem, 15vw), 18svh), 8rem);
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+    animation: interior-rise 600ms var(--ease-out) both;
+  }
+
+  .big {
+    font-size: clamp(3rem, 11vw, 6rem);
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+  }
+
+  .heading {
+    font-size: clamp(2.25rem, 8vw, 3.5rem);
+    line-height: 1.05;
+  }
+
+  .quiet {
+    color: var(--color-cocoa);
+  }
+}
+
+@keyframes interior-rise {
+  from {
+    translate: 0 1rem;
+  }
+}
+
+.rooms-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--color-cream) 76%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  transition: top 300ms var(--ease-out);
+}
+
+/* The site header slides back in on the way up; the room bar then sits under it. */
+:root:has(.site-header:not([data-hidden])) .rooms-bar {
+  top: 4.5rem;
+}
+
+@media (min-width: 64rem) {
+  :root:has(.site-header:not([data-hidden])) .rooms-bar {
+    top: 5.5rem;
+  }
+}
+
+.rooms-bar ul {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-block: 0.5rem;
+  scrollbar-width: none;
+}
+
+.rooms-bar li {
+  flex: none;
+}
+
+.room-chip,
+.choice {
+  --cut: 0.75rem;
+  display: inline-flex;
+  min-width: 3rem;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1.25rem;
+  background: var(--color-linen);
+  color: var(--color-ink);
+  font-weight: 600;
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.room-chip[aria-current],
+.room-chip-solid,
+.choice[aria-pressed="true"] {
+  background: var(--color-clay);
+  color: var(--color-cream);
+}
+
+.room-chip[aria-disabled="true"] {
+  opacity: 0.4;
+}
+
+/* The cut corners would clip an outline, so focus is drawn inside. */
+.room-chip:focus-visible,
+.choice:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -0.375rem;
+}
+
+/* Works */
+.works-area {
+  padding-block: 1rem 4rem;
+}
+
+.works {
+  display: grid;
+  gap: 3rem 1.5rem;
+}
+
+.works li {
+  animation: card-in 500ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.work {
+  display: block;
+}
+
+.work-photo {
+  --cut: 2rem;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-linen);
+}
+
+.work-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.work:focus-visible {
+  outline-offset: 0.5rem;
+}
+
+.work-name {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.works-empty {
+  --cut: 2rem;
+  background: var(--color-linen);
+  padding: 2rem 1.5rem;
+  animation: card-in 500ms var(--ease-out) both;
+}
+
+.works-empty .room-chip:not(.room-chip-solid) {
+  background: var(--color-cream);
+}
+
+@media (min-width: 48rem) {
+  .works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* Full-screen gallery */
+.gallery-view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex-direction: column;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.gallery-view[open] {
+  display: flex;
+  opacity: 1;
+}
+
+.gallery-top,
+.gallery-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.gallery-top p {
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-slides {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.gallery-slides li {
+  width: 100%;
+  flex: none;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.gallery-slides figure {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.gallery-slides img {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  object-fit: contain;
+}
+
+.gallery-slides figcaption {
+  max-height: 45%;
+  max-width: 48rem;
+  margin-inline: auto;
+  overflow-y: auto;
+  padding: 0 1.5rem 0.5rem;
+  text-align: center;
+}
+
+.gallery-note {
+  color: var(--color-sand);
+}
+
+/* Budget planner */
+.planner {
+  background: var(--color-linen);
+  padding-block: 4rem;
+  scroll-margin-top: 4rem;
+}
+
+.planner .big {
+  font-size: clamp(3rem, 8vw, 4.5rem);
+}
+
+.planner-inner {
+  max-width: 40rem;
+  overflow-x: clip;
+}
+
+.planner .room-chip,
+.planner .choice {
+  background: var(--color-cream);
+}
+
+.planner .room-chip-solid,
+.planner .choice[aria-pressed="true"] {
+  background: var(--color-clay);
+  color: var(--color-cream);
+}
+
+.planner-progress {
+  height: 0.5rem;
+  margin-top: 2rem;
+  background: var(--color-sand);
+}
+
+.planner-progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-clay);
+  transform-origin: left;
+  transition: transform 300ms var(--ease-out);
+}
+
+.planner-screen {
+  min-height: 24rem;
+  padding-top: 1.5rem;
+  animation: screen-in 300ms var(--ease-out) both;
+}
+
+.planner-screen h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.planner-screen h3:focus {
+  outline: none;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.choice {
+  min-height: 4rem;
+  padding-inline: 0.75rem;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 4rem;
+}
+
+.counter .room-chip {
+  width: 4rem;
+  height: 4rem;
+  font-size: 2rem;
+}
+
+.counter output,
+.budget output {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.counter output {
+  min-width: 6rem;
+  font-size: 5rem;
+  line-height: 1;
+}
+
+.budget {
+  margin-top: 3rem;
+}
+
+.budget output {
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  line-height: 1.1;
+}
+
+.budget input {
+  width: 100%;
+  height: 3rem;
+  margin-top: 1.5rem;
+  accent-color: var(--color-clay);
+}
+
+.summary {
+  margin-block: 1.5rem 2rem;
+}
+
+.summary div {
+  border-bottom: 1px solid var(--color-sand);
+  padding-block: 0.75rem;
+}
+
+.summary dt {
+  color: var(--color-cocoa);
+}
+
+.summary dd {
+  font-weight: 700;
+}
+
+.plan-contact {
+  --cut: 1.25rem;
+  display: flex;
+  width: min(100%, 28rem);
+  min-height: 5rem;
+  align-items: center;
+  justify-content: center;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  background: var(--color-clay);
+  color: var(--color-cream);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.plan-contact:focus-visible {
+  outline: 3px solid var(--color-cream);
+  outline-offset: -0.5rem;
+}
+
+html:has(.gallery-view[open]) {
+  overflow: hidden;
+}
+
+.planner-error {
+  min-height: 2rem;
+  color: var(--color-clay-deep);
+  font-weight: 700;
+}
+
+.planner-nav {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .rooms-bar {
+    background: var(--color-cream);
+    backdrop-filter: none;
+  }
+}

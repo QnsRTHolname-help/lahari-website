@@ -5,16 +5,14 @@ import { listInteriorWorks } from "./interior";
 import { readPageContent } from "./page-content";
 import { readSetting } from "./settings";
 
-// Everything /interior and /interior/<slug> show, or null when the category is unknown or hidden.
-// Cached for one request, because the page and its metadata both need it.
-export const loadInteriorPage = cache(async (slug: string | null) => {
+// Everything the interior page shows. Cached for one request, because the page and its metadata both need it.
+export const loadInteriorPage = cache(async () => {
   const { env } = await getCloudflareContext({ async: true });
   const [text, categories, works, whatsappNumber] = await Promise.all([
     readPageContent(env.DB, "interior"),
     listCategories(env.DB, "interior"),
-    listInteriorWorks(env.DB, slug),
+    listInteriorWorks(env.DB),
     readSetting(env.DB, "whatsapp_number"),
   ]);
-  const current = slug === null ? null : categories.find((category) => category.slug === slug);
-  return current === undefined ? null : { text, categories, current, works, whatsappNumber };
+  return { text, rooms: categories.map(({ slug, name, photo }) => ({ slug, name, photo })), works, whatsappNumber };
 });
