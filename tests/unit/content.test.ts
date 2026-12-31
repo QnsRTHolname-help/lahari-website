@@ -24,7 +24,8 @@ async function rows<T = Record<string, unknown>>(sql: string): Promise<T[]> {
 async function referencedPhotos(): Promise<string[]> {
   const found = await rows<{ photo: string }>(
     `SELECT photo FROM categories UNION SELECT photo FROM project_photos
-     UNION SELECT photo FROM products UNION SELECT photo FROM product_photos UNION SELECT photo FROM services`,
+     UNION SELECT photo FROM products UNION SELECT photo FROM product_photos UNION SELECT photo FROM services
+     UNION SELECT value FROM settings WHERE key LIKE 'home_%_photo'`,
   );
   return found.map((row) => row.photo).sort();
 }
@@ -68,12 +69,14 @@ describe("starter content", () => {
             + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services) AS total`,
     );
     expect(await rows("SELECT * FROM placeholders WHERE table_name <> 'settings'")).toHaveLength(total);
-    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual([
-      { label: "whatsapp_number" },
-      { label: "tagline" },
-      { label: "intro" },
-      { label: "furniture_title" },
+    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings' ORDER BY label")).toEqual([
       { label: "furniture_text" },
+      { label: "furniture_title" },
+      { label: "home_hero_photo" },
+      { label: "home_story_photo" },
+      { label: "intro" },
+      { label: "tagline" },
+      { label: "whatsapp_number" },
     ]);
     for (const table of ["categories", "projects", "products", "services"]) {
       await expect(rows(`SELECT id FROM ${table} WHERE is_placeholder = 0`)).resolves.toEqual([]);
