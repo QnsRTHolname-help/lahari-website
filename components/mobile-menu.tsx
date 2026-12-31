@@ -20,13 +20,13 @@ export function MobileMenu({ items, children }: { items: NavItem[]; children: Re
 
   return (
     <div className="lg:hidden">
-      <button type="button" className={buttonClass("primary")} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <button type="button" className={buttonClass("secondary", "max-sm:px-4")} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         Menu
       </button>
       <dialog ref={dialog} className="menu" aria-label="Menu">
-        <div className="flex min-h-full flex-col px-5 pb-8">
+        <div className="flex min-h-full flex-col px-6 pb-8">
           <div className="flex h-18 items-center justify-end">
-            <button type="button" className={buttonClass("light")} onClick={close}>
+            <button type="button" className={buttonClass("secondary")} onClick={close}>
               Close
             </button>
           </div>
