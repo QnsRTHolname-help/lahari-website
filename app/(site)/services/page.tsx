@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { cache } from "react";
+import { readPageContent } from "../../../lib/page-content";
 import { pageMetadata } from "../../../lib/seo";
 import { listServices, serviceMessage } from "../../../lib/services";
 import { readSetting } from "../../../lib/settings";
@@ -8,28 +10,37 @@ import { ServiceCards } from "./service-cards";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Promise<Metadata> {
+const readContent = cache(async () => {
+  const { env } = await getCloudflareContext({ async: true });
+  return readPageContent(env.DB, "services");
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const words = await readContent();
   return pageMetadata({
-    title: "Services",
-    description: "See what each of our services covers, and ask about it on WhatsApp.",
+    title: words.services_title,
+    description: words.services_search_text,
     path: "/services",
   });
 }
 
 export default async function ServicesPage() {
   const { env } = await getCloudflareContext({ async: true });
-  const [services, number] = await Promise.all([listServices(env.DB), readSetting(env.DB, "whatsapp_number")]);
+  const [words, services, number] = await Promise.all([
+    readContent(), listServices(env.DB), readSetting(env.DB, "whatsapp_number"),
+  ]);
   return (
     <main className="mx-auto max-w-5xl p-6">
-      <h1 className="mb-2 text-3xl font-semibold">Services</h1>
+      <h1 className="mb-2 text-3xl font-semibold">{words.services_title}</h1>
       {services.length === 0 ? (
-        <p>Our services will be listed here soon.</p>
+        <p>{words.services_empty_text}</p>
       ) : (
         <>
-          <p className="mb-6">Tap a service to read more.</p>
+          <p className="mb-6">{words.services_text}</p>
           <ServiceCards
+            buttonText={words.services_button}
             services={services.map((service) => ({
-              ...service, enquiryLink: whatsappLink(number, serviceMessage(service.name)),
+              ...service, enquiryLink: whatsappLink(number, serviceMessage(words.services_message, service.name)),
             }))}
           />
         </>

@@ -35,9 +35,9 @@ export function fieldError(field: Field, value: string, interests: readonly stri
   }
 }
 
-export function contactMessage(answers: ContactAnswers): string {
+export function contactMessage(opening: string, answers: ContactAnswers): string {
   return [
-    "Hi, I would like to get in touch.",
+    opening,
     `Name: ${answers.name.trim()}`,
     `Phone: ${normalisePhone(answers.phone) ?? answers.phone.trim()}`,
     `Interested in: ${answers.interest}`,

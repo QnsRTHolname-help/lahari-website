@@ -6,18 +6,19 @@ import {
 } from "../../../lib/contact-form";
 import { whatsappLink } from "../../../lib/whatsapp";
 
-const QUESTIONS: Record<Field, string> = {
-  name: "What is your name?",
-  phone: "What is your phone number?",
-  interest: "What are you interested in?",
-  message: "What would you like to tell us?",
+type Props = {
+  number: string | null;
+  interests: string[];
+  /** First line of the WhatsApp message. */
+  opening: string;
+  questions: Record<Field, string>;
 };
 
 const inputClass = "mt-4 w-full rounded-lg border border-ink/60 bg-white px-4 py-3";
 const buttonClass = "flex min-h-12 flex-1 items-center justify-center rounded-lg px-4";
 
 // Answers stay in this component. Nothing typed is sent to our server or saved in the browser.
-export function ContactForm({ number, interests }: { number: string | null; interests: string[] }) {
+export function ContactForm({ number, interests, opening, questions }: Props) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(EMPTY_CONTACT);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +79,7 @@ export function ContactForm({ number, interests }: { number: string | null; inte
       <progress className="sr-only" value={step + 1} max={STEPS.length} aria-hidden />
 
       <fieldset key={field} ref={card} className="contact-card mt-2 min-w-0">
-        <legend className="text-2xl font-semibold" id="contact-question">{QUESTIONS[field]}</legend>
+        <legend className="text-2xl font-semibold" id="contact-question">{questions[field]}</legend>
 
         {field === "name" && (
           <input
@@ -124,7 +125,7 @@ export function ContactForm({ number, interests }: { number: string | null; inte
         )}
         {isLast ? (
           <a
-            href={whatsappLink(number, contactMessage(answers))} onClick={onOpen}
+            href={whatsappLink(number, contactMessage(opening, answers))} onClick={onOpen}
             target="_blank" rel="noopener noreferrer" className={`${buttonClass} bg-ink text-cream`}
           >
             Send on WhatsApp
