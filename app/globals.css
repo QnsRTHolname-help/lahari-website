@@ -8,3 +8,21 @@
 body {
   font-size: 1.125rem;
 }
+
+/* Each question slides in; with reduced motion it only fades. */
+.contact-card {
+  animation: contact-card-in 280ms ease-out;
+}
+
+@keyframes contact-card-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--card-shift, 1.5rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-card {
+    --card-shift: 0px;
+  }
+}
