@@ -31,4 +31,4 @@ SELECT 'services', id, name FROM services
   WHERE is_placeholder = 1 OR photo LIKE 'stock-%'
 UNION ALL
 SELECT 'settings', rowid, key FROM settings
-  WHERE value = 'PLACEHOLDER' OR value LIKE 'stock-%';
+  WHERE is_placeholder = 1 OR value = 'PLACEHOLDER' OR value LIKE 'stock-%';
