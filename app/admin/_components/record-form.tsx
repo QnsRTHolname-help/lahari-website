@@ -157,7 +157,7 @@ export function RecordForm({ resource, item, categories, categoryId, onClose, on
   return (
     <Dialog title={title} onClose={close} full>
       <form onSubmit={save} noValidate className="grid">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-sand bg-cream px-4 py-2">
+        <div className="glass-float sticky top-2 z-10 mx-2 mt-2 flex items-center justify-between gap-3 rounded-[2rem] py-2 pr-2 pl-5">
           <h2 className="min-w-0 text-[1.75rem] leading-9 break-words">{title}</h2>
           <Button onClick={close}>Close</Button>
         </div>
@@ -181,7 +181,7 @@ export function RecordForm({ resource, item, categories, categoryId, onClose, on
           </label>
           {problem && <ErrorNote>{problem}</ErrorNote>}
         </div>
-        <div className="sticky bottom-0 border-t border-sand bg-cream p-4">
+        <div className="glass-float sticky bottom-2 mx-2 mb-2 rounded-[2rem] p-2">
           <Button type="submit" variant="primary" className="w-full" disabled={busy !== null}>
             {busy === "saving" ? "Saving…" : busy === "photos" ? "Adding photos…" : "Save"}
           </Button>

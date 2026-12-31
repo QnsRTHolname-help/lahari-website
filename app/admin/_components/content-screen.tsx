@@ -107,10 +107,10 @@ function ContentForm({ saved, onSaved }: { saved: SavedContent; onSaved: (saved:
         />
       ))}
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-sand bg-cream p-4 lg:left-64">
+      <div className="glass-float fixed inset-x-2 bottom-2 z-10 rounded-[2rem] p-2 lg:left-[17.5rem]">
         <div className="mx-auto grid max-w-5xl gap-2">
           {problem && <ErrorNote>{problem}</ErrorNote>}
-          <p role="status">{done && "Saved. The website shows it now."}</p>
+          <p role="status" className="px-4 empty:hidden">{done && "Saved. The website shows it now."}</p>
           <Button type="submit" variant="primary" disabled={busy !== null || count === 0}>
             {busy === "saving"
               ? "Saving…"
