@@ -448,3 +448,29 @@ html:has(.gallery-view[open]) {
     backdrop-filter: none;
   }
 }
+
+/* Qns's decision: devices set to reduce motion get simple fades instead. Everyone else keeps full motion. */
+@media (prefers-reduced-motion: reduce) {
+  .interior .display,
+  .works li,
+  .works-empty,
+  .planner-screen {
+    animation: interior-fade 300ms ease both;
+  }
+
+  .interior .press:active {
+    transform: none;
+  }
+
+  .rooms-bar,
+  .planner-progress span,
+  .interior .press {
+    transition: none;
+  }
+}
+
+@keyframes interior-fade {
+  from {
+    opacity: 0;
+  }
+}

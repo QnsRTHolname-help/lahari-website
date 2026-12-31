@@ -8,6 +8,7 @@ import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import type { InteriorWork } from "../../lib/interior";
 import type { PageContent } from "../../lib/page-content";
 import { photoSrcSet, photoUrl } from "../../lib/photos";
+import { prefersReducedMotion } from "../reduced-motion";
 import { useSmoothScroll } from "../use-smooth-scroll";
 import { Gallery, type GalleryHandle } from "./gallery";
 import { buildReveals } from "./reveals";
@@ -35,14 +36,14 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
   const gallery = useRef<GalleryHandle>(null);
   useSmoothScroll();
 
-  useGSAP(() => buildReveals(root.current!), { scope: root, dependencies: [slug], revertOnUpdate: true });
+  useGSAP(() => void (prefersReducedMotion() || buildReveals(root.current!)), { scope: root, dependencies: [slug], revertOnUpdate: true });
 
   useEffect(() => {
     document.title = `${title} | ${siteName}`;
     // Keep the chosen room in sight in the bar, without moving the page.
     const list = bar.current!;
     const tab = list.querySelector<HTMLElement>("[aria-current]");
-    if (tab) list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
+    if (tab) list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: prefersReducedMotion() ? "instant" : "smooth" });
   }, [slug, title, siteName]);
 
   const choose = (event: MouseEvent, next: string) => {

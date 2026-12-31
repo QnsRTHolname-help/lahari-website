@@ -141,6 +141,47 @@ test("meets the phone rules", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+test.describe("on a device set to reduce motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  /** Every running animation that changes something other than opacity or colour. */
+  const moving = (page: Page) =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes())
+        .flatMap((frame) => Object.keys(frame))
+        .filter((name) => /transform|translate|scale|rotate|clip|^top$/i.test(name)),
+    );
+
+  test("the page, gallery and planner only fade, and still work", async ({ page }) => {
+    await page.goto("/interior");
+    expect(await moving(page)).toEqual([]);
+    const card = page.getByRole("link", { name: "Calm master bedroom" });
+    const view = page.getByRole("dialog");
+    await expect(async () => {
+      await rooms(page).getByRole("link", { name: "Bedroom" }).tap();
+      await expect(works(page)).toHaveCount(1, { timeout: 500 });
+    }).toPass();
+    expect(await moving(page)).toEqual([]);
+    await expect(page.locator("html")).not.toHaveClass(/lenis/);
+    await rooms(page).getByRole("link", { name: "All" }).tap();
+
+    await card.tap();
+    expect(await moving(page)).toEqual([]);
+    await expect(view.getByText("2 / 6")).toBeVisible();
+    await view.getByRole("button", { name: "Next" }).tap();
+    await expect(view.getByText("3 / 6")).toBeVisible();
+    await view.getByRole("button", { name: "Close" }).tap();
+
+    const planner = page.locator("#planner");
+    await planner.getByRole("button", { name: "House" }).tap();
+    await planner.getByRole("button", { name: "Next" }).tap();
+    expect(await moving(page)).toEqual([]);
+    await expect(planner.getByRole("heading", { level: 3 })).toHaveText("Which areas should we design?");
+  });
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

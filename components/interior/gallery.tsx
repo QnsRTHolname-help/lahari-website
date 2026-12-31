@@ -3,6 +3,7 @@
 import { useImperativeHandle, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import type { InteriorWork } from "../../lib/interior";
 import { photoSrcSet, photoUrl } from "../../lib/photos";
+import { prefersReducedMotion } from "../reduced-motion";
 
 export type GalleryHandle = { open: (work: InteriorWork, opener: HTMLElement) => void };
 
@@ -22,6 +23,8 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
       view.showModal();
       track.current!.scrollTo({ left: start * track.current!.clientWidth, behavior: "instant" });
       setIndex(start);
+      // The stylesheet already fades it in.
+      if (prefersReducedMotion()) return;
       // Grows out of the tapped photo, as the home page cards do.
       const box = opener.querySelector("img")!.getBoundingClientRect();
       const inset = `inset(${box.top}px ${window.innerWidth - box.right}px ${window.innerHeight - box.bottom}px ${box.left}px)`;
@@ -31,7 +34,7 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
 
   const go = (to: number) => {
     const list = track.current!;
-    list.scrollTo({ left: Math.min(slides.length - 1, Math.max(0, to)) * list.clientWidth, behavior: "smooth" });
+    list.scrollTo({ left: Math.min(slides.length - 1, Math.max(0, to)) * list.clientWidth, behavior: prefersReducedMotion() ? "instant" : "smooth" });
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
