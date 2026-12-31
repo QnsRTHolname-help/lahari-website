@@ -51,7 +51,7 @@ export default async function ContactPage() {
           <section className="mt-12" aria-labelledby="visit">
             <h2 id="visit" className="text-heading">{words.contact_visit_title}</h2>
             <address className="mt-3 whitespace-pre-line not-italic">{address ?? "Address coming soon."}</address>
-            <div className="mt-4 flex aspect-[4/3] items-center justify-center bg-linen cut [--cut:2rem]">
+            <div className="mt-4 flex aspect-[4/3] items-center justify-center glass cut [--cut:2rem]">
               {address ? (
                 <iframe
                   title="Map of our address" loading="lazy" referrerPolicy="no-referrer" className="size-full"
