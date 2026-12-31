@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { listInteriorCategories, listInteriorWorks } from "../../lib/interior";
+import { listInteriorWorks } from "../../lib/interior";
 import { freshDatabase } from "./database";
 
 let database: Awaited<ReturnType<typeof freshDatabase>>;
@@ -18,11 +18,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await database?.dispose();
-});
-
-test("lists visible interior categories in order, including empty ones", async () => {
-  const slugs = (await listInteriorCategories(database.db)).map((category) => category.slug);
-  expect(slugs).toEqual(["kitchen", "bedroom", "living-hall", "worship-area", "dining-area", "garden"]);
 });
 
 test("lists all works, without hidden works or works in hidden categories", async () => {

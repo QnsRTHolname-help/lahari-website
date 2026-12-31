@@ -1,5 +1,3 @@
-export type InteriorCategory = { slug: string; name: string };
-
 export type InteriorWork = {
   id: number;
   title: string;
@@ -8,13 +6,6 @@ export type InteriorWork = {
   categoryName: string;
   photos: string[];
 };
-
-export async function listInteriorCategories(db: D1Database): Promise<InteriorCategory[]> {
-  const { results } = await db
-    .prepare("SELECT slug, name FROM categories WHERE kind = 'interior' AND visible = 1 ORDER BY sort_order, id")
-    .all<InteriorCategory>();
-  return results;
-}
 
 // Every visible work, or only those of one category.
 export async function listInteriorWorks(db: D1Database, categorySlug: string | null = null): Promise<InteriorWork[]> {
