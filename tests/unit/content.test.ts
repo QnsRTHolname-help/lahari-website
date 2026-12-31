@@ -22,12 +22,13 @@ async function rows<T = Record<string, unknown>>(sql: string): Promise<T[]> {
 }
 
 async function referencedPhotos(): Promise<string[]> {
+  // Two reads, because D1 allows at most five SELECTs in one UNION.
   const found = await rows<{ photo: string }>(
     `SELECT photo FROM categories UNION SELECT photo FROM project_photos
-     UNION SELECT photo FROM products UNION SELECT photo FROM product_photos UNION SELECT photo FROM services
-     UNION SELECT value FROM settings WHERE key LIKE 'home_%_photo'`,
+     UNION SELECT photo FROM products UNION SELECT photo FROM product_photos UNION SELECT photo FROM services`,
   );
-  return found.map((row) => row.photo).sort();
+  const inSettings = await rows<{ photo: string }>("SELECT value AS photo FROM settings WHERE key LIKE 'home_%_photo'");
+  return [...new Set([...found, ...inSettings].map((row) => row.photo))].sort();
 }
 
 const manifest = (): Record<string, Licence> => JSON.parse(readFileSync("media/photos.json", "utf8"));

@@ -24,7 +24,7 @@ export default async function ContactPage() {
   ]);
   const { phone, address, mapUrl } = details;
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <div className="mx-auto max-w-2xl p-6">
       <h1 className="mb-6 text-3xl font-semibold">Contact</h1>
 
       <a
@@ -67,6 +67,6 @@ export default async function ContactPage() {
         <h2 id="write" className="mb-3 text-2xl font-semibold">Send us your details</h2>
         <ContactForm number={number} interests={[...services.map((service) => service.name), "Something else"]} />
       </section>
-    </main>
+    </div>
   );
 }
