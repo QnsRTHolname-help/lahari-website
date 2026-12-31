@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("a service opens in place and offers its own WhatsApp enquiry", async ({ page }) => {
   await page.goto("/services");
-  const card = page.getByRole("listitem").filter({ hasText: "Renovation" });
+  const card = page.getByRole("main").getByRole("listitem").filter({ hasText: "Renovation" });
   const link = card.getByRole("link", { name: /WhatsApp/ });
   const panel = card.locator("[inert]");
   await expect(panel).toHaveCount(1); // closed content is out of reach

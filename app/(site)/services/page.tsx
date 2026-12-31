@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cache } from "react";
+import { Container } from "../../../components/container";
 import { readPageContent } from "../../../lib/page-content";
 import { pageMetadata } from "../../../lib/seo";
 import { listServices, serviceMessage } from "../../../lib/services";
 import { readSetting } from "../../../lib/settings";
 import { whatsappLink } from "../../../lib/whatsapp";
 import { ServiceCards } from "./service-cards";
-
-export const dynamic = "force-dynamic";
 
 const readContent = cache(async () => {
   const { env } = await getCloudflareContext({ async: true });
@@ -30,13 +29,13 @@ export default async function ServicesPage() {
     readContent(), listServices(env.DB), readSetting(env.DB, "whatsapp_number"),
   ]);
   return (
-    <div className="mx-auto max-w-5xl p-6">
-      <h1 className="mb-2 text-3xl font-semibold">{words.services_title}</h1>
+    <Container className="pt-8 lg:pt-16">
+      <h1 className="text-display lg:text-display-wide">{words.services_title}</h1>
       {services.length === 0 ? (
-        <p>{words.services_empty_text}</p>
+        <p className="mt-4 max-w-prose">{words.services_empty_text}</p>
       ) : (
         <>
-          <p className="mb-6">{words.services_text}</p>
+          <p className="mt-4 mb-8 max-w-prose lg:mb-12">{words.services_text}</p>
           <ServiceCards
             buttonText={words.services_button}
             services={services.map((service) => ({
@@ -45,6 +44,6 @@ export default async function ServicesPage() {
           />
         </>
       )}
-    </div>
+    </Container>
   );
 }

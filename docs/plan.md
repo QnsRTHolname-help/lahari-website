@@ -119,7 +119,7 @@ Done when: tests cover the message, a changed price shows correctly in an existi
 ## Step 8: Services and contact
 
 - Services: each service opens in place to show its description and photo.
-- Contact: one card per question (name, what they need, location, preferred time), then WhatsApp with the message ready. A direct WhatsApp button is always visible.
+- Contact: one card per question (name, phone, interest, message), then WhatsApp with the message ready. A direct WhatsApp button is always visible.
 
 Done when: both pages work by keyboard, going back keeps earlier answers, and nothing typed is sent to our server.
 

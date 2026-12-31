@@ -406,7 +406,7 @@
 
 /* Each question slides in; with reduced motion it only fades. */
 .contact-card {
-  animation: contact-card-in 280ms ease-out;
+  animation: contact-card-in 280ms var(--ease-out);
 }
 
 @keyframes contact-card-in {

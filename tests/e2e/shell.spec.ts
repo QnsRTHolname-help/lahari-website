@@ -131,3 +131,14 @@ test("the header leaves on the way down and returns on the way up", async ({ pag
   await page.evaluate(() => window.scrollTo(0, 700));
   await expect(header).toBeInViewport({ ratio: 1 });
 });
+
+for (const path of ["/services", "/contact"]) {
+  test(`${path} passes the contrast, text and tap-size rules`, async ({ page }) => {
+    await page.goto(path);
+    if (path === "/services") await page.getByRole("button", { name: /Construction/ }).tap();
+    await page.waitForTimeout(500); // the opening card and the first question fade in
+    await expectReadable(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expectReadable(page);
+  });
+}

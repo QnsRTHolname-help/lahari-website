@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { buttonClass } from "../../../components/button";
 import {
   EMPTY_CONTACT, MAX_MESSAGE, MAX_NAME, STEPS, contactMessage, fieldError, type Field,
 } from "../../../lib/contact-form";
@@ -14,8 +15,7 @@ type Props = {
   questions: Record<Field, string>;
 };
 
-const inputClass = "mt-4 w-full rounded-lg border border-ink/60 bg-white px-4 py-3";
-const buttonClass = "flex min-h-12 flex-1 items-center justify-center rounded-lg px-4";
+const inputClass = "field mt-4";
 
 // Answers stay in this component. Nothing typed is sent to our server or saved in the browser.
 export function ContactForm({ number, interests, opening, questions }: Props) {
@@ -74,12 +74,16 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
   const described = { "aria-invalid": error !== null, "aria-describedby": error === null ? undefined : "contact-error" };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="rounded-lg border border-ink/20 p-5">
-      <p>Question {step + 1} of {STEPS.length}</p>
-      <progress className="sr-only" value={step + 1} max={STEPS.length} aria-hidden />
+    <form onSubmit={onSubmit} noValidate className="bg-linen p-6 cut [--cut:2rem] sm:p-10">
+      <p className="text-cocoa">Question {step + 1} of {STEPS.length}</p>
+      <div aria-hidden className="mt-3 flex gap-2">
+        {STEPS.map((name, index) => (
+          <span key={name} className={`h-1.5 flex-1 transition-colors duration-300 ${index <= step ? "bg-clay" : "bg-sand"}`} />
+        ))}
+      </div>
 
-      <fieldset key={field} ref={card} className="contact-card mt-2 min-w-0">
-        <legend className="text-2xl font-semibold" id="contact-question">{questions[field]}</legend>
+      <fieldset key={field} ref={card} className="contact-card mt-6 min-w-0">
+        <legend className="font-display text-heading font-semibold" id="contact-question">{questions[field]}</legend>
 
         {field === "name" && (
           <input
@@ -98,11 +102,11 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
             {interests.map((interest) => (
               <label
                 key={interest}
-                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-ink/60 px-4 py-2 has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+                className="flex min-h-13 cursor-pointer items-center gap-3 bg-cream px-5 py-2 font-semibold transition-colors duration-150 has-checked:bg-clay has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-clay"
               >
                 <input
                   {...described} type="radio" name="interest" value={interest} checked={value === interest}
-                  onChange={() => change(interest)} className="size-5"
+                  onChange={() => change(interest)} className="size-5 shrink-0 accent-brass focus-visible:outline-none"
                 />
                 {interest}
               </label>
@@ -117,24 +121,24 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
         )}
       </fieldset>
 
-      <p id="contact-error" role="alert" className="mt-3 min-h-7 font-semibold text-red-800">{error}</p>
+      <p id="contact-error" role="alert" className="mt-3 min-h-7 font-semibold text-error">{error}</p>
 
-      <div className="mt-3 flex gap-3">
+      <div className="mt-3 flex gap-3 [--cut:1rem]">
         {step > 0 && (
-          <button type="button" onClick={() => go(step - 1)} className={`${buttonClass} border border-ink`}>Back</button>
+          <button type="button" onClick={() => go(step - 1)} className={buttonClass("light", "flex-1")}>Back</button>
         )}
         {isLast ? (
           <a
             href={whatsappLink(number, contactMessage(opening, answers))} onClick={onOpen}
-            target="_blank" rel="noopener noreferrer" className={`${buttonClass} bg-ink text-cream`}
+            target="_blank" rel="noopener noreferrer" className={buttonClass("whatsapp", "flex-1")}
           >
             Send on WhatsApp
           </a>
         ) : (
-          <button type="submit" className={`${buttonClass} bg-ink text-cream`}>Next</button>
+          <button type="submit" className={buttonClass("primary", "flex-1")}>Next</button>
         )}
       </div>
-      <p role="status" className="mt-3">
+      <p role="status" className={opened ? "mt-4" : ""}>
         {opened && "Your message is ready in WhatsApp. Press send there. If it did not open, tap the button again."}
       </p>
     </form>
