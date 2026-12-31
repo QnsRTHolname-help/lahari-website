@@ -77,7 +77,9 @@ test("a new order needs exactly one whole group", async () => {
 });
 
 test("contact details are saved, and emptied details count as not set", async () => {
-  expect(await readContact(db)).toMatchObject({ whatsappNumber: null, address: null });
+  expect(await readContact(db)).toMatchObject({
+    whatsappNumber: "918310084646", phone: "918310084646", address: null,
+  });
   expect(await updateContact(db, { whatsappNumber: "910000000000", address: " A road " })).toMatchObject({
     whatsappNumber: "910000000000", address: "A road",
   });

@@ -180,3 +180,7 @@ test("nothing public links to or names the admin panel", async ({ request }) => 
     for (const [, address] of body.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)) found.add(address || "/");
   }
 });
+
+test("the site's WhatsApp links go to the client's number", async ({ request }) => {
+  expect(await (await request.get("/")).text()).toContain("https://wa.me/918310084646?text=");
+});

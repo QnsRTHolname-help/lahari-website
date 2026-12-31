@@ -173,7 +173,6 @@ Done when: all journeys pass on phone and desktop sizes, the placeholder check i
 
 | What | Needed by |
 |---|---|
-| WhatsApp number. Instagram shows 8123808308 and a second number that was cut off | Step 6 |
 | Logo file, if there is one | Step 3 |
 | List of services | Step 8 |
 | Admin email address | Step 9 |

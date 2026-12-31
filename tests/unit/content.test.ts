@@ -69,7 +69,6 @@ describe("starter content", () => {
     );
     expect(await rows("SELECT * FROM placeholders WHERE table_name <> 'settings'")).toHaveLength(total);
     expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual([
-      { label: "whatsapp_number" },
       { label: "tagline" },
       { label: "intro" },
     ]);
