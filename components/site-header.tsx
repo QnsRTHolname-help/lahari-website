@@ -10,7 +10,7 @@ import { Wordmark } from "./wordmark";
 export function SiteHeader({ site }: { site: Site }) {
   return (
     <HeaderBar>
-      <Container className="flex h-18 items-center justify-between gap-2 lg:h-22 lg:gap-4">
+      <Container className="flex h-15 items-center justify-between gap-2 max-lg:px-4 lg:h-19 lg:gap-4">
         <Wordmark site={site} />
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1">
