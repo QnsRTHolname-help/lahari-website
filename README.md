@@ -85,9 +85,14 @@ To deploy from a computer instead, run `npx wrangler login`, then `npm run deplo
 
 ## How the admin panel is protected
 
+- The admin panel is reached only by typing `/admin`. No public page, sitemap or `robots.txt` may name it, and a browser test checks that.
 - Cloudflare Access asks for a login before a request reaches the website.
 - The website then checks Cloudflare's signed login token itself, on every admin page (`requireAdmin`) and every admin API call (`adminRoute`). If the two settings are missing, it refuses everyone. A unit test fails if a new admin page or API leaves the check out.
 - `npm run dev` skips the login, so the admin panel opens on a developer's computer. Builds never do.
+
+## Words and photos on the pages
+
+`lib/page-content.ts` lists every word and photo the owner can change under `/admin/pages`. To make something new editable, add it to that list and read it in the page with `readPageContent`. It needs no migration, because the fallback in the list shows until the owner saves something else.
 
 ## Visitor statistics
 

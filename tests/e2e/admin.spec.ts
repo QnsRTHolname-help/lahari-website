@@ -148,6 +148,9 @@ test("the menu reaches every screen and the dashboard changes period", async ({ 
 });
 
 test("page words and photos can be changed, and stay changed", async ({ page }) => {
+  // New words each time, because the local database keeps them between runs.
+  const title = `A home of your own ${Date.now()}`;
+  const text = `Choose a service ${Date.now()}.`;
   await page.goto("/admin/pages");
   const save = page.getByRole("button", { name: /^(Save \d|No changes)/ });
   await expect(save).toBeDisabled();
@@ -155,24 +158,24 @@ test("page words and photos can be changed, and stay changed", async ({ page }) 
   const heading = page.getByLabel("Main heading", { exact: true });
   await heading.fill("");
   await page.getByLabel("Page", { exact: true }).selectOption({ label: "Services page" });
-  await page.getByLabel("Text under the heading").fill("Choose a service.");
+  await page.getByLabel("Text under the heading").fill(text);
   await expect(save).toHaveText("Save 2 changes");
   await save.click();
   // The empty one is on the other page, which opens again to show it.
   await expect(heading).toBeFocused();
   await expect(page.getByText("This can't be empty.")).toBeVisible();
 
-  await heading.fill("A home of your own");
+  await heading.fill(title);
   await page.getByLabel("Large photo at the top file").setInputFiles(await makePhoto(page, 2000, 1500));
   await expect(save).toHaveText("Save 3 changes");
   await save.click();
   await expect(page.getByText("Saved. The website shows it now.")).toBeVisible();
 
   await page.reload();
-  await expect(heading).toHaveValue("A home of your own");
+  await expect(heading).toHaveValue(title);
   await expect(page.getByRole("img", { name: "Chosen photo" }).first()).toHaveAttribute("src", /upload-/);
   await page.getByLabel("Page", { exact: true }).selectOption({ label: "Services page" });
-  await expect(page.getByLabel("Text under the heading")).toHaveValue("Choose a service.");
+  await expect(page.getByLabel("Text under the heading")).toHaveValue(text);
 });
 
 test("leaving with unsaved words asks first", async ({ page }) => {

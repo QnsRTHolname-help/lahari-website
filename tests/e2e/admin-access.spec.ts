@@ -72,7 +72,7 @@ test("admin pages show nothing to a visitor who is not signed in", async ({ requ
   // What the server sends inside a page only when it has really built that admin screen.
   const screens = {
     "": '"Dashboard"', "/products": '"resource":"products"', "/categories": '"resource":"categories"',
-    "/works": '"resource":"works"', "/services": '"resource":"services"', "/contact": '"ContactScreen"',
+    "/works": '"resource":"works"', "/services": '"resource":"services"', "/contact": '"ContactScreen"', "/pages": '"ContentScreen"',
   };
   for (const [path, screen] of Object.entries(screens)) {
     const refused = await request.get(`/admin${path}`);
