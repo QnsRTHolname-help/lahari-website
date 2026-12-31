@@ -9,10 +9,10 @@ export function SiteFooter({ name, tagline, chatHref }: { name: string; tagline:
   return (
     <footer className="mt-20 lg:mt-28">
       <JointDivider />
-      <div className="on-dark bg-indigo text-cream">
+      <div className="on-dark bg-walnut text-cream">
         <Container className="grid gap-12 py-14 lg:grid-cols-[1.6fr_1fr] lg:py-20">
           <div>
-            <p className="max-w-[16ch] text-4xl font-semibold leading-[1.05] text-balance lg:text-5xl">{tagline}</p>
+            <p className="max-w-[16ch] font-display text-[2.75rem] leading-[1.05] text-balance lg:text-6xl">{tagline}</p>
             <ChatButton href={chatHref} className="mt-8" />
           </div>
           <nav aria-label="Footer">
