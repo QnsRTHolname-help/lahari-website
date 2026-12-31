@@ -21,7 +21,7 @@ async function textProblems(page: Page) {
     };
     const behind = (start: Element) => {
       for (let el: Element | null = start; el; el = el.parentElement) {
-        const fill = el.matches(".btn, .chip, .badge, .lock-label, .nav-link")
+        const fill = el.matches(".btn, .chip, .badge")
           ? getComputedStyle(el).getPropertyValue("--fill").trim()
           : "";
         for (const value of [fill, getComputedStyle(el).backgroundColor]) {

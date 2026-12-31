@@ -16,8 +16,8 @@ export function Wordmark({ site: { name, logo }, className = "" }: { site: Site;
   const [first, ...rest] = name.split(" ");
   return (
     <Link href="/" className="flex min-h-12 flex-col justify-center leading-none">
-      <span className="font-display text-[2rem] leading-none">{first}</span>{" "}
-      <span className="mt-0.5 text-base leading-none">{rest.join(" ")}</span>
+      <span className="font-display text-heading font-semibold text-clay uppercase">{first}</span>{" "}
+      <span className="text-base leading-none">{rest.join(" ")}</span>
     </Link>
   );
 }

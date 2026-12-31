@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Latin, Libre_Caslon_Display } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Cormorant_Garamond } from "next/font/google";
 import type { ReactNode } from "react";
 import { JsonLd } from "../components/json-ld";
 import { businessJsonLd, getSeoSite } from "../lib/seo";
@@ -12,9 +12,9 @@ import "./transitions.css";
 export const dynamic = "force-dynamic";
 
 // Next.js downloads the fonts at build time and serves them from this site.
-const anek = Anek_Latin({ subsets: ["latin"], variable: "--font-anek", display: "swap" });
+const body = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], variable: "--font-atkinson", adjustFontFallback: false });
 
-const caslon = Libre_Caslon_Display({ subsets: ["latin"], weight: "400", variable: "--font-caslon", display: "swap" });
+const display = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: "600", variable: "--font-cormorant" });
 
 export const viewport: Viewport = { themeColor: "#f6f1e7" };
 
@@ -29,8 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={`${anek.variable} ${caslon.variable}`}>
-      <body className="min-h-dvh bg-cream text-ink">
+    <html lang="en-IN" className={`${body.variable} ${display.variable}`}>
+      <body className="min-h-dvh bg-cream font-sans text-ink">
         {children}
         <JsonLd data={businessJsonLd(await getSeoSite())} />
         <SiteTracker />
