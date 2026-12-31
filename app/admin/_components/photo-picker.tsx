@@ -13,11 +13,12 @@ type Props = {
   label: string;
   photos: string[];
   single: boolean;
+  optional?: boolean; // the one photo can be taken away
   onChange: (update: (photos: string[]) => string[]) => void;
   onBusy: (busy: boolean) => void;
 };
 
-export function PhotoPicker({ id, label, photos, single, onChange, onBusy }: Props) {
+export function PhotoPicker({ id, label, photos, single, optional = false, onChange, onBusy }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<string | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
@@ -59,7 +60,7 @@ export function PhotoPicker({ id, label, photos, single, onChange, onBusy }: Pro
             <AdminPhoto
               photo={photo}
               alt={single ? "Chosen photo" : `Photo ${index + 1}`}
-              className={`w-full rounded-lg ${single ? "aspect-video" : "aspect-square"}`}
+              className={`w-full rounded-lg ${optional ? "object-contain!" : ""} ${single ? "aspect-video" : "aspect-square"}`}
             />
             {!single && (
               <div className="flex flex-wrap items-center gap-1">
@@ -99,6 +100,11 @@ export function PhotoPicker({ id, label, photos, single, onChange, onBusy }: Pro
           if (files.length > 0) void add(files);
         }}
       />
+      {optional && photos.length > 0 && (
+        <Button className="justify-self-start" onClick={() => onChange(() => [])}>
+          Remove photo
+        </Button>
+      )}
       <Button id={id} className="justify-self-start" disabled={progress !== null || room <= 0} onClick={() => input.current!.click()}>
         {single ? (photos.length > 0 ? "Change photo" : "Add photo") : "Add photos"}
       </Button>

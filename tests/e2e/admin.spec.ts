@@ -6,7 +6,7 @@ test.beforeEach(async ({ page, request }) => {
   await page.setExtraHTTPHeaders({ "Cf-Access-Jwt-Assertion": token });
 });
 
-const SCREENS = ["", "/products", "/categories", "/works", "/services", "/contact"];
+const SCREENS = ["", "/pages", "/products", "/categories", "/works", "/services", "/contact"];
 
 // A real photo-sized picture, made in the page so no file is needed.
 async function makePhoto(page: Page, width: number, height: number) {
@@ -145,4 +145,41 @@ test("the menu reaches every screen and the dashboard changes period", async ({ 
   const month = page.getByRole("button", { name: "30 days" });
   await month.click();
   await expect(month).toHaveAttribute("aria-pressed", "true");
+});
+
+test("page words and photos can be changed, and stay changed", async ({ page }) => {
+  await page.goto("/admin/pages");
+  const save = page.getByRole("button", { name: /^(Save \d|No changes)/ });
+  await expect(save).toBeDisabled();
+
+  const heading = page.getByLabel("Main heading", { exact: true });
+  await heading.fill("");
+  await page.getByLabel("Page", { exact: true }).selectOption({ label: "Services page" });
+  await page.getByLabel("Text under the heading").fill("Choose a service.");
+  await expect(save).toHaveText("Save 2 changes");
+  await save.click();
+  // The empty one is on the other page, which opens again to show it.
+  await expect(heading).toBeFocused();
+  await expect(page.getByText("This can't be empty.")).toBeVisible();
+
+  await heading.fill("A home of your own");
+  await page.getByLabel("Large photo at the top file").setInputFiles(await makePhoto(page, 2000, 1500));
+  await expect(save).toHaveText("Save 3 changes");
+  await save.click();
+  await expect(page.getByText("Saved. The website shows it now.")).toBeVisible();
+
+  await page.reload();
+  await expect(heading).toHaveValue("A home of your own");
+  await expect(page.getByRole("img", { name: "Chosen photo" }).first()).toHaveAttribute("src", /upload-/);
+  await page.getByLabel("Page", { exact: true }).selectOption({ label: "Services page" });
+  await expect(page.getByLabel("Text under the heading")).toHaveValue("Choose a service.");
+});
+
+test("leaving with unsaved words asks first", async ({ page }) => {
+  await page.goto("/admin/pages");
+  await page.getByLabel("Main heading", { exact: true }).fill("Not saved");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("link", { name: "Products" }).click();
+  await expect(page.getByLabel("Main heading", { exact: true })).toHaveValue("Not saved");
 });
