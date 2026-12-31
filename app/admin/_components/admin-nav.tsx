@@ -7,6 +7,7 @@ import { Button } from "./ui";
 
 const SCREENS = [
   ["/admin", "Dashboard"],
+  ["/admin/pages", "Page words and photos"],
   ["/admin/products", "Products"],
   ["/admin/categories", "Categories"],
   ["/admin/works", "Interior works"],

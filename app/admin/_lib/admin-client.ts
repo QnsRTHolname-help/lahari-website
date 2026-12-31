@@ -1,4 +1,4 @@
-import type { AdminInput, AdminRecords, AdminResource, AdminStats, ContactDetails, FieldErrors } from "../../../lib/admin/contract";
+import type { AdminInput, AdminRecords, AdminResource, AdminStats, ContactDetails, FieldErrors, SavedContent } from "../../../lib/admin/contract";
 import type { PhotoWidth } from "../../../lib/photos";
 
 export interface AdminClient {
@@ -9,6 +9,8 @@ export interface AdminClient {
   reorder(resource: AdminResource, ids: number[]): Promise<void>;
   contact(): Promise<ContactDetails>;
   saveContact(input: ContactDetails): Promise<ContactDetails>;
+  content(): Promise<SavedContent>;
+  saveContent(changes: Record<string, string>): Promise<SavedContent>;
   stats(): Promise<AdminStats>;
   uploadPhoto(small: Blob, large: Blob): Promise<string>;
   photoSrc(photo: string, width: PhotoWidth): string;
