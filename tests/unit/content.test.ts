@@ -63,11 +63,12 @@ describe("starter content", () => {
   test("every stock row is flagged and listed by the placeholder query", async () => {
     const [{ total }] = await rows<{ total: number }>(
       `SELECT (SELECT COUNT(*) FROM categories) + (SELECT COUNT(*) FROM projects)
-            + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services)
-            + (SELECT COUNT(*) FROM settings WHERE key LIKE 'home_%_photo') AS total`,
+            + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services) AS total`,
     );
     expect(await rows("SELECT * FROM placeholders WHERE table_name <> 'settings'")).toHaveLength(total);
-    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual([
+    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings' ORDER BY label")).toEqual([
+      { label: "home_hero_photo" },
+      { label: "home_story_photo" },
       { label: "whatsapp_number" },
     ]);
     for (const table of ["categories", "projects", "products", "services"]) {

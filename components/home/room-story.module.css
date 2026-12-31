@@ -1,3 +1,8 @@
+.words {
+  position: relative;
+  z-index: 1;
+}
+
 .frame {
   position: relative;
   aspect-ratio: 4 / 5;
@@ -28,9 +33,23 @@
   display: none;
 }
 
-/* The section that holds the story sets view-timeline-name: --room-story. */
 @supports (animation-timeline: --room-story) {
   @media (prefers-reduced-motion: no-preference) {
+    .track {
+      height: 260vh;
+      view-timeline-name: --room-story;
+    }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100svh;
+      overflow: hidden;
+    }
+
     .pieces {
       display: block;
     }

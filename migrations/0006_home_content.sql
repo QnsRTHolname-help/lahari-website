@@ -14,7 +14,7 @@ INSERT INTO settings (key, value) VALUES
   ('home_contact_text', 'Send a message on WhatsApp to begin.'),
   ('home_whatsapp_message', 'Hi, I want to know more about interior work and furniture for my home.');
 
--- Same launch check as before, now also listing settings that still use a starter photo.
+-- Same launch check as before, now also listing settings that still use a starter photo or the PLACEHOLDER value.
 DROP VIEW placeholders;
 CREATE VIEW placeholders AS
 SELECT 'categories' AS table_name, id, name AS label FROM categories
@@ -31,4 +31,4 @@ SELECT 'services', id, name FROM services
   WHERE is_placeholder = 1 OR photo LIKE 'stock-%'
 UNION ALL
 SELECT 'settings', rowid, key FROM settings
-  WHERE value LIKE 'stock-%';
+  WHERE value = 'PLACEHOLDER' OR value LIKE 'stock-%';
