@@ -31,7 +31,7 @@ export default async function FurniturePage() {
             <li key={slug} className={styles.card}>
               <Link href={`/furniture/${slug}`} className="block">
                 <PhotoFrame photo={photo} alt="" sizes="(min-width: 40rem) 50vw, 100vw" />
-                <span className="flex min-h-12 items-center justify-between text-2xl font-semibold">
+                <span className="flex min-h-12 items-center justify-between font-display text-heading font-semibold">
                   {name} <span aria-hidden="true">→</span>
                 </span>
               </Link>

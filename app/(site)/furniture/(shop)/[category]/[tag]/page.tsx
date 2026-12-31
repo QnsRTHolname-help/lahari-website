@@ -34,9 +34,9 @@ export default async function ProductPage(props: Props) {
       <div data-product className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
       <Gallery photos={product.photos} name={product.name} />
       <div>
-        <h1 className="font-display text-4xl leading-tight">{product.name}</h1>
+        <h1 className="text-heading lg:text-display">{product.name}</h1>
         <p className="mt-1">{product.tag} {product.isPlaceholder && <SampleMark />}</p>
-        <p className="mt-4 text-3xl font-semibold tabular-nums">{formatRupees(product.price)}</p>
+        <p className="mt-4 font-display text-heading font-semibold lining-nums">{formatRupees(product.price)}</p>
         <p className="mt-4 max-w-prose whitespace-pre-line">{product.description}</p>
         <AddButton id={product.id} name={product.name} tag={product.tag} className="mt-6 w-full sm:w-auto sm:min-w-60" />
       </div>

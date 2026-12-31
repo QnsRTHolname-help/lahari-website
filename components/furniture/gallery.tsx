@@ -30,7 +30,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
             <li key={photo}>
               <button type="button" onClick={() => show(index)} aria-label={`Show photo ${index + 1}`}
                 aria-current={index === shown ? "true" : undefined}
-                className="block border-2 border-transparent p-0.5 aria-[current]:border-ink">
+                className="block border-2 border-transparent p-0.5 aria-[current]:border-clay">
                 <PhotoFrame photo={photo} alt="" sizes="5rem" className="h-14 max-w-20 min-w-20" />
               </button>
             </li>

@@ -5,20 +5,30 @@
   /* The screen, less the site header. */
   min-height: calc(100svh - 4.5rem);
   overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-cream);
 }
 
 .pieces {
-  position: relative;
+  display: grid;
   flex: 1;
-  min-height: 18rem;
+  grid-template: repeat(2, minmax(9rem, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.5rem;
 }
 
+/* The photo fills its cell without making the cell taller. */
 .piece {
+  position: relative;
+}
+
+.piece img {
   position: absolute;
+  inset: 0;
 }
 
 .words {
-  padding-block: 1.5rem 2rem;
+  padding-block: 1rem 2rem;
 }
 
 @media (min-width: 64rem) {
@@ -27,9 +37,16 @@
     min-height: calc(100svh - 5.5rem);
   }
 
+  .pieces {
+    gap: 1rem;
+    padding: 1rem;
+  }
+
   .words {
-    flex: 0 0 40%;
+    flex: 0 0 42%;
     align-self: center;
+    /* Lines up with the logo, whose column is 75rem wide. */
+    padding-left: max(2rem, calc((100vw - 75rem) / 2 + 2rem));
   }
 }
 
