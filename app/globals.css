@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f7f1e3;
+  --color-ink: #2b2620;
+}
+
+body {
+  font-size: 1.125rem;
+}
