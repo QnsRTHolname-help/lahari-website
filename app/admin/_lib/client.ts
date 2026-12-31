@@ -1,5 +1,5 @@
 import type { AdminClient } from "./admin-client";
-import { sampleClient } from "./sample-client";
+import { apiClient } from "./api-client";
 
-// To use the real API, change this to apiClient from ./api-client.
-export const client: AdminClient = sampleClient;
+// The one place the screens get their data from.
+export const client: AdminClient = apiClient;

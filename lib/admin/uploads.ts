@@ -29,19 +29,20 @@ export function webpSize(bytes: Uint8Array): { width: number; height: number } |
   }
 }
 
-async function readPhoto(form: FormData, field: "small" | "large", width: number): Promise<Uint8Array<ArrayBuffer>> {
+async function readPhoto(form: FormData, field: "small" | "large", maxWidth: number): Promise<Uint8Array<ArrayBuffer>> {
   const file = form.get(field);
   if (file === null || typeof file === "string") throw new RequestError(400, "The photo is missing. Choose it again.");
   if (file.size > MAX_FILE) throw new RequestError(413, "This photo is too large. The limit is 2 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   const size = webpSize(bytes);
   if (size === null) throw new RequestError(415, "This file is not a photo we can use.");
-  if (size.width !== width || size.height < 1 || size.height > MAX_HEIGHT) {
+  if (size.width < 1 || size.width > maxWidth || size.height < 1 || size.height > MAX_HEIGHT) {
     throw new RequestError(400, "This photo has the wrong size. Choose it again.");
   }
   return bytes;
 }
 
+// A photo narrower than the target keeps its own width, so 800 and 1600 are upper limits.
 // Stores both sizes under a new random key, so an upload can never replace an existing photo.
 export async function savePhoto(media: R2Bucket, request: Request): Promise<string> {
   requireType(request, "multipart/form-data");

@@ -66,6 +66,37 @@ test("a visitor who is not signed in cannot read or change any admin data", asyn
   expect(await everything(request)).toBe(before);
 });
 
+test("admin pages show nothing to a visitor who is not signed in", async ({ request }) => {
+  const login = await signedIn(request);
+  // What the server sends inside a page only when it has really built that admin screen.
+  const screens = {
+    "": '"Dashboard"', "/products": '"resource":"products"', "/categories": '"resource":"categories"',
+    "/works": '"resource":"works"', "/services": '"resource":"services"', "/contact": '"ContactScreen"',
+  };
+  for (const [path, screen] of Object.entries(screens)) {
+    const refused = await request.get(`/admin${path}`);
+    expect(refused.status(), path).toBe(404);
+    expect((await refused.text()).replaceAll("\\", ""), path).not.toContain(screen);
+
+    // The form Next.js asks for when moving between pages. It reports "not found" inside a 200 answer.
+    const refusedMove = await (await request.get(`/admin${path}`, { headers: { RSC: "1" } })).text();
+    expect(refusedMove, path).toContain("NEXT_HTTP_ERROR_FALLBACK;404");
+    expect(refusedMove, path).not.toContain(screen);
+
+    expect((await request.get(`/admin${path}`, { headers: login })).status(), path).toBe(200);
+    const move = await (await request.get(`/admin${path}`, { headers: { ...login, RSC: "1" } })).text();
+    expect(move, path).toContain(screen);
+  }
+});
+
+test("the admin screens work with real data", async ({ page, request }) => {
+  await page.setExtraHTTPHeaders({ "Cf-Access-Jwt-Assertion": await token(request) });
+  await page.goto("/admin/products");
+  await expect(page.getByText("Green velvet sofa").first()).toBeVisible();
+  await page.goto("/admin");
+  await expect(page.getByText(/WhatsApp/).first()).toBeVisible();
+});
+
 test("a signed-in owner's edit shows on the public site at once", async ({ request }) => {
   const headers = await signedIn(request);
   const { contact } = await (await request.get(`${API}/contact`, { headers })).json();
