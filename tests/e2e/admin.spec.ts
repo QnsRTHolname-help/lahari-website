@@ -53,7 +53,7 @@ test("a product can be added with a photo, edited, moved, hidden and deleted", a
   await form.getByLabel("Photos file").setInputFiles(await makePhoto(page, 3000, 2000));
   const preview = form.getByRole("img", { name: "Photo 1" });
   await expect(preview).toBeVisible();
-  expect(await preview.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([800, 533]);
+  await expect.poll(() => preview.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([800, 533]);
 
   await form.getByLabel("Name").fill("Teal sofa");
   await form.getByLabel("Product code").fill("sofa-001");
