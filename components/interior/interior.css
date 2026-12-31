@@ -1,3 +1,5 @@
+@reference "../../app/globals.css";
+
 /* From Qns's PC version. Colours, "page" and "cut" are the site's own, in app/globals.css. */
 .interior {
   .press {
@@ -45,12 +47,14 @@
   }
 }
 
+/* A floating glass bar, like the site header above it. */
 .rooms-bar {
   position: sticky;
-  top: 0;
+  top: 0.375rem;
   z-index: 5;
-  background: color-mix(in srgb, var(--color-cream) 76%, transparent);
-  backdrop-filter: blur(16px) saturate(1.4);
+  margin-inline: max(0.5rem, (100% - 75rem) / 2);
+  border-radius: 2rem;
+  @apply glass-float;
   transition: top 300ms var(--ease-out);
 }
 
@@ -68,10 +72,11 @@
 .rooms-bar ul {
   position: relative;
   display: flex;
-  gap: 0.5rem;
+  gap: 0.25rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding-block: 0.5rem;
+  border-radius: inherit;
+  padding: 0.375rem;
   scrollbar-width: none;
 }
 
@@ -81,14 +86,15 @@
 
 .room-chip,
 .choice {
-  --cut: 0.75rem;
   display: inline-flex;
   min-width: 3rem;
   min-height: 3rem;
   align-items: center;
   justify-content: center;
+  border-radius: 2rem;
   padding-inline: 1.25rem;
-  background: var(--color-linen);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
   color: var(--color-ink);
   font-weight: 600;
   transition:
@@ -97,10 +103,18 @@
     color 200ms ease;
 }
 
+/* The bar is already glass, so only the chosen room is raised. */
+.rooms-bar .room-chip:not([aria-current]) {
+  background: none;
+  box-shadow: none;
+}
+
 .room-chip[aria-current],
 .room-chip-solid,
-.choice[aria-pressed="true"] {
-  background: var(--color-clay);
+.choice[aria-pressed="true"],
+.plan-contact {
+  background: linear-gradient(rgb(255 255 255 / 0.1), transparent 60%) var(--color-clay);
+  box-shadow: var(--glass-edge-tinted);
   color: var(--color-cream);
 }
 
@@ -108,9 +122,8 @@
   opacity: 0.4;
 }
 
-/* The cut corners would clip an outline, so focus is drawn inside. */
-.room-chip:focus-visible,
-.choice:focus-visible {
+/* Inside, so the bar's edge does not hide it. */
+.rooms-bar .room-chip:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: -0.375rem;
 }
@@ -122,10 +135,13 @@
 
 .works {
   display: grid;
-  gap: 3rem 1.5rem;
+  gap: 1.5rem;
 }
 
 .works li {
+  border-radius: 2rem;
+  padding: 0.75rem 0.75rem 1.25rem;
+  @apply glass;
   animation: card-in 500ms var(--ease-out) both;
   animation-delay: calc(var(--i) * 60ms);
 }
@@ -135,7 +151,7 @@
 }
 
 .work-photo {
-  --cut: 2rem;
+  --cut: 1.375rem;
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
@@ -149,7 +165,7 @@
 }
 
 .work:focus-visible {
-  outline-offset: 0.5rem;
+  border-radius: 1.375rem;
 }
 
 .work-name {
@@ -162,13 +178,9 @@
 
 .works-empty {
   --cut: 2rem;
-  background: var(--color-linen);
+  @apply glass;
   padding: 2rem 1.5rem;
   animation: card-in 500ms var(--ease-out) both;
-}
-
-.works-empty .room-chip:not(.room-chip-solid) {
-  background: var(--color-cream);
 }
 
 @media (min-width: 48rem) {
@@ -217,6 +229,14 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem;
+}
+
+.gallery-view .room-chip {
+  @apply glass-float;
+}
+
+.gallery-view .room-chip:focus-visible {
+  outline-color: var(--color-cream);
 }
 
 .gallery-top p {
@@ -268,9 +288,8 @@
 
 /* Budget planner */
 .planner {
-  background: var(--color-linen);
-  padding-block: 4rem;
-  scroll-margin-top: 4rem;
+  padding-block: 1rem 4rem;
+  scroll-margin-top: 5rem;
 }
 
 .planner .big {
@@ -278,25 +297,20 @@
 }
 
 .planner-inner {
-  max-width: 40rem;
+  width: calc(100% - 1rem);
+  max-width: 44rem;
   overflow-x: clip;
-}
-
-.planner .room-chip,
-.planner .choice {
-  background: var(--color-cream);
-}
-
-.planner .room-chip-solid,
-.planner .choice[aria-pressed="true"] {
-  background: var(--color-clay);
-  color: var(--color-cream);
+  border-radius: 2rem;
+  padding-block: 2.5rem 1.5rem;
+  @apply glass;
 }
 
 .planner-progress {
   height: 0.5rem;
   margin-top: 2rem;
-  background: var(--color-sand);
+  overflow: clip;
+  border-radius: 1rem;
+  background: rgb(28 26 23 / 0.12);
 }
 
 .planner-progress span {
@@ -345,6 +359,7 @@
 }
 
 .counter .room-chip {
+  padding: 0;
   width: 4rem;
   height: 4rem;
   font-size: 2rem;
@@ -386,7 +401,7 @@
 }
 
 .summary div {
-  border-bottom: 1px solid var(--color-sand);
+  border-bottom: 1px solid rgb(28 26 23 / 0.14);
   padding-block: 0.75rem;
 }
 
@@ -399,24 +414,17 @@
 }
 
 .plan-contact {
-  --cut: 1.25rem;
   display: flex;
   width: min(100%, 28rem);
-  min-height: 5rem;
+  min-height: 4.5rem;
   align-items: center;
   justify-content: center;
   margin-inline: auto;
+  border-radius: 3rem;
   padding-inline: 1rem;
-  background: var(--color-clay);
-  color: var(--color-cream);
   font-size: 1.25rem;
   font-weight: 700;
   text-align: center;
-}
-
-.plan-contact:focus-visible {
-  outline: 3px solid var(--color-cream);
-  outline-offset: -0.5rem;
 }
 
 html:has(.gallery-view[open]) {
@@ -439,13 +447,6 @@ html:has(.gallery-view[open]) {
   from {
     opacity: 0;
     transform: translateX(var(--from));
-  }
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .rooms-bar {
-    background: var(--color-cream);
-    backdrop-filter: none;
   }
 }
 

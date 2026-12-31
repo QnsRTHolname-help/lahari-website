@@ -63,10 +63,10 @@ test("the contact form checks each card, keeps answers on Back and ends in Whats
   expect(posted).toEqual([]);
 });
 
-test("contact shows no invented details", async ({ page }) => {
+test("contact offers a call, and shows no invented address", async ({ page }) => {
   await page.goto("/contact");
   await expect(page.getByRole("main").getByRole("link", { name: "Chat on WhatsApp" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Call: number coming soon" })).toBeDisabled();
+  await expect(page.getByRole("link", { name: /^Call \+91/ })).toHaveAttribute("href", /^tel:\+91\d{10}$/);
   await expect(page.getByText("Address coming soon.")).toBeVisible();
 });
 
