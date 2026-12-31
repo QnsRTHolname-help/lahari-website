@@ -21,7 +21,8 @@ async function rows<T = Record<string, unknown>>(sql: string): Promise<T[]> {
 async function referencedPhotos(): Promise<string[]> {
   const found = await rows<{ photo: string }>(
     `SELECT photo FROM categories UNION SELECT photo FROM project_photos
-     UNION SELECT photo FROM products UNION SELECT photo FROM services`,
+     UNION SELECT photo FROM products UNION SELECT photo FROM services
+     UNION SELECT value FROM settings WHERE key LIKE 'home_%_photo'`,
   );
   return found.map((row) => row.photo).sort();
 }
@@ -62,7 +63,8 @@ describe("starter content", () => {
   test("every stock row is flagged and listed by the placeholder query", async () => {
     const [{ total }] = await rows<{ total: number }>(
       `SELECT (SELECT COUNT(*) FROM categories) + (SELECT COUNT(*) FROM projects)
-            + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services) AS total`,
+            + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services)
+            + (SELECT COUNT(*) FROM settings WHERE key LIKE 'home_%_photo') AS total`,
     );
     expect(await rows("SELECT * FROM placeholders")).toHaveLength(total);
     for (const table of ["categories", "projects", "products", "services"]) {

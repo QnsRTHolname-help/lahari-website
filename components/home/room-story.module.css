@@ -1,0 +1,74 @@
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 48rem) {
+  .frame {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+.room,
+.pieces,
+.piece,
+.piece img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.room,
+.piece img {
+  object-fit: cover;
+}
+
+.pieces {
+  display: none;
+}
+
+/* The section that holds the story sets view-timeline-name: --room-story. */
+@supports (animation-timeline: --room-story) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pieces {
+      display: block;
+    }
+
+    .piece {
+      animation: join linear both;
+      animation-timeline: --room-story;
+      animation-range: contain 0% contain 60%;
+    }
+
+    .piece img {
+      animation: give-way linear both;
+      animation-timeline: --room-story;
+      animation-range: contain 60% contain 85%;
+    }
+
+    .room {
+      animation: appear linear both;
+      animation-timeline: --room-story;
+      animation-range: contain 50% contain 60%;
+    }
+  }
+}
+
+@keyframes join {
+  from {
+    transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(0.8);
+  }
+}
+
+@keyframes give-way {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
