@@ -82,6 +82,10 @@ test("contact details are saved, and emptied details count as not set", async ()
     whatsappNumber: "910000000000", address: "A road",
   });
   expect((await updateContact(db, { address: "" })).address).toBeNull();
+  // The contact page reads these exact keys.
+  await updateContact(db, { phone: "910000000001", mapUrl: "https://maps.example/x" });
+  const { results } = await db.prepare("SELECT key, value FROM settings WHERE key IN ('phone', 'map_url') ORDER BY key").all();
+  expect(results).toEqual([{ key: "map_url", value: "https://maps.example/x" }, { key: "phone", value: "910000000001" }]);
   await expect(updateContact(db, { whatsappNumber: "12" })).rejects.toEqual(status(400, "whatsappNumber"));
   await expect(updateContact(db, { mapUrl: "javascript:alert(1)" })).rejects.toEqual(status(400, "mapUrl"));
 });

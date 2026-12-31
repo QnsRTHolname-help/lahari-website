@@ -219,7 +219,7 @@ export async function reorderItems(db: D1Database, resource: AdminResource, ids:
 const CONTACT_KEYS: Record<keyof ContactDetails, string> = {
   siteName: "site_name",
   whatsappNumber: "whatsapp_number",
-  phone: "phone_number",
+  phone: "phone",
   address: "address",
   mapUrl: "map_url",
 };
