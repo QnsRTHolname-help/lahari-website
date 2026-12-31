@@ -1,0 +1,44 @@
+.viewer {
+  width: min(100vw, 60rem);
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+
+.viewer::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+/* The page behind must not scroll while the larger view is open. */
+:global(html):has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.content {
+  padding: 1rem;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-cream);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] {
+    animation: open 200ms ease-out;
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
