@@ -8,13 +8,16 @@ const BUTTON_STYLES = {
   danger: "bg-red-800 text-white hover:bg-red-900",
 };
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BUTTON_STYLES };
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: keyof typeof BUTTON_STYLES;
+  compact?: boolean; // for several buttons in one row on a phone
+};
 
-export function Button({ variant = "secondary", className = "", type = "button", ...props }: ButtonProps) {
+export function Button({ variant = "secondary", compact = false, className = "", type = "button", ...props }: ButtonProps) {
   return (
     <button
       type={type}
-      className={`min-h-12 min-w-12 cursor-pointer rounded-lg px-4 font-medium disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_STYLES[variant]} ${className}`}
+      className={`min-h-12 min-w-12 cursor-pointer rounded-lg font-medium disabled:cursor-not-allowed disabled:opacity-40 ${compact ? "px-2.5" : "px-4"} ${BUTTON_STYLES[variant]} ${className}`}
       {...props}
     />
   );

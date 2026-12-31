@@ -64,17 +64,17 @@ export function PhotoPicker({ id, label, photos, single, onChange, onBusy }: Pro
             {!single && (
               <div className="flex flex-wrap items-center gap-1">
                 {index > 0 && (
-                  <Button className="px-0" aria-label={`Move photo ${index + 1} earlier`} onClick={() => move(index, -1)}>
+                  <Button compact aria-label={`Move photo ${index + 1} earlier`} onClick={() => move(index, -1)}>
                     ←
                   </Button>
                 )}
                 {index < photos.length - 1 && (
-                  <Button className="px-0" aria-label={`Move photo ${index + 1} later`} onClick={() => move(index, 1)}>
+                  <Button compact aria-label={`Move photo ${index + 1} later`} onClick={() => move(index, 1)}>
                     →
                   </Button>
                 )}
                 <Button
-                  className="px-0"
+                  compact
                   aria-label={`Remove photo ${index + 1}`}
                   onClick={() => onChange((current) => current.filter((other) => other !== photo))}
                 >

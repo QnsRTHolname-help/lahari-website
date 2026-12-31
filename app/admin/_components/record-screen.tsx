@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AdminCategory, AdminResource } from "../../../lib/admin/contract";
 import { client } from "../_lib/client";
 import { AdminPhoto } from "./admin-photo";
@@ -38,6 +38,12 @@ export function RecordScreen({ resource }: { resource: AdminResource }) {
     setMessage(done);
     setProblem(failed);
   }
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(null), 6000);
+    return () => clearTimeout(timer);
+  }, [message]);
 
   if (error) {
     return (
@@ -98,9 +104,9 @@ export function RecordScreen({ resource }: { resource: AdminResource }) {
     if (to < 0 || to >= group.length) return;
     [group[from], group[to]] = [group[to], group[from]];
 
-    const queue = [...group];
-    const inGroup = (other: AnyRecord) => groupOf(other) === groupOf(item);
-    setItems((current) => current.map((other) => (inGroup(other) ? queue.shift()! : other)));
+    let next = 0;
+    const reordered = items.map((other) => (groupOf(other) === groupOf(item) ? group[next++] : other));
+    setItems(() => reordered);
     report(`${nameOf(item)} moved to place ${to + 1} of ${group.length}.`);
     // Moving a row in the page can drop keyboard focus from its button.
     const button = `${by === -1 ? "up" : "down"}-${item.id}`;
@@ -141,16 +147,7 @@ export function RecordScreen({ resource }: { resource: AdminResource }) {
         </div>
       )}
 
-      <p role="status" className="mb-4 min-h-7">
-        {message}
-      </p>
-      {problem && (
-        <div className="mb-4">
-          <ErrorNote>{problem}</ErrorNote>
-        </div>
-      )}
-
-      <div className="grid gap-8">
+      <div className="grid gap-8 pb-24">
         {groups.map((group) => {
           const members = items.filter((item) => groupOf(item) === group.key);
           return (
@@ -174,16 +171,17 @@ export function RecordScreen({ resource }: { resource: AdminResource }) {
                           </div>
                         </div>
                       </div>
-                      <div className="flex flex-wrap gap-2">
-                        <Button className="px-3" aria-label={`Edit ${name}`} onClick={() => setEditing(item)}>
+                      <div className="flex flex-wrap gap-1.5">
+                        <Button compact aria-label={`Edit ${name}`} onClick={() => setEditing(item)}>
                           Edit
                         </Button>
-                        <Button className="px-3" aria-label={`${item.visible ? "Hide" : "Show"} ${name}`} onClick={() => void toggle(item)}>
+                        <Button compact aria-label={`${item.visible ? "Hide" : "Show"} ${name}`} onClick={() => void toggle(item)}>
                           {item.visible ? "Hide" : "Show"}
                         </Button>
                         <Button
                           id={`up-${item.id}`}
-                          className="px-0 aria-disabled:opacity-40"
+                          compact
+                          className="aria-disabled:opacity-40"
                           aria-label={`Move ${name} up`}
                           aria-disabled={index === 0}
                           onClick={() => move(item, -1)}
@@ -192,14 +190,15 @@ export function RecordScreen({ resource }: { resource: AdminResource }) {
                         </Button>
                         <Button
                           id={`down-${item.id}`}
-                          className="px-0 aria-disabled:opacity-40"
+                          compact
+                          className="aria-disabled:opacity-40"
                           aria-label={`Move ${name} down`}
                           aria-disabled={index === members.length - 1}
                           onClick={() => move(item, 1)}
                         >
                           ↓
                         </Button>
-                        <Button className="px-3" aria-label={`Delete ${name}`} onClick={() => setDeleting(item)}>
+                        <Button compact aria-label={`Delete ${name}`} onClick={() => setDeleting(item)}>
                           Delete
                         </Button>
                       </div>
@@ -210,6 +209,19 @@ export function RecordScreen({ resource }: { resource: AdminResource }) {
             </section>
           );
         })}
+      </div>
+
+      {/* Fixed to the screen, because the row it is about can be far down the page. */}
+      <div className="pointer-events-none fixed inset-x-4 bottom-4 z-10 grid justify-items-center">
+        <p role="status" className={message ? "pointer-events-auto rounded-lg bg-ink px-4 py-3 text-cream" : ""}>
+          {message}
+        </p>
+        {problem && (
+          <div className="pointer-events-auto flex max-w-xl items-center gap-3 rounded-lg bg-cream p-2">
+            <ErrorNote>{problem}</ErrorNote>
+            <Button onClick={() => setProblem(null)}>OK</Button>
+          </div>
+        )}
       </div>
 
       {editing && (
