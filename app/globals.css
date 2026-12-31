@@ -1,10 +1,405 @@
 @import "tailwindcss";
 
+/* The look Qns approved. Names and type scale match the first version of the home and interior pages.
+   Colour, 60/30/10: cream is the page; linen and ink are the bands; clay is for buttons and links.
+   tests/unit/contrast.test.ts reads the hex values. */
 @theme {
-  --color-cream: #f7f1e3;
-  --color-ink: #2b2620;
+  --color-cream: #f6f1e7;
+  --color-linen: #ece5d5;
+  --color-sand: #d8cdb8; /* lines, and quiet text on ink only */
+  --color-ink: #1c1a17; /* charcoal */
+  --color-cocoa: #55483b; /* quiet text on cream and linen */
+  --color-clay: #6b4a32; /* walnut */
+  --color-clay-deep: #533825; /* hover and pressed */
+  --color-brass: #b08d57; /* shapes and lines, never text on cream */
+  --color-error: #a3271b;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-settle: var(--ease-out);
+
+  /* Nothing is under 18 px, apart from the second line of the name. */
+  --text-label: 1.125rem;
+  --text-label--line-height: 1.5rem;
+  --text-label--font-weight: 600;
+  --text-body: 1.125rem;
+  --text-body--line-height: 2rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-heading: 2.25rem;
+  --text-heading--line-height: 2.5rem;
+  --text-display: 3rem;
+  --text-display--line-height: 3.5rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-display-wide: 4.5rem;
+  --text-display-wide--line-height: 5rem;
+  --text-display-wide--letter-spacing: -0.025em;
 }
 
-body {
-  font-size: 1.125rem;
+@theme inline {
+  --font-display: var(--font-cormorant), ui-serif, serif;
+  --font-sans: var(--font-atkinson), ui-sans-serif, sans-serif;
+}
+
+/* The one shape: a rectangle with two opposite corners cut. Size with --cut. */
+@utility cut {
+  clip-path: polygon(
+    var(--cut, 1rem) 0,
+    100% 0,
+    100% calc(100% - var(--cut, 1rem)),
+    calc(100% - var(--cut, 1rem)) 100%,
+    0 100%,
+    0 var(--cut, 1rem)
+  );
+}
+
+/* Page width and side margins. */
+@utility page {
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+
+  @media (min-width: 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* The layout grid: 4 columns on phones, 12 on wide screens. Use with "page". */
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 1rem;
+
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+
+@layer base {
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-clay);
+    outline-offset: 3px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-cream);
+  }
+}
+
+@layer components {
+  /* Glass bar: away on the way down the page, back on the way up. */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--color-cream) 76%, transparent);
+    backdrop-filter: blur(16px);
+    transition: translate 300ms var(--ease-settle);
+  }
+
+  .site-header[data-hidden]:not(:focus-within) {
+    translate: 0 -100%;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .site-header {
+      background: var(--color-cream);
+      backdrop-filter: none;
+    }
+  }
+
+  /* The shape is drawn behind the words, so it never cuts off the focus ring. */
+  .btn,
+  .chip,
+  .badge,
+  .footer-logo {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .btn::before,
+  .chip::before,
+  .badge::before,
+  .footer-logo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fill);
+    @apply cut;
+    transition: background-color 160ms;
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.5rem;
+    color: var(--color-cream);
+    font-weight: 600;
+    line-height: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: scale 150ms var(--ease-settle);
+  }
+
+  .btn:active {
+    scale: 0.97;
+  }
+
+  .btn:disabled {
+    --fill: var(--color-linen);
+    color: var(--color-cocoa);
+    cursor: not-allowed;
+  }
+
+  .btn-large {
+    min-height: 4.25rem;
+    padding-inline: 2.25rem;
+    font-size: 1.375rem;
+  }
+
+  /* Text inputs, textareas and selects. Put the label above, never inside. */
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3.25rem;
+    border: 2px solid var(--color-cocoa);
+    background: #fff;
+    padding: 0.625rem 1rem;
+    color: var(--color-ink);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+
+  .btn-primary {
+    --fill: var(--color-clay);
+  }
+
+  .btn-secondary {
+    --fill: var(--color-linen);
+    color: var(--color-ink);
+  }
+
+  .btn-whatsapp {
+    --fill: var(--color-clay);
+  }
+
+  .btn-light {
+    --fill: var(--color-cream);
+    color: var(--color-clay);
+  }
+
+  .chip {
+    --cut: 0.75rem;
+    --fill: var(--color-linen);
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    padding: 0.25rem 1.25rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .chip:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
+    --fill: var(--color-clay);
+    color: var(--color-cream);
+    font-weight: 600;
+  }
+
+  .nav-link {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    padding-inline: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-underline-offset: 0.5rem;
+  }
+
+  .nav-link[aria-current] {
+    color: var(--color-clay);
+    text-decoration: underline;
+  }
+
+  .footer-logo {
+    --fill: var(--color-cream);
+    width: fit-content;
+    padding: 0.5rem 1.25rem;
+  }
+
+  .menu-link {
+    display: block;
+    border-bottom: 1px solid var(--color-sand);
+    padding-block: 1rem;
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    font-weight: 600;
+    line-height: var(--text-heading--line-height);
+  }
+
+  .menu-link[aria-current] {
+    color: var(--color-clay);
+  }
+
+  .footer-link {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  /* A sheet with a short fade and drop. */
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    background: var(--color-cream);
+    color: var(--color-ink);
+    opacity: 0;
+    translate: 0 -0.75rem;
+    overscroll-behavior: contain;
+    transition:
+      opacity 200ms var(--ease-out),
+      translate 200ms var(--ease-out),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  .menu[open] {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+
+  html:has(.menu[open]) {
+    overflow: hidden;
+  }
+
+  /* A label in the photo's square corner. */
+  .badge {
+    --cut: 0.75rem;
+    --fill: var(--color-clay);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    padding: 0.5rem 1.25rem;
+    color: var(--color-cream);
+    /* The body font slashes its zeros, which reads badly in a price. */
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-variant-numeric: lining-nums;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+
+  .card {
+    position: relative;
+  }
+
+  /* The whole card is the tap target; the link's own words are its name. */
+  .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .card-link:focus-visible {
+    outline: none;
+  }
+
+  .card-link:focus-visible::after {
+    outline: 3px solid var(--color-clay);
+    outline-offset: 3px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -6rem;
+    z-index: 20;
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    background: var(--color-clay);
+    padding-inline: 1.25rem;
+    color: var(--color-cream);
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  @media (hover: hover) {
+    .btn-secondary:hover {
+      --fill: var(--color-sand);
+    }
+
+    .btn-primary:hover {
+      --fill: var(--color-clay-deep);
+    }
+
+    .btn-whatsapp:hover {
+      --fill: var(--color-clay-deep);
+    }
+
+    :is(.nav-link, .menu-link):hover {
+      color: var(--color-clay);
+    }
+
+    .card-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    .footer-link:hover {
+      color: var(--color-sand);
+    }
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu[open] {
+    translate: none;
+  }
+
+  .btn:active {
+    scale: none;
+  }
+
+  .site-header {
+    transition: none;
+  }
 }

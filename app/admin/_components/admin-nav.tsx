@@ -20,9 +20,9 @@ export function AdminNav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-10 border-b border-ink/20 bg-cream lg:h-dvh lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
+    <header className="sticky top-0 z-10 border-b border-sand bg-cream lg:h-dvh lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
       <div className="flex items-center justify-between px-4 py-2 lg:py-6">
-        <p className="text-xl font-semibold">Lahari admin</p>
+        <p className="font-display text-[1.75rem] leading-9 font-semibold">Lahari admin</p>
         <Button className="lg:hidden" aria-expanded={open} aria-controls="admin-menu" onClick={() => setOpen(!open)}>
           {open ? "Close" : "Menu"}
         </Button>
@@ -35,7 +35,7 @@ export function AdminNav() {
                 href={href}
                 onClick={() => setOpen(false)}
                 aria-current={pathname === href ? "page" : undefined}
-                className="flex min-h-12 items-center rounded-lg px-3 hover:bg-ink/5 aria-[current=page]:bg-ink aria-[current=page]:text-cream"
+                className="flex min-h-12 items-center px-3 hover:bg-linen aria-[current=page]:bg-clay aria-[current=page]:text-cream"
               >
                 {label}
               </Link>
@@ -43,7 +43,7 @@ export function AdminNav() {
           ))}
           <li>
             {/* A full page load, so the website shows the latest changes. */}
-            <a href="/" target="_blank" className="flex min-h-12 items-center rounded-lg px-3 underline underline-offset-4 hover:bg-ink/5">
+            <a href="/" target="_blank" className="flex min-h-12 items-center px-3 underline underline-offset-4 hover:bg-linen">
               View website
             </a>
           </li>

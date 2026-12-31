@@ -60,7 +60,7 @@ export function PhotoPicker({ id, label, photos, single, optional = false, onCha
             <AdminPhoto
               photo={photo}
               alt={single ? "Chosen photo" : `Photo ${index + 1}`}
-              className={`w-full rounded-lg ${optional ? "object-contain!" : ""} ${single ? "aspect-video" : "aspect-square"}`}
+              className={`cut w-full ${optional ? "object-contain!" : ""} ${single ? "aspect-video" : "aspect-square"}`}
             />
             {!single && (
               <div className="flex flex-wrap items-center gap-1">

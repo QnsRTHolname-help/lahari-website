@@ -2,7 +2,7 @@
 ALTER TABLE settings ADD COLUMN is_placeholder INTEGER NOT NULL DEFAULT 0 CHECK (is_placeholder IN (0, 1));
 
 INSERT INTO settings (key, value, is_placeholder) VALUES
-  ('tagline', 'Rooms and furniture, made to fit together', 1),
+  ('tagline', 'One home, from the walls to the sofa.', 1),
   ('intro', 'We plan your interior and build the furniture for it.', 1);
 
 DROP VIEW placeholders;

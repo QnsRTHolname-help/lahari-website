@@ -28,7 +28,7 @@ export const PAGES = pages({
         optional: true,
         hint: "Shown on a cream background, so a white or very pale logo won't be visible. Without one, the business name is shown.",
       },
-      tagline: short("Slogan", "Rooms and furniture, made to fit together"),
+      tagline: short("Slogan", "One home, from the walls to the sofa."),
       intro: long("Line under the slogan", "We plan your interior and build the furniture for it."),
       nav_interior: short("Menu: interior", "Interior"),
       nav_furniture: short("Menu: furniture", "Furniture"),
