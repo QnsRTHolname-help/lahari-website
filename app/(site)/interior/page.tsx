@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { InteriorPage } from "../../components/interior/interior-page";
-import { loadInteriorPage } from "../../lib/interior-page";
-import { pageMetadata } from "../../lib/seo";
+import { InteriorPage } from "../../../components/interior/interior-page";
+import { loadInteriorPage } from "../../../lib/interior-page";
+import { pageMetadata } from "../../../lib/seo";
 
 export const dynamic = "force-dynamic";
 
