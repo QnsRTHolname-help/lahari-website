@@ -46,8 +46,8 @@ test("the category bar stays in view and marks the current page", async ({ page 
   await expect.poll(top).toBeLessThan(20);
   expect(await top()).toBeGreaterThanOrEqual(0);
   await page.mouse.wheel(0, -200);
-  // At rest: the 72 px header, then the bar's 8 px of space. A tap before that would land on a moving bar.
-  await expect.poll(top).toBe(80);
+  // At rest: below the header, which takes 72 px. A tap before that would land on a moving bar.
+  await expect.poll(top).toBe(72);
   await bar.getByRole("link", { name: "Chairs" }).tap();
   await expect(page).toHaveURL("/furniture/chairs");
   await expect(bar.locator("[aria-current]")).toHaveText("Chairs");

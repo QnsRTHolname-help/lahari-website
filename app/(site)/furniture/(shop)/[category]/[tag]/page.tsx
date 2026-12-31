@@ -41,7 +41,7 @@ export default async function ProductPage(props: Props) {
       <ProductView tag={product.tag} />
       <div data-product className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
       <Gallery photos={product.photos} name={product.name} />
-      <div>
+      <div className="glass cut self-start p-6 [--cut:2rem] lg:p-8">
         <h1 className="text-heading lg:text-display">{product.name}</h1>
         <p className="mt-1">{product.tag} {product.isPlaceholder && <SampleMark />}</p>
         <p className="mt-4 font-display text-heading font-semibold lining-nums">{formatRupees(product.price)}</p>

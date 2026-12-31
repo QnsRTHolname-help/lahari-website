@@ -35,9 +35,9 @@ export default async function FurniturePage() {
         <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
           {categories.map(({ slug, name, photo }) => (
             <li key={slug} className={styles.card}>
-              <Link href={`/furniture/${slug}`} className="block">
+              <Link href={`/furniture/${slug}`} className="card block">
                 <PhotoFrame photo={photo} alt="" sizes="(min-width: 40rem) 50vw, 100vw" />
-                <span className="flex min-h-12 items-center justify-between font-display text-heading font-semibold">
+                <span className="flex min-h-12 items-center justify-between px-2 pt-3 font-display text-heading font-semibold">
                   {name} <span aria-hidden="true">→</span>
                 </span>
               </Link>
