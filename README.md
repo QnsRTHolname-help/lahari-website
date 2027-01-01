@@ -14,7 +14,7 @@ npm run dev             # http://localhost:3000
 
 | Command | What it does |
 |---|---|
-| `npm run check` | Typecheck, lint, unit tests and e2e |
+| `npm run check` | Typecheck, lint, unit tests and e2e (e2e first loads the photos into local R2, about a minute) |
 | `npm run preview` | Migrate, build and serve in the Workers runtime on port 8787 |
 | `npm run deploy` | Build, migrate the remote D1 and deploy |
 
@@ -22,24 +22,25 @@ OpenNext warns that Windows is not fully supported. Production builds run on Lin
 
 ## Starter content
 
-The migrations fill an empty database with invented content, all marked as placeholder. Photos are in `media/photos`, and `media/photos.json` records the source, author and licence of each.
+The migrations fill an empty database with invented content, all marked as placeholder. The home page's photos are in `media/photos` and the rest of the site's in `site/media/photos`. The `photos.json` beside each folder records the source, author and licence of each.
 
 | Command | What it does |
 |---|---|
-| `npm run placeholders` | List the rows still using starter content (add `-- --remote` for the live database) |
-| `npm run media:load -- --remote` | Copy the starter photos into the live R2 bucket, once, after the bucket exists |
+| `npm run placeholders` | List the home page's rows still using starter content (add `-- --remote` for the live database) |
+| `npm run placeholders:site` | The same for the rest of the site |
+| `npm run media:load -- --remote` | Copy the starter photos into both live R2 buckets, once, after the buckets exist |
 
-A row stays listed while it is flagged `is_placeholder` or uses a `stock-` photo. The launch check needs an empty list.
+A row stays listed while it is flagged `is_placeholder` or uses a `stock-` photo. The launch check needs both lists empty.
 
 ## Deploy to Cloudflare, step by step
 
 Do these once, in order. Steps 1 to 5 put the website and its starter photos online. Steps 6 to 8 turn on the admin panel, which stays locked for everyone until they are done.
 
-Everything except step 5 is done in the [Cloudflare dashboard](https://dash.cloudflare.com). No ids need copying into the code: wrangler finds the database and bucket by name.
+Everything except step 5 is done in the [Cloudflare dashboard](https://dash.cloudflare.com). No ids need copying into the code: wrangler finds the databases and buckets by name.
 
-1. **Database:** under **Storage & databases** > **D1**, create a database named exactly `lahari-db`.
+1. **Databases:** under **Storage & databases** > **D1**, create two databases named exactly `lahari-db` (home page) and `lahari-site-db` (everything else, including the admin panel).
 
-2. **Bucket:** enable **R2**, then create a bucket named exactly `lahari-media`.
+2. **Buckets:** enable **R2**, then create two buckets named exactly `lahari-media` and `lahari-site-media`.
 
 3. **Site:** under **Workers & Pages** > **Create** > **Import a repository**, pick this repository. Then set:
 
@@ -51,7 +52,7 @@ Everything except step 5 is done in the [Cloudflare dashboard](https://dash.clou
    | Deploy command | `npm run db:migrate:remote && npx opennextjs-cloudflare deploy` |
    | Builds for non-production branches | Off |
 
-4. **Permission:** the deploy command changes the database, but the build token Cloudflare creates does not include D1. Find the token's name under the Worker's **Settings** > **Build** > **API token**, add **Account** > **D1** > **Edit** to it under **My Profile** > **API Tokens**, then retry the build. Until this is done, the deploy step fails.
+4. **Permission:** the deploy command changes the databases, but the build token Cloudflare creates does not include D1. Find the token's name under the Worker's **Settings** > **Build** > **API token**, add **Account** > **D1** > **Edit** to it under **My Profile** > **API Tokens**, then retry the build. Until this is done, the deploy step fails.
 
 5. **Starter photos:** on a computer with Node.js 22, in this project's folder, run:
 
@@ -92,12 +93,8 @@ To deploy from a computer instead, run `npx wrangler login`, then `npm run deplo
 
 ## Words and photos on the pages
 
-`lib/page-content.ts` lists every word and photo the owner can change under `/admin/pages`. To make something new editable, add it to that list and read it in the page with `readPageContent`. It needs no migration, because the fallback in the list shows until the owner saves something else.
+`site/lib/page-content.ts` lists every word and photo the owner can change under `/admin/pages`. To make something new editable, add it to that list and read it in the page with `readPageContent`. It needs no migration, because the fallback in the list shows until the owner saves something else.
 
 ## Visitor statistics
 
 The site stores one total per day for visits, page views, product views, items added to the cart and WhatsApp taps. It stores no names, addresses, devices or cookies. A mark in the browser's session storage stops one visit being counted twice.
-
-## Vercel does not work for this site
-
-The pages read Cloudflare D1, which Vercel does not have. A Vercel build passes, but the page has no database to read and returns a server error.

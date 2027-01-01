@@ -1,0 +1,41 @@
+/* Page changes: a short fade and rise. See components/page-transition.tsx. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: fade 120ms ease-in reverse both;
+}
+
+::view-transition-new(.page) {
+  animation:
+    fade 200ms ease-out 80ms both,
+    page-rise 280ms cubic-bezier(0.2, 0, 0, 1) 80ms both;
+}
+
+/* The header stays still while the page under it changes. */
+::view-transition-group(site-header) {
+  z-index: 1;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes page-rise {
+  from {
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,7 +1,6 @@
-// "number" is the whatsapp_number setting: country code then number, digits only.
-// Anything else (such as the PLACEHOLDER value) gives a link where the visitor picks
-// the chat, so a message can never reach a wrong number.
-export function whatsappLink(number: string | null, message: string): string {
-  const recipient = number !== null && /^[1-9]\d{9,14}$/.test(number) ? number : "";
-  return `https://wa.me/${recipient}?text=${encodeURIComponent(message)}`;
+/** A link that opens a chat with the message typed in. The number is digits only, with country code. */
+export function whatsappUrl(number: string, message: string): string {
+  const digits = number.replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 15) throw new Error("The whatsapp_number setting is not a phone number");
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }

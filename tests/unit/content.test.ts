@@ -1,16 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { INTERIOR } from "../../lib/interior-data";
 import { freshDatabase } from "./database";
 
 type Licence = { source: string; author: string; licence: string };
 
 let database: Awaited<ReturnType<typeof freshDatabase>>;
-// Read before any test changes the rows.
-let starterPhotos: string[];
 
 beforeAll(async () => {
   database = await freshDatabase();
-  starterPhotos = await referencedPhotos();
 });
 
 afterAll(async () => {
@@ -24,7 +22,8 @@ async function rows<T = Record<string, unknown>>(sql: string): Promise<T[]> {
 async function referencedPhotos(): Promise<string[]> {
   const found = await rows<{ photo: string }>(
     `SELECT photo FROM categories UNION SELECT photo FROM project_photos
-     UNION SELECT photo FROM products UNION SELECT photo FROM product_photos UNION SELECT photo FROM services`,
+     UNION SELECT photo FROM products UNION SELECT photo FROM services
+     UNION SELECT value FROM settings WHERE key LIKE '%_photo'`,
   );
   return found.map((row) => row.photo).sort();
 }
@@ -50,12 +49,12 @@ describe("starter content", () => {
     expect(found.filter((c) => c.kind === "furniture").length).toBeGreaterThanOrEqual(4);
   });
 
-  test("every category but Bathroom has visible content, and every project has a photo", async () => {
+  test("every category has visible content and every project has a photo", async () => {
     await expect(
       rows(`SELECT slug FROM categories c WHERE NOT EXISTS
               (SELECT 1 FROM projects p WHERE p.category_id = c.id AND p.visible = 1
                UNION ALL SELECT 1 FROM products f WHERE f.category_id = c.id AND f.visible = 1)`),
-    ).resolves.toEqual([{ slug: "bathroom" }]); // no work yet: its page says so
+    ).resolves.toEqual([]);
     await expect(
       rows("SELECT title FROM projects p WHERE NOT EXISTS (SELECT 1 FROM project_photos WHERE project_id = p.id)"),
     ).resolves.toEqual([]);
@@ -65,13 +64,10 @@ describe("starter content", () => {
   test("every stock row is flagged and listed by the placeholder query", async () => {
     const [{ total }] = await rows<{ total: number }>(
       `SELECT (SELECT COUNT(*) FROM categories) + (SELECT COUNT(*) FROM projects)
-            + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services) AS total`,
+            + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services)
+            + (SELECT COUNT(*) FROM settings WHERE key LIKE '%_photo') AS total`,
     );
-    expect(await rows("SELECT * FROM placeholders WHERE table_name <> 'settings'")).toHaveLength(total);
-    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual(expect.arrayContaining([
-      { label: "tagline" },
-      { label: "intro" },
-    ]));
+    expect(await rows("SELECT * FROM placeholders")).toHaveLength(total);
     for (const table of ["categories", "projects", "products", "services"]) {
       await expect(rows(`SELECT id FROM ${table} WHERE is_placeholder = 0`)).resolves.toEqual([]);
     }
@@ -100,7 +96,7 @@ describe("starter content", () => {
 
 describe("photos", () => {
   test("every referenced photo exists at 800 and 1600 px", async () => {
-    const photos = starterPhotos;
+    const photos = await referencedPhotos();
     expect(photos.length).toBeGreaterThan(0);
     for (const photo of photos) {
       for (const width of [800, 1600]) {
@@ -111,13 +107,24 @@ describe("photos", () => {
     }
   });
 
-  test("every referenced photo has a licence record, with no unused records", () => {
+  test("every referenced photo has a licence record, with no unused records", async () => {
     const records = manifest();
-    expect(Object.keys(records).sort()).toEqual(starterPhotos);
+    expect(Object.keys(records).sort()).toEqual(await referencedPhotos());
     for (const [photo, record] of Object.entries(records)) {
       expect(record.source, photo).toMatch(/^https:\/\/(unsplash\.com\/photos|www\.pexels\.com\/photo)\//);
       expect(record.author, photo).not.toBe("");
       expect(record.licence, photo).toMatch(/^(Unsplash|Pexels) License$/);
+    }
+  });
+});
+
+describe("interior data", () => {
+  test("every work sits in a listed category and uses a licensed photo", () => {
+    const slugs = INTERIOR.categories.map((category) => category.slug);
+    for (const work of INTERIOR.works) {
+      expect(slugs, work.title).toContain(work.category);
+      expect(work.photos.length, work.title).toBeGreaterThan(0);
+      for (const photo of work.photos) expect(Object.keys(manifest()), work.title).toContain(photo);
     }
   });
 });
