@@ -6,6 +6,7 @@ import { ChatButton } from "../../components/chat-button";
 import { Container } from "../../components/container";
 import { Divider } from "../../components/divider";
 import { PhotoFrame } from "../../components/photo-frame";
+import { Stagger } from "../../components/stagger";
 import { listCategories } from "../../lib/content";
 import { getSite } from "../../lib/site";
 
@@ -24,21 +25,25 @@ export default async function Home() {
 
   return (
     <>
-      <Container className="pt-8 lg:pt-16">
-        <h1 className="max-w-[14ch] text-display lg:text-display-wide">{tagline}</h1>
-        <p className="mt-4">{intro}</p>
-        <div className="mt-6 flex flex-col gap-4 sm:flex-row">
-          <ButtonLink href="/furniture">See furniture</ButtonLink>
-          <ButtonLink href="/interior" variant="secondary">
-            See interior work
-          </ButtonLink>
-        </div>
+      <Container className="grid-12 items-center gap-y-12 pt-8 lg:pt-12">
+        <Stagger onLoad className="col-span-full lg:col-span-5">
+          <h1 className="max-w-[14ch] text-display lg:text-display-wide">{tagline}</h1>
+          <p className="mt-5 text-lead text-cocoa">{intro}</p>
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+            <ButtonLink href="/furniture">See furniture</ButtonLink>
+            <ButtonLink href="/interior" variant="secondary">
+              See interior work
+            </ButtonLink>
+          </div>
+        </Stagger>
         {room && (
-          <PhotoFrame photo={room.photo} alt={room.name} priority sizes="(min-width: 75rem) 71rem, 100vw" className="mt-12 aspect-[4/5] sm:aspect-[16/9]" />
+          <div className="col-span-full lg:col-span-7">
+            <PhotoFrame photo={room.photo} alt={room.name} priority sizes="(min-width: 64rem) 58vw, 100vw" className="aspect-[4/5] sm:aspect-[16/9] lg:aspect-[5/6] lg:max-h-[40rem]" />
+          </div>
         )}
       </Container>
 
-      <Container className="mt-16 lg:mt-24">
+      <Container className="section">
         <h2 className="text-heading lg:text-display">Furniture</h2>
         <ul className="mt-6 flex flex-wrap gap-2">
           <li>
@@ -54,13 +59,15 @@ export default async function Home() {
             </li>
           ))}
         </ul>
-        <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger as="ul" className="grid-12 mt-8 gap-y-6">
           {products.map(({ tag, name, photo, price }) => (
-            <Card key={tag} title={name} photo={photo} badge={`₹${price.toLocaleString("en-IN")}`} sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw">
-              <p className="text-cocoa">Sample, {tag}</p>
-            </Card>
+            <li key={tag} className="col-span-full sm:col-span-2 lg:col-span-3">
+              <Card title={name} photo={photo} badge={`₹${price.toLocaleString("en-IN")}`} sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw">
+                <p className="text-cocoa">Sample, {tag}</p>
+              </Card>
+            </li>
           ))}
-        </div>
+        </Stagger>
         <div className="my-16">
           <Divider />
         </div>
