@@ -52,7 +52,7 @@ describe("WhatsApp message", () => {
   test("carries every answer and survives URL encoding", () => {
     const message = plannerMessage(greeting, answers);
     expect(message).toBe("Hi, I want interior work for my place. Place: House, Areas: Kitchen, Living Room, Rooms: 3, Budget: ₹15,00,000");
-    expect(new URL(whatsappLink("918123808308", message)).searchParams.get("text")).toBe(message);
+    expect(new URL(whatsappLink("918310084646", message)).searchParams.get("text")).toBe(message);
   });
 });
 
