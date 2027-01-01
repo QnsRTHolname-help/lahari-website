@@ -1,44 +1,19 @@
 @reference "../../app/globals.css";
 
-/* From Qns's PC version. Colours, "page" and "cut" are the site's own, in app/globals.css. */
-.interior {
-  .press {
-    transition: transform 150ms var(--ease-out);
-  }
+/* Type, grid, buttons, chips, cards and the "rise-in" and "fade" motion are the site's own, in app/globals.css. */
 
-  .press:active {
-    transform: scale(0.97);
-  }
+/* Moves but never hides, so the title paints at once. */
+.interior .display {
+  animation: interior-rise 620ms var(--ease-out) both;
+}
 
-  .display,
-  .big,
-  .heading {
-    font-family: var(--font-display);
-    font-weight: 600;
-    text-wrap: balance;
-  }
-
-  .display {
-    @apply text-display lg:text-display-wide;
-    animation: interior-rise 600ms var(--ease-out) both;
-  }
-
-  .big {
-    @apply text-display;
-  }
-
-  .heading {
-    @apply text-heading;
-  }
-
-  .quiet {
-    color: var(--color-cocoa);
-  }
+.interior [aria-disabled="true"] {
+  opacity: 0.4;
 }
 
 @keyframes interior-rise {
   from {
-    translate: 0 1rem;
+    translate: 0 1.5rem;
   }
 }
 
@@ -79,74 +54,31 @@
   flex: none;
 }
 
-.room-chip,
-.choice {
-  display: inline-flex;
-  min-width: 3rem;
-  min-height: 3rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 2rem;
-  padding-inline: 1.25rem;
-  background: var(--glass);
-  box-shadow: var(--glass-edge);
-  color: var(--color-ink);
-  font-weight: 600;
-  transition:
-    transform 150ms var(--ease-out),
-    background-color 200ms ease,
-    color 200ms ease;
-}
-
 /* The bar is already glass, so only the chosen room is raised. */
-.rooms-bar .room-chip:not([aria-current]) {
-  background: none;
-  box-shadow: none;
-}
-
-.room-chip[aria-current],
-.room-chip-solid,
-.choice[aria-pressed="true"],
-.plan-contact {
-  background: linear-gradient(rgb(255 255 255 / 0.1), transparent 60%) var(--color-clay);
-  box-shadow: var(--glass-edge-tinted);
-  color: var(--color-cream);
-}
-
-.room-chip[aria-disabled="true"] {
-  opacity: 0.4;
+.rooms-bar .chip:not([aria-current]) {
+  --fill: transparent;
+  --edge: none;
 }
 
 /* Inside, so the bar's edge does not hide it. */
-.rooms-bar .room-chip:focus-visible {
+.rooms-bar .chip:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: -0.375rem;
 }
 
 /* Works */
 .works-area {
-  padding-block: 1rem 4rem;
+  padding-top: 1.5rem;
 }
 
-.works {
-  row-gap: 1.5rem;
-}
-
-.works li {
-  border-radius: 2rem;
-  padding: 0.75rem 0.75rem 1.25rem;
-  @apply glass;
-}
-
-.work {
-  display: block;
+.work,
+.works-empty {
+  animation: rise-in 620ms var(--ease-out) calc(var(--i, 0) * 70ms) backwards;
 }
 
 .work-photo {
   --cut: 1.375rem;
-  display: block;
   aspect-ratio: 4 / 5;
-  overflow: hidden;
   background: var(--color-linen);
 }
 
@@ -156,29 +88,32 @@
   object-fit: cover;
 }
 
-.work:focus-visible {
-  border-radius: 1.375rem;
+.work-words {
+  padding: 1rem 0.5rem 0;
 }
 
-.work-name {
-  margin-top: 1rem;
-  font-family: var(--font-display);
-  font-weight: 600;
-  @apply text-heading;
+/* On wide screens a full-row work has its words beside a larger photo. */
+@media (min-width: 64rem) {
+  .work-wide {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+    padding-bottom: 0.75rem;
+  }
+
+  .work-wide .work-photo {
+    aspect-ratio: 5 / 4;
+  }
+
+  .work-wide .work-words {
+    padding: 2rem;
+  }
 }
 
 .works-empty {
-  --cut: 2rem;
-  @apply glass;
+  border-radius: 2rem;
   padding: 2rem 1.5rem;
-  animation: card-in 500ms var(--ease-out) both;
-}
-
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateY(1.5rem);
-  }
+  @apply glass;
 }
 
 /* Full-screen gallery */
@@ -216,11 +151,18 @@
   padding: 1rem;
 }
 
-.gallery-view .room-chip {
-  @apply glass-float;
+.gallery-view .btn {
+  --fill: var(--glass-float);
 }
 
-.gallery-view .room-chip:focus-visible {
+.gallery-name {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading--line-height);
+}
+
+.gallery-view .btn:focus-visible {
   outline-color: var(--color-cream);
 }
 
@@ -273,22 +215,22 @@
 
 /* Budget planner */
 .planner {
-  padding-block: 1rem 4rem;
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 1rem;
 }
 
-.planner-inner {
-  width: calc(100% - 1rem);
-  max-width: 44rem;
+.planner-panel {
   overflow-x: clip;
   border-radius: 2rem;
-  padding-block: 2.5rem 1.5rem;
+  padding: 1.5rem 1.25rem;
   @apply glass;
+
+  @media (min-width: 64rem) {
+    padding: 2.5rem;
+  }
 }
 
 .planner-progress {
   height: 0.5rem;
-  margin-top: 2rem;
   overflow: clip;
   border-radius: 1rem;
   background: rgb(28 26 23 / 0.12);
@@ -305,10 +247,11 @@
 .planner-screen {
   min-height: 24rem;
   padding-top: 1.5rem;
-  animation: screen-in 300ms var(--ease-out) both;
+  animation: screen-in 320ms var(--ease-out) both;
 }
 
 .planner-screen h3 {
+  text-wrap: balance;
   font-family: var(--font-display);
   font-weight: 600;
 }
@@ -326,8 +269,10 @@
 
 .choice {
   min-height: 4rem;
+  justify-content: center;
   padding-inline: 0.75rem;
   text-align: center;
+  white-space: normal;
   line-height: 1.3;
 }
 
@@ -339,11 +284,11 @@
   margin-top: 4rem;
 }
 
-.counter .room-chip {
+.counter .btn {
   padding: 0;
   width: 4rem;
   height: 4rem;
-  @apply text-heading;
+  font-size: var(--text-heading);
 }
 
 .counter output,
@@ -357,7 +302,8 @@
 
 .counter output {
   min-width: 6rem;
-  @apply text-display-wide;
+  font-size: var(--text-display-wide);
+  line-height: var(--text-display-wide--line-height);
 }
 
 .budget {
@@ -365,7 +311,8 @@
 }
 
 .budget output {
-  @apply text-display;
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
 }
 
 .budget input {
@@ -389,21 +336,7 @@
 }
 
 .summary dd {
-  font-weight: 700;
-}
-
-.plan-contact {
-  display: flex;
-  width: min(100%, 28rem);
-  min-height: 4.5rem;
-  align-items: center;
-  justify-content: center;
-  margin-inline: auto;
-  border-radius: 3rem;
-  padding-inline: 1rem;
-  @apply text-lead;
-  font-weight: 700;
-  text-align: center;
+  font-weight: 600;
 }
 
 html:has(.gallery-view[open]) {
@@ -412,8 +345,8 @@ html:has(.gallery-view[open]) {
 
 .planner-error {
   min-height: 2rem;
-  color: var(--color-clay-deep);
-  font-weight: 700;
+  color: var(--color-error);
+  font-weight: 600;
 }
 
 .planner-nav {
@@ -432,24 +365,14 @@ html:has(.gallery-view[open]) {
 /* Qns's decision: devices set to reduce motion get simple fades instead. Everyone else keeps full motion. */
 @media (prefers-reduced-motion: reduce) {
   .interior .display,
+  .work,
   .works-empty,
   .planner-screen {
-    animation: interior-fade 300ms ease both;
-  }
-
-  .interior .press:active {
-    transform: none;
+    animation: fade 300ms ease backwards;
   }
 
   .rooms-bar,
-  .planner-progress span,
-  .interior .press {
+  .planner-progress span {
     transition: none;
-  }
-}
-
-@keyframes interior-fade {
-  from {
-    opacity: 0;
   }
 }

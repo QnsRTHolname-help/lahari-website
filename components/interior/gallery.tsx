@@ -5,7 +5,7 @@ import type { InteriorWork } from "../../lib/interior";
 import { photoSrcSet, photoUrl } from "../../lib/photos";
 import { prefersReducedMotion } from "../reduced-motion";
 
-export type GalleryHandle = { open: (work: InteriorWork, opener: HTMLElement) => void };
+export type GalleryHandle = { open: (work: InteriorWork, photo: HTMLElement, opener: HTMLElement) => void };
 
 /** Full screen. Swiping is the browser's own scroll snapping, across every photo of the works on show. */
 export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<GalleryHandle> }) {
@@ -16,7 +16,7 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
   const slides = works.flatMap((work) => work.photos.map((photo, n) => ({ work, photo, n })));
 
   useImperativeHandle(ref, () => ({
-    open(work, opener) {
+    open(work, photo, opener) {
       const view = dialog.current!;
       const start = slides.findIndex((slide) => slide.work.id === work.id);
       from.current = opener;
@@ -26,7 +26,7 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
       // The stylesheet already fades it in.
       if (prefersReducedMotion()) return;
       // Grows out of the tapped photo, as the home page cards do.
-      const box = opener.querySelector("img")!.getBoundingClientRect();
+      const box = photo.getBoundingClientRect();
       const inset = `inset(${box.top}px ${window.innerWidth - box.right}px ${window.innerHeight - box.bottom}px ${box.left}px)`;
       view.animate([{ clipPath: inset }, { clipPath: "inset(0px 0px 0px 0px)" }], { duration: 450, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
     },
@@ -54,7 +54,7 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
     >
       <div className="gallery-top">
         <p aria-live="polite">{slides.length > 1 ? `${index + 1} / ${slides.length}` : ""}</p>
-        <button type="button" className="room-chip press" autoFocus onClick={() => dialog.current?.close()}>
+        <button type="button" className="btn btn-secondary" autoFocus onClick={() => dialog.current?.close()}>
           Close
         </button>
       </div>
@@ -75,7 +75,7 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
                 loading="lazy"
               />
               <figcaption>
-                <p className="work-name">{work.title}</p>
+                <p className="gallery-name">{work.title}</p>
                 <p>{work.description}</p>
                 {work.sample && <p className="gallery-note">Sample photo</p>}
               </figcaption>
@@ -85,10 +85,10 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
       </ul>
       {slides.length > 1 && (
         <div className="gallery-steps">
-          <button type="button" className="room-chip press" aria-disabled={index === 0} onClick={() => go(index - 1)}>
+          <button type="button" className="btn btn-secondary" aria-disabled={index === 0} onClick={() => go(index - 1)}>
             Previous
           </button>
-          <button type="button" className="room-chip press" aria-disabled={index === slides.length - 1} onClick={() => go(index + 1)}>
+          <button type="button" className="btn btn-secondary" aria-disabled={index === slides.length - 1} onClick={() => go(index + 1)}>
             Next
           </button>
         </div>

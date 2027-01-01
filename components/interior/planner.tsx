@@ -94,14 +94,14 @@ export function Planner({ text, places, number }: Props) {
   const count = `Question ${step + 1} of ${STEPS.length}`;
 
   return (
-    <section id="planner" className="planner" aria-labelledby="planner-title">
-      <div className="page planner-inner">
-        <h2 id="planner-title" className="big" data-rise>
-          {text.budget_title}
-        </h2>
+    <section id="planner" className="page section grid-12 planner gap-y-6" aria-labelledby="planner-title">
+      <h2 id="planner-title" className="col-span-full text-heading lg:col-span-4 lg:text-display" data-rise>
+        {text.budget_title}
+      </h2>
+      <div className="planner-panel col-span-full lg:col-span-8">
         <noscript>
           <style>{".planner-app { display: none }"}</style>
-          <a href={whatsappLink(number, text.budget_message)} className="plan-contact">
+          <a href={whatsappLink(number, text.budget_message)} className="btn btn-whatsapp btn-large w-full">
             {text.budget_button}
           </a>
         </noscript>
@@ -116,10 +116,10 @@ export function Planner({ text, places, number }: Props) {
           >
             <span style={{ transform: `scaleX(${Math.min(1, (step + 1) / STEPS.length)})` }} />
           </div>
-          <p className="mt-2 quiet">{name ? count : "Summary"}</p>
+          <p className="mt-2 text-cocoa">{name ? count : "Summary"}</p>
 
           <div key={step} className="planner-screen" style={{ "--from": back ? "-2rem" : "2rem" } as CSSProperties}>
-            <h3 ref={focus} tabIndex={-1} className="heading">
+            <h3 ref={focus} tabIndex={-1} className="text-heading">
               {name ? questions[name] : text.budget_ready_title}
             </h3>
 
@@ -129,7 +129,7 @@ export function Planner({ text, places, number }: Props) {
                   <button
                     key={item.name}
                     type="button"
-                    className="choice press"
+                    className="chip choice"
                     aria-pressed={place === item.name}
                     // Areas belong to a place, so a new place starts them again.
                     onClick={() => set(item.name === place ? {} : { place: item.name, areas: [] })}
@@ -142,13 +142,13 @@ export function Planner({ text, places, number }: Props) {
 
             {name === "areas" && (
               <>
-                <p className="mt-2 quiet">Choose one or more</p>
+                <p className="mt-2 text-cocoa">Choose one or more</p>
                 <div className="choices" role="group" aria-label={questions.areas}>
                   {options.map((area) => (
                     <button
                       key={area}
                       type="button"
-                      className="choice press"
+                      className="chip choice"
                       aria-pressed={areas.includes(area)}
                       onClick={() => set({ areas: areas.includes(area) ? areas.filter((a) => a !== area) : options.filter((a) => a === area || areas.includes(a)) })}
                     >
@@ -161,11 +161,11 @@ export function Planner({ text, places, number }: Props) {
 
             {name === "rooms" && (
               <div className="counter">
-                <button type="button" className="room-chip press" aria-label="One room fewer" aria-disabled={rooms <= 1} onClick={() => set({ rooms: Math.max(1, rooms - 1) })}>
+                <button type="button" className="btn btn-secondary" aria-label="One room fewer" aria-disabled={rooms <= 1} onClick={() => set({ rooms: Math.max(1, rooms - 1) })}>
                   −
                 </button>
                 <output aria-live="polite">{rooms}</output>
-                <button type="button" className="room-chip press" aria-label="One room more" aria-disabled={rooms >= ROOMS_MAX} onClick={() => set({ rooms: Math.min(ROOMS_MAX, rooms + 1) })}>
+                <button type="button" className="btn btn-secondary" aria-label="One room more" aria-disabled={rooms >= ROOMS_MAX} onClick={() => set({ rooms: Math.min(ROOMS_MAX, rooms + 1) })}>
                   +
                 </button>
               </div>
@@ -189,7 +189,7 @@ export function Planner({ text, places, number }: Props) {
                     set({ budget: budgetAt(at) });
                   }}
                 />
-                <p className="flex justify-between gap-4 quiet">
+                <p className="flex justify-between gap-4 text-cocoa">
                   <span>{formatRupees(BUDGET_MIN)}</span>
                   <span>{formatRupees(BUDGET_MAX)}</span>
                 </p>
@@ -206,7 +206,7 @@ export function Planner({ text, places, number }: Props) {
                     </div>
                   ))}
                 </dl>
-                <a href={whatsappLink(number, plannerMessage(text.budget_message, answers))} className="plan-contact press" rel="noopener">
+                <a href={whatsappLink(number, plannerMessage(text.budget_message, answers))} className="btn btn-whatsapp btn-large w-full" rel="noopener">
                   {text.budget_button}
                 </a>
               </>
@@ -218,12 +218,12 @@ export function Planner({ text, places, number }: Props) {
           </p>
           <div className="planner-nav">
             {step > 0 && (
-              <button type="button" className="room-chip press" onClick={() => go(step - 1)}>
+              <button type="button" className="btn btn-secondary" onClick={() => go(step - 1)}>
                 Back
               </button>
             )}
             {name && (
-              <button type="button" className="room-chip room-chip-solid press ml-auto" onClick={next}>
+              <button type="button" className="btn btn-primary ml-auto" onClick={next}>
                 {step === STEPS.length - 1 ? "See summary" : "Next"}
               </button>
             )}

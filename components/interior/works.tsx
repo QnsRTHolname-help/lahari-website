@@ -63,14 +63,14 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
   const view = (event: MouseEvent<HTMLAnchorElement>, work: InteriorWork) => {
     if (!plain(event)) return;
     event.preventDefault();
-    gallery.current?.open(work, event.currentTarget);
+    gallery.current?.open(work, event.currentTarget.closest("li")!.querySelector("img")!, event.currentTarget);
   };
 
   return (
     <div ref={root}>
-      <div className="page pt-8 pb-4">
-        <h1 className="display">{title}</h1>
-        <p className="mt-5 max-w-prose text-lead quiet">{text.interior_page_text}</p>
+      <div className="page grid-12 items-end gap-y-4 pt-8 pb-6 lg:pt-12 lg:pb-8">
+        <h1 className="display col-span-full text-display lg:col-span-7 lg:text-display-wide">{title}</h1>
+        <p className="col-span-full text-lead text-cocoa lg:col-span-5">{text.interior_page_text}</p>
       </div>
       <div className="works-top" />
       <nav aria-label="Rooms" className="rooms-bar">
@@ -79,7 +79,7 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
             <li key={tab.slug}>
               <a
                 href={tab.slug ? `/interior/${tab.slug}` : "/interior"}
-                className="room-chip press"
+                className="chip"
                 aria-current={tab.slug === slug ? "page" : undefined}
                 onClick={(event) => choose(event, tab.slug)}
               >
@@ -92,40 +92,45 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
 
       <div className="page works-area">
         {works.length > 0 ? (
-          <Stagger as="ul" onLoad key={slug} className="works grid-12">
+          <ul key={slug} className="works grid-12 gap-y-6">
             {works.map((work, i) => (
-              <li key={work.id} className="col-span-full md:col-span-2 lg:col-span-6">
-                {/* A link to the large photo, so it still opens without JavaScript. */}
-                <a href={photoUrl(work.photos[0], 1600)} className="work press" aria-haspopup="dialog" onClick={(event) => view(event, work)}>
-                  <span className="work-photo cut">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- already resized on upload; no image service */}
-                    <img
-                      data-mask
-                      src={photoUrl(work.photos[0], 800)}
-                      srcSet={photoSrcSet(work.photos[0])}
-                      sizes="(min-width: 768px) 560px, 100vw"
-                      alt=""
-                      loading={i === 0 ? "eager" : "lazy"}
-                      fetchPriority={i === 0 ? "high" : undefined}
-                    />
-                  </span>
-                  <h2 className="work-name px-2">{work.title}</h2>
-                </a>
-                <p className="mt-2 max-w-prose px-2">{work.description}</p>
-                {work.sample && <p className="quiet px-2">Sample photo</p>}
+              // The first work leads; the rest sit two to a row, and one left over gets a whole row.
+              <li key={work.id} className={`card work col-span-full ${i === 0 || (i === works.length - 1 && i % 2 === 1) ? "work-wide" : "md:col-span-2 lg:col-span-6"}`} style={{ "--i": Math.min(i, 3) } as CSSProperties}>
+                <div className="card-photo work-photo cut">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- already resized on upload; no image service */}
+                  <img
+                    data-mask
+                    src={photoUrl(work.photos[0], 800)}
+                    srcSet={photoSrcSet(work.photos[0])}
+                    sizes="(min-width: 1024px) 680px, 100vw"
+                    alt=""
+                    loading={i === 0 ? "eager" : "lazy"}
+                    fetchPriority={i === 0 ? "high" : undefined}
+                  />
+                </div>
+                <div className="work-words">
+                  <h2 className={i === 0 ? "text-heading lg:text-display" : "text-heading"}>
+                    {/* A link to the large photo, so it still opens without JavaScript. */}
+                    <a href={photoUrl(work.photos[0], 1600)} className="card-link" aria-haspopup="dialog" onClick={(event) => view(event, work)}>
+                      {work.title}
+                    </a>
+                  </h2>
+                  <p className="mt-2 max-w-prose">{work.description}</p>
+                  {work.sample && <p className="text-cocoa">Sample photo</p>}
+                </div>
               </li>
             ))}
           </Stagger>
         ) : (
-          <div key={slug} className="works-empty cut">
-            <h2 className="heading">{text.interior_empty_title.replace("{room}", room?.name.toLowerCase() ?? "")}</h2>
+          <div key={slug} className="works-empty">
+            <h2 className="text-heading lg:text-display">{text.interior_empty_title.replace("{room}", room?.name.toLowerCase() ?? "")}</h2>
             <p className="mt-4">{text.interior_empty_text}</p>
             <div className="mt-6 flex flex-wrap gap-4">
-              <a href="#planner" className="room-chip room-chip-solid press">
+              <a href="#planner" className="btn btn-primary">
                 Plan my space
               </a>
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- pushState, not a navigation; the href is for no-JavaScript */}
-              <a href="/interior" className="room-chip press" onClick={(event) => choose(event, "")}>
+              <a href="/interior" className="btn btn-secondary" onClick={(event) => choose(event, "")}>
                 See all work
               </a>
             </div>
