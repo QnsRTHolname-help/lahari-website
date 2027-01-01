@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { buttonClass } from "../../../components/button";
+import { Stagger } from "../../../components/stagger";
 import {
   EMPTY_CONTACT, MAX_MESSAGE, MAX_NAME, STEPS, contactMessage, fieldError, type Field,
 } from "../../../lib/contact-form";
@@ -98,11 +99,11 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
           />
         )}
         {field === "interest" && (
-          <div className="mt-4 flex flex-col gap-3">
+          <Stagger onLoad className="mt-4 flex flex-col gap-3">
             {interests.map((interest) => (
               <label
                 key={interest}
-                className="flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl bg-white/60 px-5 py-2 font-semibold transition-colors duration-150 has-checked:bg-clay has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-clay"
+                className="flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl bg-white/60 px-5 py-2 font-semibold transition-[background-color,color,scale] duration-200 active:scale-[0.98] motion-reduce:scale-none has-checked:bg-clay has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-clay"
               >
                 <input
                   {...described} type="radio" name="interest" value={interest} checked={value === interest}
@@ -111,7 +112,7 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
                 {interest}
               </label>
             ))}
-          </div>
+          </Stagger>
         )}
         {field === "message" && (
           <textarea
@@ -123,9 +124,10 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
 
       <p id="contact-error" role="alert" className="mt-3 min-h-7 font-semibold text-error">{error}</p>
 
+      {/* The one filled button in the form is the last one, which opens WhatsApp. */}
       <div className="mt-3 flex gap-3">
         {step > 0 && (
-          <button type="button" onClick={() => go(step - 1)} className={buttonClass("light", "flex-1")}>Back</button>
+          <button type="button" onClick={() => go(step - 1)} className={buttonClass("light", "flex-1 [--edge:none] [--fill:transparent]")}>Back</button>
         )}
         {isLast ? (
           <a
@@ -135,7 +137,7 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
             Send on WhatsApp
           </a>
         ) : (
-          <button type="submit" className={buttonClass("primary", "flex-1")}>Next</button>
+          <button type="submit" className={buttonClass("secondary", "flex-1")}>Next</button>
         )}
       </div>
       <p role="status" className={opened ? "mt-4" : ""}>

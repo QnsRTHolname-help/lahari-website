@@ -13,15 +13,17 @@ function Card({ service, buttonText, first }: { service: ServiceCard; buttonText
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <li className="card col-span-full lg:col-span-6">
+    <li className="card col-span-full has-[h2_button:active]:scale-[0.985] motion-reduce:scale-none lg:col-span-6">
       <h2 className="text-heading">
         <button
           type="button" id={`${id}-name`} aria-expanded={open} aria-controls={`${id}-more`}
           onClick={() => setOpen(!open)} className="group block w-full cursor-pointer rounded-3xl text-left"
         >
-          <PhotoFrame
-            photo={service.photo} alt="" priority={first} sizes="(min-width: 64rem) 50vw, 100vw" className="aspect-[3/2]"
-          />
+          <span className="card-photo block cut [--cut:1.375rem] motion-safe:group-hover:[&_img]:scale-[1.04]">
+            <PhotoFrame
+              photo={service.photo} alt="" priority={first} sizes="(min-width: 64rem) 50vw, 100vw" className="aspect-[3/2]"
+            />
+          </span>
           <span className="flex items-center justify-between gap-4 px-2 pt-4 pb-1">
             <span>
               {service.name}
