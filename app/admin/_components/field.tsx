@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-export const INPUT_STYLE = "field";
-
 export const describe = (id: string, hint?: string, error?: string) => ({
   id,
   "aria-invalid": error !== undefined,

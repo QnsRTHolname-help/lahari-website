@@ -3,9 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { SavedContent } from "../../../lib/admin/contract";
 import { checkPageContent, CONTENT_FIELDS, fieldsOf, PAGES, type ContentField, type PageName } from "../../../lib/page-content";
-import { AdminError } from "../_lib/admin-client";
-import { client } from "../_lib/client";
-import { describe, Field, INPUT_STYLE } from "./field";
+import { AdminError, client } from "../_lib/client";
+import { describe, Field } from "./field";
 import { PhotoPicker } from "./photo-picker";
 import { Badge, Button, ErrorNote, LoadFailed, PageTitle } from "./ui";
 import { messageOf, useLoaded } from "./use-loaded";
@@ -82,7 +81,7 @@ function ContentForm({ saved, onSaved }: { saved: SavedContent; onSaved: (saved:
     <form onSubmit={save} noValidate className="grid max-w-2xl gap-6 pb-32">
       <div className="grid gap-2">
         <Field id="page" label="Page">
-          <select id="page" className={INPUT_STYLE} value={page} onChange={(event) => setPage(event.target.value as PageName)}>
+          <select id="page" className="field" value={page} onChange={(event) => setPage(event.target.value as PageName)}>
             {pageNames.map((name) => (
               <option key={name} value={name}>
                 {PAGES[name].title}
@@ -139,7 +138,7 @@ function ContentInput({ field: { key, label, kind, hint, optional }, value, isSa
   const id = `content-${key}`;
   const shared = {
     ...describe(id, hint, error),
-    className: INPUT_STYLE,
+    className: "field",
     value,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   };

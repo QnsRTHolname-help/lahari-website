@@ -1,5 +1,4 @@
 import type { Metadata, MetadataRoute } from "next";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { headers } from "next/headers";
 import { cache } from "react";
 import type { ContactDetails } from "./contact-details";
@@ -9,14 +8,15 @@ import { photoUrl } from "./photos";
 import { listProducts } from "./products";
 import { readSetting } from "./settings";
 import { getSite } from "./site";
+import { database } from "./database";
 
 export type Site = { name: string; origin: string };
 
 // The "site_url" setting is the final domain. Until it is set, the address being visited is used.
 export const getSeoSite = cache(async (): Promise<Site> => {
   const host = (await headers()).get("host") ?? "localhost";
-  const { env } = await getCloudflareContext({ async: true });
-  const [{ name }, siteUrl] = await Promise.all([getSite(), readSetting(env.DB, "site_url")]);
+  const db = await database();
+  const [{ name }, siteUrl] = await Promise.all([getSite(), readSetting(db, "site_url")]);
   return { name, origin: siteOrigin(siteUrl, host) };
 });
 

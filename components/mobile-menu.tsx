@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import type { NavItem } from "../lib/nav";
+import type { NavItem } from "../lib/site";
 import { buttonClass } from "./button";
 import { NavLinks } from "./nav-links";
 

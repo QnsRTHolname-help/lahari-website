@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "../reduced-motion";
+
 const DURATION = 650;
 
 // The site header hides on the way down the page. This brings it back so the cart can be seen.
@@ -21,7 +23,7 @@ export function flyToCart(photo: HTMLImageElement | null) {
   const target = document.querySelector<HTMLElement>("[data-cart-target]");
   if (!target) return;
   const slide = showHeader(target);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (prefersReducedMotion()) return;
 
   const bump = () =>
     target.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], {

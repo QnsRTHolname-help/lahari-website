@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AdminError } from "../_lib/admin-client";
+import { AdminError } from "../_lib/client";
 
 export const messageOf = (error: unknown): string =>
   error instanceof AdminError ? error.message : "Something went wrong. Try again.";

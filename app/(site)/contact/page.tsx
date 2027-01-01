@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cache } from "react";
 import { buttonClass } from "../../../components/button";
 import { ChatButton } from "../../../components/chat-button";
@@ -12,11 +11,9 @@ import { listServices } from "../../../lib/services";
 import { readSetting } from "../../../lib/settings";
 import { getSite } from "../../../lib/site";
 import { ContactForm } from "./contact-form";
+import { database } from "../../../lib/database";
 
-const readContent = cache(async () => {
-  const { env } = await getCloudflareContext({ async: true });
-  return readPageContent(env.DB, "contact");
-});
+const readContent = cache(async () => readPageContent(await database(), "contact"));
 
 export async function generateMetadata(): Promise<Metadata> {
   const words = await readContent();
@@ -28,10 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const { env } = await getCloudflareContext({ async: true });
+  const db = await database();
   const [words, site, number, details, services] = await Promise.all([
     readContent(), getSite(),
-    readSetting(env.DB, "whatsapp_number"), readContactDetails(env.DB), listServices(env.DB),
+    readSetting(db, "whatsapp_number"), readContactDetails(db), listServices(db),
   ]);
   const { phone, address, mapUrl } = details;
   return (

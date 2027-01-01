@@ -1,6 +1,9 @@
 // What the admin screens and the admin API agree on: record shapes, routes and rules.
 // Runs in the browser and on the server, so it must not import either's code.
+import { parseMapUrl } from "../contact-details";
 import type { CategoryKind } from "../content";
+import { PHOTO_KEY } from "../photos";
+import { PHONE } from "../whatsapp";
 
 // "photos" are keys such as stock-kitchen, main photo first. lib/photos.ts turns one into an address.
 type Listed = { id: number; visible: boolean; isPlaceholder: boolean };
@@ -78,10 +81,8 @@ export type AdminFailure = { error: string; fields?: FieldErrors };
 
 export const MAX_PHOTOS = 10;
 export const MAX_PRICE = 10_00_00_000;
-const PHOTO = /^[a-z0-9-]{1,100}$/;
 const TAG = /^[A-Z]{2,10}-\d{3}$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const PHONE = /^[1-9]\d{9,14}$/;
 
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
@@ -93,7 +94,7 @@ function checkText(value: unknown, label: string, max: number): string | null {
 function checkPhotos(value: unknown): string | null {
   if (!Array.isArray(value) || value.length === 0) return "Add at least one photo.";
   if (value.length > MAX_PHOTOS) return `Use at most ${MAX_PHOTOS} photos.`;
-  return value.every((key) => typeof key === "string" && PHOTO.test(key)) && new Set(value).size === value.length
+  return value.every((key) => typeof key === "string" && PHOTO_KEY.test(key)) && new Set(value).size === value.length
     ? null
     : "One of the photos can't be used. Remove it and add it again.";
 }
@@ -151,14 +152,6 @@ export function checkRecord(resource: AdminResource, input: Record<string, unkno
   });
 }
 
-function isHttps(value: string): boolean {
-  try {
-    return new URL(value).protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 export function checkContact(input: Record<string, unknown>): FieldErrors {
   const phone = (value: unknown) =>
     value === null || (typeof value === "string" && PHONE.test(value))
@@ -171,7 +164,7 @@ export function checkContact(input: Record<string, unknown>): FieldErrors {
     phone: phone(input.phone),
     address: address === null || (typeof address === "string" && address.length <= 500) ? null : "Keep this under 500 characters.",
     mapUrl:
-      mapUrl === null || (typeof mapUrl === "string" && mapUrl.length <= 2000 && isHttps(mapUrl))
+      mapUrl === null || (typeof mapUrl === "string" && mapUrl.length <= 2000 && parseMapUrl(mapUrl) !== null)
         ? null
         : "Paste the full map link, starting with https://",
   });
