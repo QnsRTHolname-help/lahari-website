@@ -16,7 +16,7 @@ type Props = {
 export function Card({ title, photo, sizes, href, badge, children }: Props) {
   return (
     <article className="card">
-      <div className="relative">
+      <div className="card-photo relative cut [--cut:1.375rem]">
         <PhotoFrame photo={photo} alt="" sizes={sizes} />
         {badge && <p className="badge">{badge}</p>}
       </div>
