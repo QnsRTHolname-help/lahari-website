@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AdminCategory, AdminResource } from "../../../lib/admin/contract";
 import { client } from "../_lib/client";
 import { AdminPhoto } from "./admin-photo";
-import { Field, INPUT_STYLE } from "./field";
+import { Field } from "./field";
 import { coverOf, groupOf, groupsFor, nameOf, RECORDS, type AnyRecord } from "./record-config";
 import { RecordForm } from "./record-form";
 import { Badge, Button, Confirm, ErrorNote, LoadFailed, PageTitle } from "./ui";
@@ -135,7 +135,7 @@ export function RecordScreen({ resource }: { resource: AdminResource }) {
       {usesCategories && (
         <div className="mb-6 max-w-sm">
           <Field id="filter" label="Category">
-            <select id="filter" className={INPUT_STYLE} value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <select id="filter" className="field" value={filter} onChange={(event) => setFilter(event.target.value)}>
               <option value="">All categories</option>
               {categories.map(({ id, name }) => (
                 <option key={id} value={id}>

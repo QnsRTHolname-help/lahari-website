@@ -2,10 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { checkContact, type ContactDetails, type FieldErrors } from "../../../lib/admin/contract";
-import { AdminError } from "../_lib/admin-client";
-import { client } from "../_lib/client";
+import { AdminError, client } from "../_lib/client";
 import { parsePhone } from "../_lib/format";
-import { describe, Field, INPUT_STYLE } from "./field";
+import { describe, Field } from "./field";
 import { Button, ErrorNote, LoadFailed, PageTitle } from "./ui";
 import { messageOf, useLoaded } from "./use-loaded";
 
@@ -85,7 +84,7 @@ function ContactForm({ initial }: { initial: ContactDetails }) {
         const id = `contact-${name}`;
         const props = {
           ...describe(id, hint, errors[name]),
-          className: INPUT_STYLE,
+          className: "field",
           value: draft[name],
           placeholder: name === "siteName" ? undefined : "Not set yet",
           onChange: (event: { target: { value: string } }) => {

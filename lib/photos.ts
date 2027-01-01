@@ -1,5 +1,6 @@
 export type PhotoWidth = 800 | 1600;
 
+export const PHOTO_KEY = /^[a-z0-9-]{1,100}$/;
 const PHOTO_FILE = /^[a-z0-9-]+-(800|1600)\.webp$/;
 
 export function photoUrl(photo: string, width: PhotoWidth): string {

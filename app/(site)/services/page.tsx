@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cache } from "react";
 import { Container } from "../../../components/container";
 import { readPageContent } from "../../../lib/page-content";
@@ -8,11 +7,9 @@ import { listServices, serviceMessage } from "../../../lib/services";
 import { readSetting } from "../../../lib/settings";
 import { whatsappLink } from "../../../lib/whatsapp";
 import { ServiceCards } from "./service-cards";
+import { database } from "../../../lib/database";
 
-const readContent = cache(async () => {
-  const { env } = await getCloudflareContext({ async: true });
-  return readPageContent(env.DB, "services");
-});
+const readContent = cache(async () => readPageContent(await database(), "services"));
 
 export async function generateMetadata(): Promise<Metadata> {
   const words = await readContent();
@@ -24,9 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesPage() {
-  const { env } = await getCloudflareContext({ async: true });
+  const db = await database();
   const [words, services, number] = await Promise.all([
-    readContent(), listServices(env.DB), readSetting(env.DB, "whatsapp_number"),
+    readContent(), listServices(db), readSetting(db, "whatsapp_number"),
   ]);
   return (
     <Container className="pt-8 lg:pt-12">

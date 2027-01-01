@@ -3,10 +3,9 @@
 import { useState, type FormEvent } from "react";
 import { checkRecord, type AdminCategory, type AdminInput, type AdminResource, type FieldErrors } from "../../../lib/admin/contract";
 import { formatRupees } from "../../../lib/money";
-import { AdminError } from "../_lib/admin-client";
-import { client } from "../_lib/client";
+import { AdminError, client } from "../_lib/client";
 import { parsePrice, slugFrom } from "../_lib/format";
-import { describe, Field, INPUT_STYLE } from "./field";
+import { describe, Field } from "./field";
 import { PhotoPicker } from "./photo-picker";
 import { nameOf, RECORDS, type AnyRecord, type FieldConfig } from "./record-config";
 import { Button, Confirm, Dialog, ErrorNote } from "./ui";
@@ -96,7 +95,7 @@ export function RecordForm({ resource, item, categories, categoryId, onClose, on
 
   function control({ name, label, type, hint }: FieldConfig) {
     const id = `field-${name}`;
-    const shared = { ...describe(id, hint, errors[name]), className: INPUT_STYLE, value: draft.text[name] };
+    const shared = { ...describe(id, hint, errors[name]), className: "field", value: draft.text[name] };
     switch (type) {
       case "photo":
       case "photos":

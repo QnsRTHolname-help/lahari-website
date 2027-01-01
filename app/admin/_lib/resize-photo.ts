@@ -1,5 +1,5 @@
 // Makes the two WebP sizes the website uses, in the browser, so big phone photos upload quickly.
-import { AdminError } from "./admin-client";
+import { AdminError } from "./client";
 
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_ORIGINAL_BYTES = 25 * 1024 * 1024;

@@ -10,7 +10,7 @@ type Props = { title: string; words: PageContent<"furniture">; products: Product
 export function ProductList({ title, words, products }: Props) {
   return (
     <Container className="py-8">
-      <h1 className="mb-6 text-heading lg:text-display">{title}</h1>
+      <h1 className="mb-8 text-display lg:mb-12 lg:text-display-wide">{title}</h1>
       {products.length === 0 ? (
         <p className="text-lead text-cocoa">
           {words.furniture_empty_text}{" "}

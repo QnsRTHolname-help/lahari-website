@@ -1,9 +1,10 @@
 import { cache } from "react";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import type { NavItem } from "./nav";
 import { readPageContent } from "./page-content";
 import { readSetting } from "./settings";
 import { whatsappLink } from "./whatsapp";
+import { database } from "./database";
+
+export type NavItem = { href: string; label: string };
 
 export type Site = {
   name: string;
@@ -20,11 +21,11 @@ export type Site = {
 
 // What every page's shell needs. Cached, so the layout and page share one read per request.
 export const getSite = cache(async (): Promise<Site> => {
-  const { env } = await getCloudflareContext({ async: true });
+  const db = await database();
   const [name, number, words] = await Promise.all([
-    readSetting(env.DB, "site_name"),
-    readSetting(env.DB, "whatsapp_number"),
-    readPageContent(env.DB, "shared"),
+    readSetting(db, "site_name"),
+    readSetting(db, "whatsapp_number"),
+    readPageContent(db, "shared"),
   ]);
   if (name === null) throw new Error("Missing setting: site_name");
   return {

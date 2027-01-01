@@ -6,7 +6,7 @@
  */
 export const INTRO_SCRIPT = `(function () {
   var COUNT = 1200;    /* the count takes at least this long */
-  var PATIENCE = 6000; /* a slower download goes on without the doors */
+  var PATIENCE = 3500; /* a slower download goes on without the doors */
   var THROUGH = 2.15;  /* seconds into the video: past the doors, the page takes over */
   var STALLED = 5000;  /* a video that stops halfway goes on to the welcome too */
   var WELCOME = 2300;

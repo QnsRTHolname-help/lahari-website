@@ -1,11 +1,12 @@
 import { readSetting } from "./settings";
+import { PHONE } from "./whatsapp";
 
 export type Phone = { href: string; label: string };
 // "phone" has the same format as whatsapp_number. Each detail is null until the client's own is saved.
 export type ContactDetails = { phone: Phone | null; address: string | null; mapUrl: string | null };
 
 export function parsePhone(value: string | null): Phone | null {
-  if (value === null || !/^[1-9]\d{9,14}$/.test(value)) return null;
+  if (value === null || !PHONE.test(value)) return null;
   const indian = /^91(\d{5})(\d{5})$/.exec(value);
   return { href: `tel:+${value}`, label: indian ? `+91 ${indian[1]} ${indian[2]}` : `+${value}` };
 }

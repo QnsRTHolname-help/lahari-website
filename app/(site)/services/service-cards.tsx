@@ -3,11 +3,10 @@
 import { useId, useState } from "react";
 import { ChatButton } from "../../../components/chat-button";
 import { PhotoFrame } from "../../../components/photo-frame";
+import type { Service } from "../../../lib/services";
 import { Stagger } from "../../../components/stagger";
 
-export type ServiceCard = {
-  id: number; name: string; description: string; photo: string; isPlaceholder: boolean; enquiryLink: string;
-};
+type ServiceCard = Service & { enquiryLink: string };
 
 function Card({ service, buttonText, first }: { service: ServiceCard; buttonText: string; first: boolean }) {
   const [open, setOpen] = useState(false);

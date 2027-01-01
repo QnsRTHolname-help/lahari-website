@@ -2,6 +2,8 @@
 // categories, works, services and contact details, which have screens of their own.
 // The key is the row in "settings". A missing row shows the fallback, so a new field needs no migration.
 
+import { PHOTO_KEY } from "./photos";
+
 type Field = {
   label: string;
   kind: "short" | "long" | "photo";
@@ -159,7 +161,6 @@ export type ContentField = Field & { key: string };
 
 export const MAX_SHORT = 80;
 export const MAX_LONG = 500;
-const PHOTO = /^[a-z0-9-]{1,100}$/;
 
 export function fieldsOf(page: PageName): ContentField[] {
   return Object.entries(PAGES[page].fields as Record<string, Field>).map(([key, field]) => ({ key, ...field }));
@@ -174,7 +175,7 @@ function problemWith(field: ContentField | undefined, value: unknown): string | 
   if (typeof value !== "string") return "Enter some text.";
   const text = value.trim();
   if (text === "") return field.optional ? null : field.kind === "photo" ? "Add a photo." : "This can't be empty.";
-  if (field.kind === "photo") return PHOTO.test(text) ? null : "This photo can't be used. Remove it and add it again.";
+  if (field.kind === "photo") return PHOTO_KEY.test(text) ? null : "This photo can't be used. Remove it and add it again.";
   const max = field.kind === "short" ? MAX_SHORT : MAX_LONG;
   if (text.length > max) return `Keep this to ${max} characters or fewer.`;
   return field.kind === "short" && /[\r\n]/.test(text) ? "Keep this on one line." : null;

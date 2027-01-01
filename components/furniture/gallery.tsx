@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { PhotoFrame } from "../photo-frame";
+import { prefersReducedMotion } from "../reduced-motion";
 
 // Swipe on a phone, or tap a small photo. The strip scrolls natively, so it works without script.
 export function Gallery({ photos, name }: { photos: string[]; name: string }) {
@@ -9,8 +10,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   const [shown, setShown] = useState(0);
 
   function show(index: number) {
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    strip.current?.scrollTo({ left: index * strip.current.clientWidth, behavior: still ? "instant" : "smooth" });
+    strip.current?.scrollTo({ left: index * strip.current.clientWidth, behavior: prefersReducedMotion() ? "instant" : "smooth" });
   }
 
   return (
