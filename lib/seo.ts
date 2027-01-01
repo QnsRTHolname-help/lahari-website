@@ -5,6 +5,7 @@ import { cache } from "react";
 import { listCategories } from "./content";
 import { photoUrl } from "./photos";
 import { readSetting } from "./settings";
+import { getSite } from "./site";
 
 export type Site = { name: string; origin: string };
 
@@ -12,8 +13,7 @@ export type Site = { name: string; origin: string };
 export const getSeoSite = cache(async (): Promise<Site> => {
   const host = (await headers()).get("host") ?? "localhost";
   const { env } = await getCloudflareContext({ async: true });
-  const [name, siteUrl] = await Promise.all([readSetting(env.DB, "site_name"), readSetting(env.DB, "site_url")]);
-  if (name === null) throw new Error("Missing setting: site_name");
+  const [{ name }, siteUrl] = await Promise.all([getSite(), readSetting(env.DB, "site_url")]);
   return { name, origin: siteOrigin(siteUrl, host) };
 });
 

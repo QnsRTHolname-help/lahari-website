@@ -1,0 +1,378 @@
+@reference "../../app/globals.css";
+
+/* Type, grid, buttons, chips, cards and the "rise-in" and "fade" motion are the site's own, in app/globals.css. */
+
+/* Moves but never hides, so the title paints at once. */
+.interior .display {
+  animation: interior-rise 620ms var(--ease-out) both;
+}
+
+.interior [aria-disabled="true"] {
+  opacity: 0.4;
+}
+
+@keyframes interior-rise {
+  from {
+    translate: 0 1.5rem;
+  }
+}
+
+/* A floating glass bar, like the site header above it. */
+.rooms-bar {
+  position: sticky;
+  top: 0.375rem;
+  z-index: 5;
+  margin-inline: max(0.5rem, (100% - 75rem) / 2);
+  border-radius: 2rem;
+  @apply glass-float;
+  transition: top 300ms var(--ease-out);
+}
+
+/* The site header slides back in on the way up; the room bar then sits under it. */
+:root:has(.site-header:not([data-hidden])) .rooms-bar {
+  top: 4.5rem;
+}
+
+@media (min-width: 64rem) {
+  :root:has(.site-header:not([data-hidden])) .rooms-bar {
+    top: 5.5rem;
+  }
+}
+
+.rooms-bar ul {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: inherit;
+  padding: 0.375rem;
+  scrollbar-width: none;
+}
+
+.rooms-bar li {
+  flex: none;
+}
+
+/* The bar is already glass, so only the chosen room is raised. */
+.rooms-bar .chip:not([aria-current]) {
+  --fill: transparent;
+  --edge: none;
+}
+
+/* Inside, so the bar's edge does not hide it. */
+.rooms-bar .chip:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -0.375rem;
+}
+
+/* Works */
+.works-area {
+  padding-top: 1.5rem;
+}
+
+.work,
+.works-empty {
+  animation: rise-in 620ms var(--ease-out) calc(var(--i, 0) * 70ms) backwards;
+}
+
+.work-photo {
+  --cut: 1.375rem;
+  aspect-ratio: 4 / 5;
+  background: var(--color-linen);
+}
+
+.work-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.work-words {
+  padding: 1rem 0.5rem 0;
+}
+
+/* On wide screens a full-row work has its words beside a larger photo. */
+@media (min-width: 64rem) {
+  .work-wide {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+    padding-bottom: 0.75rem;
+  }
+
+  .work-wide .work-photo {
+    aspect-ratio: 5 / 4;
+  }
+
+  .work-wide .work-words {
+    padding: 2rem;
+  }
+}
+
+.works-empty {
+  border-radius: 2rem;
+  padding: 2rem 1.5rem;
+  @apply glass;
+}
+
+/* Full-screen gallery */
+.gallery-view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex-direction: column;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.gallery-view[open] {
+  display: flex;
+  opacity: 1;
+}
+
+.gallery-top,
+.gallery-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.gallery-view .btn {
+  --fill: var(--glass-float);
+}
+
+.gallery-name {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading--line-height);
+}
+
+.gallery-view .btn:focus-visible {
+  outline-color: var(--color-cream);
+}
+
+.gallery-top p {
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-slides {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.gallery-slides li {
+  width: 100%;
+  flex: none;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.gallery-slides figure {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.gallery-slides img {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  object-fit: contain;
+}
+
+.gallery-slides figcaption {
+  max-height: 45%;
+  max-width: 48rem;
+  margin-inline: auto;
+  overflow-y: auto;
+  padding: 0 1.5rem 0.5rem;
+  text-align: center;
+}
+
+.gallery-note {
+  color: var(--color-sand);
+}
+
+/* Budget planner */
+.planner {
+  scroll-margin-top: 1rem;
+}
+
+.planner-panel {
+  overflow-x: clip;
+  border-radius: 2rem;
+  padding: 1.5rem 1.25rem;
+  @apply glass;
+
+  @media (min-width: 64rem) {
+    padding: 2.5rem;
+  }
+}
+
+.planner-progress {
+  height: 0.5rem;
+  overflow: clip;
+  border-radius: 1rem;
+  background: rgb(28 26 23 / 0.12);
+}
+
+.planner-progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-clay);
+  transform-origin: left;
+  transition: transform 300ms var(--ease-out);
+}
+
+.planner-screen {
+  min-height: 24rem;
+  padding-top: 1.5rem;
+  animation: screen-in 320ms var(--ease-out) both;
+}
+
+.planner-screen h3 {
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.planner-screen h3:focus {
+  outline: none;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.choice {
+  min-height: 4rem;
+  justify-content: center;
+  padding-inline: 0.75rem;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 4rem;
+}
+
+.counter .btn {
+  padding: 0;
+  width: 4rem;
+  height: 4rem;
+  font-size: var(--text-heading);
+}
+
+.counter output,
+.budget output {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.counter output {
+  min-width: 6rem;
+  font-size: var(--text-display-wide);
+  line-height: var(--text-display-wide--line-height);
+}
+
+.budget {
+  margin-top: 3rem;
+}
+
+.budget output {
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+}
+
+.budget input {
+  width: 100%;
+  height: 3rem;
+  margin-top: 1.5rem;
+  accent-color: var(--color-clay);
+}
+
+.summary {
+  margin-block: 1.5rem 2rem;
+}
+
+.summary div {
+  border-bottom: 1px solid rgb(28 26 23 / 0.14);
+  padding-block: 0.75rem;
+}
+
+.summary dt {
+  color: var(--color-cocoa);
+}
+
+.summary dd {
+  font-weight: 600;
+}
+
+html:has(.gallery-view[open]) {
+  overflow: hidden;
+}
+
+.planner-error {
+  min-height: 2rem;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.planner-nav {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+/* Qns's decision: devices set to reduce motion get simple fades instead. Everyone else keeps full motion. */
+@media (prefers-reduced-motion: reduce) {
+  .interior .display,
+  .work,
+  .works-empty,
+  .planner-screen {
+    animation: fade 300ms ease backwards;
+  }
+
+  .rooms-bar,
+  .planner-progress span {
+    transition: none;
+  }
+}

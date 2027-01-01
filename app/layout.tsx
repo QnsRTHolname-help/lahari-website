@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Cormorant_Garamond } from "next/font/google";
+import type { ReactNode } from "react";
 import { JsonLd } from "../components/json-ld";
 import { businessJsonLd, getSeoSite } from "../lib/seo";
 import { getSite } from "../lib/site";

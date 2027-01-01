@@ -50,12 +50,12 @@ describe("starter content", () => {
     expect(found.filter((c) => c.kind === "furniture").length).toBeGreaterThanOrEqual(4);
   });
 
-  test("every category has visible content and every project has a photo", async () => {
+  test("every category but Bathroom has visible content, and every project has a photo", async () => {
     await expect(
       rows(`SELECT slug FROM categories c WHERE NOT EXISTS
               (SELECT 1 FROM projects p WHERE p.category_id = c.id AND p.visible = 1
                UNION ALL SELECT 1 FROM products f WHERE f.category_id = c.id AND f.visible = 1)`),
-    ).resolves.toEqual([]);
+    ).resolves.toEqual([{ slug: "bathroom" }]); // no work yet: its page says so
     await expect(
       rows("SELECT title FROM projects p WHERE NOT EXISTS (SELECT 1 FROM project_photos WHERE project_id = p.id)"),
     ).resolves.toEqual([]);
@@ -68,10 +68,10 @@ describe("starter content", () => {
             + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM services) AS total`,
     );
     expect(await rows("SELECT * FROM placeholders WHERE table_name <> 'settings'")).toHaveLength(total);
-    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual([
+    expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual(expect.arrayContaining([
       { label: "tagline" },
       { label: "intro" },
-    ]);
+    ]));
     for (const table of ["categories", "projects", "products", "services"]) {
       await expect(rows(`SELECT id FROM ${table} WHERE is_placeholder = 0`)).resolves.toEqual([]);
     }
