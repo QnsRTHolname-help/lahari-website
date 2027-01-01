@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* Design tokens. tests/unit/contrast.test.ts reads the hex values.
+   Colour, 60/30/10: cream is the page; linen and ink are the bands; clay is the only accent.
+   Spacing is an 8 px grid: use even Tailwind steps only (2 = 8 px). tests/unit/design.test.ts holds both rules. */
+@theme {
+  --color-cream: #f6efe1;
+  --color-linen: #ebe0c9;
+  --color-sand: #d9c8a9; /* quiet text on ink only */
+  --color-ink: #2a1a12;
+  --color-cocoa: #5e4535; /* quiet text on cream and linen */
+  --color-clay: #9a3b1c;
+  --color-clay-deep: #7d2e14; /* hover and pressed */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Type scale. Line heights sit on the 8 px grid. Nothing is under 18 px. */
+  --text-label: 1.125rem;
+  --text-label--line-height: 1.5rem;
+  --text-label--font-weight: 600;
+  --text-body: 1.125rem;
+  --text-body--line-height: 2rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-heading: 2.25rem;
+  --text-heading--line-height: 2.5rem;
+  --text-display: 3rem;
+  --text-display--line-height: 3.5rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-display-wide: 4.5rem;
+  --text-display-wide--line-height: 5rem;
+  --text-display-wide--letter-spacing: -0.025em;
+}
+
+@theme inline {
+  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-atkinson), ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-clay);
+    outline-offset: 3px;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* The one shape: a rectangle with two opposite corners cut, so a hexagon. Size with --cut. */
+@utility cut {
+  clip-path: polygon(
+    var(--cut, 1rem) 0,
+    100% 0,
+    100% calc(100% - var(--cut, 1rem)),
+    calc(100% - var(--cut, 1rem)) 100%,
+    0 100%,
+    0 var(--cut, 1rem)
+  );
+}
+
+/* Menu sheet: short fade and drop. Motion is always on: the client decided against a reduced-motion variant. */
+@utility menu-sheet {
+  opacity: 0;
+  translate: 0 -0.75rem;
+  transition:
+    opacity 200ms var(--ease-out),
+    translate 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+}
+
+/* Page width and side margins. */
+@utility page {
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+
+  @media (min-width: 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* The layout grid: 4 columns on phones, 12 on wide screens. Use with "page". */
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 1rem;
+
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+
+/* First-screen entrance. Movement only, so text is never invisible. */
+@utility rise {
+  animation: rise 600ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes rise {
+  from {
+    translate: 0 1rem;
+  }
+}

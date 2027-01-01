@@ -1,4 +1,26 @@
-.wrangler/
 node_modules/
-.dev.vars
+
+# Build output
+.next/
+.open-next/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+cloudflare-env.d.ts
+
+# Environment and secrets
 .env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+
+*.log
+.DS_Store
+scripts/.room/
