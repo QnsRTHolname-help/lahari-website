@@ -1,0 +1,537 @@
+/* The home page: an intro dialog, then pinned scenes. Colours, type, buttons and glass come from app/globals.css. */
+.home {
+  --bar: 4.5rem; /* the site header, which floats over the first scene */
+  margin-top: calc(-1 * var(--bar));
+
+  @media (min-width: 64rem) {
+    --bar: 5.5rem;
+  }
+}
+
+/* One size for every scene's words. */
+.home .big {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: var(--text-display--letter-spacing);
+  text-wrap: balance;
+
+  @media (min-width: 64rem) {
+    font-size: var(--text-display-wide);
+  }
+}
+
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 11; /* over the site header */
+  height: 3px;
+  background: var(--color-clay);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* 1 The room, taken apart and put back: four stills in a list, or one pinned view when it plays. */
+.room .stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-block: calc(var(--bar) + 1.5rem) 4rem;
+}
+
+.room-steps {
+  display: grid;
+  gap: 4rem;
+}
+
+.room-steps .big {
+  max-width: 16ch;
+  font-size: var(--text-heading);
+
+  @media (min-width: 64rem) {
+    font-size: var(--text-display-wide);
+  }
+}
+
+.room-still,
+.room-view {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+  aspect-ratio: 1;
+}
+
+.room-still {
+  margin-top: 1rem;
+}
+
+.room-view {
+  display: none;
+}
+
+.room-layers,
+.room-pieces,
+.room-pieces > div,
+:is(.room-still, .room-layers) img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.room-note {
+  padding-inline: 1.5rem;
+  color: var(--color-cocoa);
+}
+
+.room-words > * + * {
+  margin-top: 1rem;
+}
+
+/* On a short phone the room matters more than the second line. */
+@media (max-width: 63.99rem) and (max-height: 47rem) {
+  .home[data-motion] .room .text-lead {
+    display: none;
+  }
+}
+
+/* The first words wait for the intro to leave. */
+body:has(#intro[open]:not([data-phase="leave"])) .room-words > * {
+  animation-play-state: paused;
+}
+
+/* 2 Statement: cream words on a shaded photo. */
+.statement .stage {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  align-items: flex-end;
+  overflow: clip;
+  padding-block: 6rem 4rem;
+  background: var(--color-ink);
+  color: var(--color-cream);
+}
+
+.statement .big {
+  position: relative;
+}
+
+.statement-photo {
+  position: absolute;
+  inset: 0;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(28 26 23 / 0.1), rgb(28 26 23 / 0.25) 35%, rgb(28 26 23 / 0.82) 65%, rgb(28 26 23 / 0.88));
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* 3 Interiors */
+.stack {
+  padding-block: 6rem 1rem;
+}
+
+.stack ul {
+  margin-block: 3rem 2rem;
+}
+
+.stack li + li {
+  margin-top: 1.5rem;
+}
+
+.stack-card,
+.gallery-card {
+  --cut: 2rem;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--color-ink);
+}
+
+.stack-card {
+  height: 68svh;
+  min-height: 24rem;
+  transform-origin: top center;
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+}
+
+.mask img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A glass label. No blur, unlike "glass-float": these move with the scroll, and blur is slow on phones. */
+.card-name {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  max-width: calc(100% - 2rem);
+  border-radius: 2rem;
+  padding: 0.5rem 1.5rem;
+  background: rgb(250 246 238 / 0.9);
+  box-shadow: var(--glass-edge);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading--line-height);
+}
+
+/* The card clips an outline, so focus is drawn inside. */
+.stack-card:focus-visible::after,
+.gallery-card:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border: 3px solid var(--color-cream);
+  border-radius: 1.5rem;
+  outline: 3px solid var(--color-ink);
+}
+
+.stack-card,
+.gallery-card {
+  transition: scale 150ms var(--ease-out);
+}
+
+:is(.stack-card, .gallery-card):active {
+  scale: 0.98;
+}
+
+/* 4 Furniture: swipe sideways, or driven by the page scroll when it plays. */
+.gallery .stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  padding-block: 6rem;
+}
+
+.gallery-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding: 0.5rem 1.5rem;
+  scroll-snap-type: x mandatory;
+}
+
+.gallery-track li {
+  flex: none;
+  width: min(80vw, 30rem);
+  scroll-snap-align: center;
+}
+
+.gallery-card {
+  height: min(66svh, 40rem);
+  min-height: 20rem;
+}
+
+.expand {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 5 Closing */
+.closing {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  padding: 7rem 1.5rem;
+  text-align: center;
+}
+
+.closing-words {
+  display: grid;
+  justify-items: center;
+  gap: 3rem;
+}
+
+.closing h2 {
+  max-width: 12ch;
+}
+
+.closing-shape {
+  position: absolute;
+  z-index: -1;
+  width: min(120vw, 44rem);
+  aspect-ratio: 1;
+  transform: rotate(8deg);
+  clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
+  background: color-mix(in srgb, var(--color-clay) 8%, transparent);
+}
+
+/* Pinned scenes: only once components/home/home-motion.tsx has set data-motion. */
+.home[data-motion] {
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .statement {
+    height: 220svh;
+  }
+
+  .room {
+    height: 480svh;
+
+    .stage {
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      padding-block: calc(var(--bar) + 1rem) 1.5rem;
+    }
+
+    .room-steps li {
+      grid-area: 1 / 1;
+    }
+
+    .room-still {
+      display: none;
+    }
+
+    /* The square is as large as the space the words leave. */
+    .room-view {
+      display: block;
+      flex: 1;
+      max-width: none;
+      min-height: 0;
+      aspect-ratio: auto;
+      container-type: size;
+    }
+
+    .room-square {
+      position: absolute;
+      inset: 0;
+      width: min(100cqw, 100cqh);
+      height: min(100cqw, 100cqh);
+      margin: auto;
+    }
+  }
+
+  .stack li {
+    position: sticky;
+    top: calc(2rem + var(--i, 0) * 1rem);
+
+    &:nth-child(2) {
+      --i: 1;
+    }
+
+    &:nth-child(3) {
+      --i: 2;
+    }
+
+    &:nth-child(4) {
+      --i: 3;
+    }
+  }
+
+  .stack li + li {
+    margin-top: 20svh;
+  }
+
+  .gallery {
+    height: calc(100svh + var(--distance, 0px));
+
+    .stage {
+      padding-block: 2rem;
+    }
+
+    .gallery-track {
+      overflow: clip;
+      scroll-snap-type: none;
+    }
+  }
+}
+
+/* Wide screens: the words beside the room, on the 12-column grid. */
+@media (min-width: 64rem) and (min-height: 34rem) {
+  .home[data-motion] .room {
+    .stage {
+      display: grid;
+      grid-template: minmax(0, 1fr) / 5fr 7fr;
+      align-items: center;
+      column-gap: 1.5rem;
+      /* The words line up with the header. */
+      padding-inline: max(0rem, (100% - 75rem) / 2);
+      padding-block: var(--bar) 1.5rem;
+    }
+
+    .room-steps {
+      padding-right: 0;
+    }
+
+    .room-steps .big {
+      max-width: none;
+    }
+
+    .room-view {
+      align-self: stretch;
+    }
+
+    .room-note {
+      position: absolute;
+      right: 2rem;
+      bottom: 1.5rem;
+    }
+  }
+}
+
+/* Intro. A closed dialog shows nothing, so without the script there is no intro.
+   About 6.5 s: the count on cream, the walk through the doors, the welcome, then the page.
+   intro-script.ts sets data-phase; its WELCOME and LEAVE times match the ones here. */
+.intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  touch-action: none;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.intro::backdrop {
+  background: none;
+}
+
+.intro-doors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: center / cover no-repeat;
+}
+
+.intro:is([data-phase="welcome"], [data-phase="leave"]) .intro-doors {
+  opacity: 0;
+  scale: 1.12;
+  transition: opacity 800ms ease-in-out, scale 1000ms ease-out;
+}
+
+/* The brand shape draws itself as the video arrives. */
+.intro-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.intro-loader > * {
+  grid-area: 1 / 1;
+}
+
+.intro-loader svg {
+  width: min(44vw, 13rem);
+  height: auto;
+}
+
+.intro-loader polygon {
+  fill: none;
+  stroke: var(--color-clay);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--loaded, 0));
+}
+
+.intro-count {
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro[data-phase] .intro-loader {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.intro-welcome {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  opacity: 0;
+  translate: 0 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.intro[data-phase="welcome"] .intro-welcome {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 700ms 450ms ease-out,
+    translate 1000ms 450ms var(--ease-out);
+}
+
+/* The words go first, then the cream clears to show the room. */
+.intro[data-phase="leave"] {
+  opacity: 0;
+  transition: opacity 600ms 300ms ease-in-out;
+
+  .intro-welcome {
+    opacity: 0;
+    translate: 0 0;
+    transition: opacity 300ms ease-in;
+  }
+}
+
+.intro-skip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.intro[data-phase="leave"] .intro-skip {
+  opacity: 0;
+}
+
+/* A device that asks for less motion: fades only. Nothing is pinned either, as home-motion.tsx leaves data-motion off. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.stack-card, .gallery-card):active {
+    scale: none;
+  }
+
+  .progress,
+  .intro-doors,
+  .intro-loader {
+    display: none;
+  }
+
+  .intro .intro-welcome {
+    translate: none !important;
+    transition-property: opacity !important;
+  }
+}
