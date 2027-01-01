@@ -1,14 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
-import type { Place } from "../../lib/interior";
+import type { InteriorData } from "../../lib/interior-data";
 import { formatRupees } from "../../lib/money";
-import type { PageContent } from "../../lib/page-content";
-import {
-  BUDGET_MAX, BUDGET_MIN, EMPTY, ROOMS_MAX, SLIDER_END, STEPS,
-  budgetAt, nudge, plannerMessage, positionOf, restore, type Answers,
-} from "../../lib/planner";
-import { whatsappLink } from "../../lib/whatsapp";
+import { BUDGET_MAX, BUDGET_MIN, EMPTY, ROOMS_MAX, SLIDER_END, STEPS, budgetAt, nudge, plannerMessage, positionOf, restore, type Answers } from "../../lib/planner";
+import { whatsappUrl } from "../../lib/whatsapp";
 
 // The answers live in localStorage. If the browser blocks it, they last as long as the page.
 const KEY = "interior-planner";
@@ -36,11 +32,9 @@ function write(answers: Answers) {
   listeners.forEach((change) => change());
 }
 
-type Props = { text: PageContent<"interior">; places: Place[]; number: string | null };
-
-export function Planner({ text, places, number }: Props) {
+export function Planner({ data, number }: { data: InteriorData["planner"]; number: string }) {
   const saved = useSyncExternalStore(subscribe, read, () => null);
-  const answers = useMemo(() => (saved === null ? EMPTY : restore(saved, places)), [saved, places]);
+  const answers = useMemo(() => (saved === null ? EMPTY : restore(saved, data.places)), [saved, data.places]);
   const { step, place, areas, rooms, budget } = answers;
   const [error, setError] = useState("");
   const [back, setBack] = useState(false);
@@ -49,12 +43,6 @@ export function Planner({ text, places, number }: Props) {
   const position = budgetAt(dragged) === budget ? dragged : positionOf(budget);
   const moved = useRef(false);
   const name = STEPS[step];
-  const questions = {
-    place: text.budget_place_question,
-    areas: text.budget_areas_question,
-    rooms: text.budget_rooms_question,
-    budget: text.budget_amount_question,
-  };
 
   const set = (change: Partial<Answers>) => {
     setError("");
@@ -66,8 +54,8 @@ export function Planner({ text, places, number }: Props) {
     set({ step: to });
   };
   const next = () => {
-    if (name === "place" && !place) return setError("Choose a place to continue");
-    if (name === "areas" && !areas.length) return setError("Choose at least one area");
+    if (name === "place" && !place) return setError(data.errors.place);
+    if (name === "areas" && !areas.length) return setError(data.errors.areas);
     go(step + 1);
   };
   // Move focus to the new question, but never on first load.
@@ -84,52 +72,52 @@ export function Planner({ text, places, number }: Props) {
     set({ budget: nudge(budget, direction) });
   };
 
-  const options = places.find((item) => item.name === place)?.areas ?? [];
+  const options = data.places.find((item) => item.name === place)?.areas ?? [];
   const summary = [
-    ["Place", place],
-    ["Areas", areas.join(", ")],
-    ["Rooms", String(rooms)],
-    ["Budget", formatRupees(budget)],
+    [data.labels.place, place],
+    [data.labels.areas, areas.join(", ")],
+    [data.labels.rooms, String(rooms)],
+    [data.labels.budget, formatRupees(budget)],
   ];
-  const count = `Question ${step + 1} of ${STEPS.length}`;
+  const count = data.progress.replace("{n}", String(step + 1)).replace("{total}", String(STEPS.length));
 
   return (
-    <section id="planner" className="page section grid-12 planner gap-y-6" aria-labelledby="planner-title">
-      <h2 id="planner-title" className="col-span-full text-heading lg:col-span-4 lg:text-display" data-rise>
-        {text.budget_title}
-      </h2>
-      <div className="planner-panel col-span-full lg:col-span-8">
+    <section id="planner" className="planner" aria-labelledby="planner-title">
+      <div className="page planner-inner">
+        <h2 id="planner-title" className="big" data-rise>
+          {data.title}
+        </h2>
         <noscript>
           <style>{".planner-app { display: none }"}</style>
-          <a href={whatsappLink(number, text.budget_message)} className="btn btn-whatsapp btn-large w-full">
-            {text.budget_button}
+          <a href={whatsappUrl(number, data.greeting)} className="whatsapp cut">
+            {data.contact}
           </a>
         </noscript>
         <div className="planner-app">
           <div
             className="planner-progress"
             role="progressbar"
-            aria-label={text.budget_title}
+            aria-label={data.title}
             aria-valuemin={0}
             aria-valuemax={STEPS.length}
             aria-valuenow={step}
           >
             <span style={{ transform: `scaleX(${Math.min(1, (step + 1) / STEPS.length)})` }} />
           </div>
-          <p className="mt-2 text-cocoa">{name ? count : "Summary"}</p>
+          <p className="mt-2 text-label text-cocoa">{name ? count : data.done}</p>
 
           <div key={step} className="planner-screen" style={{ "--from": back ? "-2rem" : "2rem" } as CSSProperties}>
-            <h3 ref={focus} tabIndex={-1} className="text-heading">
-              {name ? questions[name] : text.budget_ready_title}
+            <h3 ref={focus} tabIndex={-1} className="heading">
+              {name ? data.questions[name] : data.done}
             </h3>
 
             {name === "place" && (
-              <div className="choices" role="group" aria-label={questions.place}>
-                {places.map((item) => (
+              <div className="choices" role="group" aria-label={data.questions.place}>
+                {data.places.map((item) => (
                   <button
                     key={item.name}
                     type="button"
-                    className="chip choice"
+                    className="choice cut press"
                     aria-pressed={place === item.name}
                     // Areas belong to a place, so a new place starts them again.
                     onClick={() => set(item.name === place ? {} : { place: item.name, areas: [] })}
@@ -142,13 +130,13 @@ export function Planner({ text, places, number }: Props) {
 
             {name === "areas" && (
               <>
-                <p className="mt-2 text-cocoa">Choose one or more</p>
-                <div className="choices" role="group" aria-label={questions.areas}>
+                <p className="mt-2 text-cocoa">{data.areasHint}</p>
+                <div className="choices" role="group" aria-label={data.questions.areas}>
                   {options.map((area) => (
                     <button
                       key={area}
                       type="button"
-                      className="chip choice"
+                      className="choice cut press"
                       aria-pressed={areas.includes(area)}
                       onClick={() => set({ areas: areas.includes(area) ? areas.filter((a) => a !== area) : options.filter((a) => a === area || areas.includes(a)) })}
                     >
@@ -161,11 +149,11 @@ export function Planner({ text, places, number }: Props) {
 
             {name === "rooms" && (
               <div className="counter">
-                <button type="button" className="btn btn-secondary" aria-label="One room fewer" aria-disabled={rooms <= 1} onClick={() => set({ rooms: Math.max(1, rooms - 1) })}>
+                <button type="button" className="chip cut press" aria-label={data.fewer} aria-disabled={rooms <= 1} onClick={() => set({ rooms: Math.max(1, rooms - 1) })}>
                   −
                 </button>
                 <output aria-live="polite">{rooms}</output>
-                <button type="button" className="btn btn-secondary" aria-label="One room more" aria-disabled={rooms >= ROOMS_MAX} onClick={() => set({ rooms: Math.min(ROOMS_MAX, rooms + 1) })}>
+                <button type="button" className="chip cut press" aria-label={data.more} aria-disabled={rooms >= ROOMS_MAX} onClick={() => set({ rooms: Math.min(ROOMS_MAX, rooms + 1) })}>
                   +
                 </button>
               </div>
@@ -180,7 +168,7 @@ export function Planner({ text, places, number }: Props) {
                   min={0}
                   max={SLIDER_END}
                   value={position}
-                  aria-label={questions.budget}
+                  aria-label={data.questions.budget}
                   aria-valuetext={formatRupees(budget)}
                   onKeyDown={onSliderKey}
                   onChange={(event) => {
@@ -206,8 +194,8 @@ export function Planner({ text, places, number }: Props) {
                     </div>
                   ))}
                 </dl>
-                <a href={whatsappLink(number, plannerMessage(text.budget_message, answers))} className="btn btn-whatsapp btn-large w-full" rel="noopener">
-                  {text.budget_button}
+                <a href={whatsappUrl(number, plannerMessage(data.greeting, answers))} className="whatsapp cut press" rel="noopener">
+                  {data.contact}
                 </a>
               </>
             )}
@@ -218,13 +206,13 @@ export function Planner({ text, places, number }: Props) {
           </p>
           <div className="planner-nav">
             {step > 0 && (
-              <button type="button" className="btn btn-secondary" onClick={() => go(step - 1)}>
-                Back
+              <button type="button" className="chip cut press" onClick={() => go(step - 1)}>
+                {data.back}
               </button>
             )}
             {name && (
-              <button type="button" className="btn btn-primary ml-auto" onClick={next}>
-                {step === STEPS.length - 1 ? "See summary" : "Next"}
+              <button type="button" className="chip chip-solid cut press ml-auto" onClick={next}>
+                {step === STEPS.length - 1 ? data.summary : data.next}
               </button>
             )}
           </div>

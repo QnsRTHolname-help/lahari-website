@@ -1,30 +1,29 @@
-import type { Site } from "../lib/site";
-import { ChatButton } from "./chat-button";
-import { CartLink } from "./cart-link";
-import { Container } from "./container";
-import { HeaderBar } from "./header-bar";
+import Link from "next/link";
 import { MobileMenu } from "./mobile-menu";
-import { NavLinks } from "./nav-links";
-import { Wordmark } from "./wordmark";
+import { NAV_LINKS } from "./nav-links";
 
-export function SiteHeader({ site }: { site: Site }) {
+/** The first word of the name is the wordmark; the rest sits under it. */
+export function SiteHeader({ siteName }: { siteName: string }) {
+  const [first, ...rest] = siteName.split(" ");
+
   return (
-    <HeaderBar>
-      <Container className="flex h-15 items-center justify-between gap-2 max-lg:px-4 lg:h-19 lg:gap-4">
-        <Wordmark site={site} />
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            <NavLinks items={site.nav} className="nav-link" />
-          </ul>
-        </nav>
-        <div className="flex items-center gap-2">
-          <CartLink />
-          <ChatButton href={site.chatHref} label={site.chatLabel} variant="secondary" className="max-lg:hidden" />
-          <MobileMenu items={site.nav}>
-            <ChatButton href={site.chatHref} label={site.chatLabel} className="w-full" />
-          </MobileMenu>
-        </div>
-      </Container>
-    </HeaderBar>
+    <header className="page flex items-center justify-between gap-4 py-4">
+      <Link href="/" className="flex min-h-12 flex-col justify-center">
+        <span className="font-display text-heading font-semibold text-clay uppercase">{first}</span>{" "}
+        <span className="text-label font-normal">{rest.join(" ")}</span>
+      </Link>
+      <nav aria-label="Main" className="hidden lg:block">
+        <ul className="flex gap-2">
+          {NAV_LINKS.map(({ href, label }) => (
+            <li key={href}>
+              <Link href={href} className="flex min-h-12 items-center px-4 text-label underline-offset-8 transition-colors hover:text-clay hover:underline active:text-clay">
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <MobileMenu />
+    </header>
   );
 }

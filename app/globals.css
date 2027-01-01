@@ -1,40 +1,29 @@
 @import "tailwindcss";
 
-/* The look Qns approved. Names and type scale match the first version of the home and interior pages.
-   Colour, 60/30/10: cream is the page; linen and ink are the bands; clay is the one accent.
-   Order of importance on a screen: one h1, one "lead" line, one filled button. Other buttons are
-   "secondary", and details are text-cocoa. Use clay only for what can be tapped, what is chosen, and the name.
-   Surfaces are glass: "glass" for panels in the page, "glass-float" for anything that content slides under.
-   Text on glass is ink, so it stays readable over any photo.
-   tests/unit/contrast.test.ts reads the hex values. */
+/* Design tokens. tests/unit/contrast.test.ts reads the hex values.
+   Colour, 60/30/10: cream is the page; linen and ink are the bands; clay is the only accent.
+   Spacing is an 8 px grid: use even Tailwind steps only (2 = 8 px). tests/unit/design.test.ts holds both rules. */
 @theme {
-  --color-cream: #f6f1e7;
-  --color-linen: #ece5d5;
-  --color-sand: #d8cdb8; /* lines, and quiet text on ink only */
-  --color-ink: #1c1a17; /* charcoal */
-  --color-cocoa: #55483b; /* quiet text on cream and linen */
-  --color-clay: #6b4a32; /* walnut */
-  --color-clay-deep: #533825; /* hover and pressed */
-  --color-error: #a3271b;
-
+  --color-cream: #f6efe1;
+  --color-linen: #ebe0c9;
+  --color-sand: #d9c8a9; /* quiet text on ink only */
+  --color-ink: #2a1a12;
+  --color-cocoa: #5e4535; /* quiet text on cream and linen */
+  --color-clay: #9a3b1c;
+  --color-clay-deep: #7d2e14; /* hover and pressed */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-settle: var(--ease-out);
-  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1); /* a small bounce, for things under a finger */
 
-  /* Each step is 1.414 times the one before: 18, 25, 36, 51, 72 px. "lead" is the half step, 21 px.
-     Nothing is under 18 px, apart from the second line of the name. */
+  /* Type scale. Line heights sit on the 8 px grid. Nothing is under 18 px. */
   --text-label: 1.125rem;
   --text-label--line-height: 1.5rem;
   --text-label--font-weight: 600;
   --text-body: 1.125rem;
   --text-body--line-height: 2rem;
-  --text-lead: 1.338rem;
-  --text-lead--line-height: 2rem;
-  --text-title: 1.591rem;
+  --text-title: 1.5rem;
   --text-title--line-height: 2rem;
   --text-heading: 2.25rem;
   --text-heading--line-height: 2.5rem;
-  --text-display: 3.182rem;
+  --text-display: 3rem;
   --text-display--line-height: 3.5rem;
   --text-display--letter-spacing: -0.02em;
   --text-display-wide: 4.5rem;
@@ -43,46 +32,64 @@
 }
 
 @theme inline {
-  --font-display: var(--font-cormorant), ui-serif, serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
   --font-sans: var(--font-atkinson), ui-sans-serif, sans-serif;
 }
 
-/* The soft corner on photos and panels. Size with --cut. (Named for the cut corners it replaced.) */
-@utility cut {
-  border-radius: var(--cut, 1rem);
-  overflow: clip;
-}
+@layer base {
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
 
-:root {
-  --glass: rgb(255 255 255 / 0.5);
-  --glass-float: rgb(250 246 238 / 0.8);
-  --glass-blur: blur(20px) saturate(1.6);
-  /* Light catching the top and bottom edges, then a soft shadow. */
-  --glass-edge:
-    inset 0 1px 1px rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.5), inset 0 -1px 2px rgb(107 74 50 / 0.12), 0 1px 2px rgb(28 26 23 / 0.08),
-    0 10px 28px -8px rgb(28 26 23 / 0.18);
-  --glass-edge-tinted: inset 0 1px 1px rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 1px 2px rgb(28 26 23 / 0.2), 0 8px 20px -8px rgb(28 26 23 / 0.45);
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
 
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    --glass: var(--color-cream);
-    --glass-float: var(--color-cream);
-    --glass-blur: none;
-    --glass-edge: inset 0 0 0 1px var(--color-cocoa);
+  :focus-visible {
+    outline: 3px solid var(--color-clay);
+    outline-offset: 3px;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 }
 
-/* A panel in the page. No blur: only the page's soft glow is behind it, and blur is slow on phones. */
-@utility glass {
-  background: var(--glass);
-  box-shadow: var(--glass-edge);
+/* The one shape: a rectangle with two opposite corners cut, so a hexagon. Size with --cut. */
+@utility cut {
+  clip-path: polygon(
+    var(--cut, 1rem) 0,
+    100% 0,
+    100% calc(100% - var(--cut, 1rem)),
+    calc(100% - var(--cut, 1rem)) 100%,
+    0 100%,
+    0 var(--cut, 1rem)
+  );
 }
 
-/* Bars, pop-ups and labels with content behind them. Keep to a few on screen at once. */
-@utility glass-float {
-  background: var(--glass-float);
-  box-shadow: var(--glass-edge);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+/* Menu sheet: short fade and drop. Motion is always on: the client decided against a reduced-motion variant. */
+@utility menu-sheet {
+  opacity: 0;
+  translate: 0 -0.75rem;
+  transition:
+    opacity 200ms var(--ease-out),
+    translate 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
 }
 
 /* Page width and side margins. */
@@ -97,17 +104,7 @@
   }
 }
 
-/* Space above a section, so sections read as separate things. */
-@utility section {
-  padding-top: 4.5rem;
-
-  @media (min-width: 64rem) {
-    padding-top: 7rem;
-  }
-}
-
-/* The layout grid: 4 columns on phones, 12 on wide screens. Use with "page", and give every
-   child a span, for example "col-span-full lg:col-span-5". */
+/* The layout grid: 4 columns on phones, 12 on wide screens. Use with "page". */
 @utility grid-12 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -119,468 +116,14 @@
   }
 }
 
-@layer base {
-  body {
-    -webkit-tap-highlight-color: transparent; /* buttons and cards answer a tap themselves */
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
-  }
-
-  /* Warm light for the glass to pick up. Never darker than sand, so quiet text still reads.
-     A fixed layer, so scrolling does not repaint it. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(60rem 34rem at 100% 0%, rgb(216 190 150 / 0.75), transparent 70%), radial-gradient(44rem 40rem at -10% 55%, rgb(222 200 172 / 0.8), transparent 70%),
-      radial-gradient(50rem 30rem at 90% 105%, rgb(216 205 184 / 0.9), transparent 70%);
-    pointer-events: none;
-  }
-
-  h1,
-  h2 {
-    font-family: var(--font-display);
-    font-weight: 600;
-    text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty; /* no single word left on the last line */
-  }
-
-  :focus-visible {
-    outline: 3px solid var(--color-clay);
-    outline-offset: 3px;
-  }
-
-  .on-dark :focus-visible {
-    outline-color: var(--color-cream);
-  }
+/* First-screen entrance. Movement only, so text is never invisible. */
+@utility rise {
+  animation: rise 600ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
 }
 
-@layer components {
-  /* Floating glass bar: away on the way down the page, back on the way up. */
-  .site-header {
-    /* With its margins it takes 4.5rem on phones and 5.5rem on wide screens. */
-    position: sticky;
-    top: 0.375rem;
-    z-index: 10;
-    margin: 0.375rem max(0.5rem, (100% - 75rem) / 2);
-    border-radius: 3rem;
-    @apply glass-float;
-    transition: translate 300ms var(--ease-settle);
-  }
-
-  .site-header .btn {
-    min-height: 3rem;
-  }
-
-  .site-header[data-hidden]:not(:focus-within) {
-    translate: 0 calc(-100% - 2.5rem); /* past its shadow too */
-  }
-
-  /* The shape is drawn behind the words. */
-  .btn,
-  .chip,
-  .footer-logo {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .btn::before,
-  .chip::before,
-  .footer-logo::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 2rem;
-    background: var(--sheen, none) var(--fill);
-    box-shadow: var(--edge, var(--glass-edge));
-    transition: background-color 160ms;
-  }
-
-  .btn,
-  .chip {
-    border-radius: 2rem; /* for the focus ring */
-  }
-
-  .btn {
-    display: inline-flex;
-    min-height: 3.5rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1.5rem;
-    color: var(--color-cream);
-    font-weight: 600;
-    line-height: 1.5rem;
-    text-align: center;
-    cursor: pointer;
-  }
-
-  /* Gives under the finger, then springs back. */
-  .btn,
-  .chip {
-    transition: scale 320ms var(--ease-spring);
-  }
-
-  :is(.btn, .chip):active:not(:disabled) {
-    scale: 0.95;
-    transition-duration: 90ms;
-  }
-
-  .btn svg {
-    transition: rotate 320ms var(--ease-spring);
-  }
-
-  .btn:disabled {
-    --fill: var(--color-linen);
-    --sheen: none;
-    --edge: none;
-    color: var(--color-cocoa);
-    cursor: not-allowed;
-  }
-
-  .btn-large {
-    min-height: 4.25rem;
-    padding-inline: 2.25rem;
-    font-size: 1.375rem;
-  }
-
-  /* Text inputs, textareas and selects. Put the label above, never inside. */
-  .field {
-    display: block;
-    width: 100%;
-    min-height: 3.25rem;
-    border: 2px solid var(--color-cocoa);
-    border-radius: 1rem;
-    background: #fff;
-    padding: 0.625rem 1rem;
-    color: var(--color-ink);
-    transition:
-      border-color 160ms,
-      box-shadow 160ms;
-  }
-
-  .field:focus-visible {
-    border-color: var(--color-clay);
-    box-shadow: 0 0 0 4px rgb(107 74 50 / 0.18);
-    outline-offset: -2px;
-  }
-
-  .field[aria-invalid="true"] {
-    border-color: var(--color-error);
-  }
-
-  .btn-primary,
-  .btn-whatsapp {
-    --fill: var(--color-clay);
-    --sheen: linear-gradient(rgb(255 255 255 / 0.1), transparent 60%);
-    --edge: var(--glass-edge-tinted);
-  }
-
-  .btn-secondary {
-    --fill: var(--glass);
-    color: var(--color-ink);
-  }
-
-  .btn-light {
-    --fill: var(--color-cream);
-    color: var(--color-clay);
-  }
-
-  .chip {
-    --fill: var(--glass);
-    display: inline-flex;
-    min-height: 3rem;
-    align-items: center;
-    padding: 0.25rem 1.25rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .chip:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
-    --fill: var(--color-clay);
-    --sheen: linear-gradient(rgb(255 255 255 / 0.1), transparent 60%);
-    --edge: var(--glass-edge-tinted);
-    color: var(--color-cream);
-    font-weight: 600;
-  }
-
-  .nav-link {
-    position: relative;
-    display: flex;
-    min-height: 3rem;
-    align-items: center;
-    padding-inline: 1rem;
-    font-weight: 600;
-    line-height: 1.2;
-    text-align: center;
-  }
-
-  /* The line draws in from the left. */
-  .nav-link::after {
-    content: "";
-    position: absolute;
-    inset: auto 1rem 0.5rem;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--color-clay);
-    scale: 0 1;
-    transform-origin: left;
-    transition: scale 260ms var(--ease-out);
-  }
-
-  .nav-link[aria-current]::after {
-    scale: 1 1;
-  }
-
-  .footer-logo {
-    --fill: var(--color-cream);
-    width: fit-content;
-    padding: 0.5rem 1.25rem;
-  }
-
-  .menu-link {
-    display: block;
-    border-bottom: 1px solid rgb(28 26 23 / 0.14);
-    padding-block: 0.875rem;
-    font-family: var(--font-display);
-    font-size: var(--text-heading);
-    font-weight: 600;
-    line-height: var(--text-heading--line-height);
-  }
-
-  .menu-link[aria-current] {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.35rem;
-  }
-
-  .footer-link {
-    display: flex;
-    min-height: 3rem;
-    align-items: center;
-    text-decoration: underline;
-    text-underline-offset: 0.25rem;
-  }
-
-  /* A glass panel with a short fade and drop. */
-  .menu {
-    width: calc(100% - 1rem);
-    max-width: 30rem;
-    max-height: calc(100dvh - 0.75rem);
-    margin: 0.375rem 0.5rem auto auto;
-    border-radius: 2rem;
-    @apply glass-float;
-    color: var(--color-ink);
-    opacity: 0;
-    translate: 0 -0.75rem;
-    overscroll-behavior: contain;
-    transition:
-      opacity 200ms var(--ease-out),
-      translate 200ms var(--ease-out),
-      overlay 200ms allow-discrete,
-      display 200ms allow-discrete;
-  }
-
-  .menu[open] {
-    opacity: 1;
-    translate: 0 0;
-
-    @starting-style {
-      opacity: 0;
-      translate: 0 -0.75rem;
-    }
-  }
-
-  .menu::backdrop {
-    background: rgb(28 26 23 / 0.25);
-  }
-
-  html:has(.menu[open]) {
-    overflow: hidden;
-  }
-
-  /* A glass label over the photo. */
-  .badge {
-    position: absolute;
-    bottom: 0.75rem;
-    left: 0.75rem;
-    border-radius: 2rem;
-    padding: 0.5rem 1.125rem;
-    @apply glass-float;
-    color: var(--color-ink);
-    /* The body font slashes its zeros, which reads badly in a price. */
-    font-family: var(--font-display);
-    font-size: var(--text-title);
-    font-variant-numeric: lining-nums;
-    font-weight: 600;
-    line-height: 1.5rem;
-  }
-
-  .card {
-    position: relative;
-    border-radius: 2rem;
-    padding: 0.75rem 0.75rem 1.25rem;
-    @apply glass;
-    transition: scale 320ms var(--ease-spring);
-  }
-
-  .card:has(.card-link:active) {
-    scale: 0.98;
-    transition-duration: 90ms;
-  }
-
-  .card-photo img {
-    transition: scale 600ms var(--ease-out);
-  }
-
-  /* The whole card is the tap target; the link's own words are its name. */
-  .card-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 2rem;
-  }
-
-  .card-link:focus-visible {
-    outline: none;
-  }
-
-  .card-link:focus-visible::after {
-    outline: 3px solid var(--color-clay);
-    outline-offset: 3px;
-  }
-
-  .skip-link {
-    position: absolute;
-    left: 1rem;
-    top: -6rem;
-    z-index: 20;
-    display: flex;
-    min-height: 3rem;
-    align-items: center;
-    border-radius: 2rem;
-    background: var(--color-clay);
-    padding-inline: 1.25rem;
-    color: var(--color-cream);
-  }
-
-  .skip-link:focus {
-    top: 1rem;
-  }
-
-  @media (hover: hover) {
-    .btn-secondary:hover {
-      --fill: rgb(255 255 255 / 0.8);
-    }
-
-    :is(.btn-primary, .btn-whatsapp):hover:not(:disabled) {
-      --fill: var(--color-clay-deep);
-    }
-
-    .nav-link:hover::after {
-      scale: 1 1;
-    }
-
-    .btn:hover svg {
-      rotate: -12deg;
-    }
-
-    .card:has(.card-link:hover) .card-photo img {
-      scale: 1.04;
-    }
-
-    .card-link:hover {
-      text-decoration: underline;
-      text-underline-offset: 0.25em;
-    }
-
-    .footer-link:hover {
-      color: var(--color-sand);
-    }
-  }
-}
-
-/* Staggered reveal, from components/stagger.tsx. After the eighth, children arrive together. */
-[data-stagger="wait"] > * {
-  opacity: 0;
-}
-
-[data-stagger="play"] > *,
-.menu[open] li {
-  animation: rise-in 620ms var(--ease-out) calc(var(--step, 7) * 70ms) backwards;
-}
-
-.menu[open] li {
-  animation-duration: 360ms;
-}
-
-:is([data-stagger], .menu ul) > * {
-  &:nth-child(1) {
-    --step: 0;
-  }
-  &:nth-child(2) {
-    --step: 1;
-  }
-  &:nth-child(3) {
-    --step: 2;
-  }
-  &:nth-child(4) {
-    --step: 3;
-  }
-  &:nth-child(5) {
-    --step: 4;
-  }
-  &:nth-child(6) {
-    --step: 5;
-  }
-  &:nth-child(7) {
-    --step: 6;
-  }
-}
-
-@keyframes rise-in {
+@keyframes rise {
   from {
-    opacity: 0;
-    translate: 0 1.5rem;
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu,
-  .menu[open] {
-    translate: none;
-  }
-
-  :is(.btn, .chip):active:not(:disabled),
-  .card:has(.card-link:active),
-  .card:has(.card-link:hover) .card-photo img {
-    scale: none;
-  }
-
-  .btn:hover svg {
-    rotate: none;
-  }
-
-  [data-stagger="play"] > *,
-  .menu[open] li {
-    animation-name: fade;
-    animation-delay: 0s;
-  }
-
-  .site-header {
-    transition: none;
+    translate: 0 1rem;
   }
 }

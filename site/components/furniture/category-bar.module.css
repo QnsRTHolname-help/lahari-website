@@ -1,0 +1,46 @@
+/* A floating bar below the site header. It moves up into the header's place while that is hidden. */
+.bar {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 9;
+  margin-inline: max(0.5rem, (100% - 75rem) / 2);
+  border-radius: 2rem;
+  overflow: clip;
+  transition: translate 320ms var(--ease-settle);
+}
+
+/* The bar is already glass, so only the chosen name gets a shape of its own. */
+.bar :global(.chip:not([aria-current])) {
+  --fill: transparent;
+  --edge: none;
+}
+
+.bar :global(.chip:focus-visible) {
+  outline-offset: 0;
+}
+
+@media (hover: hover) {
+  .bar :global(.chip:not([aria-current]):hover) {
+    --fill: rgb(255 255 255 / 0.6);
+  }
+}
+
+:global(html:has(.site-header[data-hidden]:not(:focus-within))) .bar {
+  translate: 0 -4.125rem;
+}
+
+@media (min-width: 64rem) {
+  .bar {
+    top: 5.5rem;
+  }
+
+  :global(html:has(.site-header[data-hidden]:not(:focus-within))) .bar {
+    translate: 0 -5.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

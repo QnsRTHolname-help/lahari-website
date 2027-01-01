@@ -1,45 +1,41 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import type { NavItem } from "../lib/nav";
-import { buttonClass } from "./button";
-import { NavLinks } from "./nav-links";
+import Link from "next/link";
+import { useRef } from "react";
+import { Button } from "./button";
+import { NAV_LINKS } from "./nav-links";
 
-/** A native dialog: it traps focus, closes on Escape and returns focus to the Menu button. */
-export function MobileMenu({ items, children }: { items: NavItem[]; children: ReactNode }) {
+// A modal <dialog> gives the focus trap, Escape and focus return without extra code.
+export function MobileMenu() {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
 
-  // The desktop header takes over at this width, so an open menu must not stay behind.
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 64rem)");
-    const closeOnDesktop = () => desktop.matches && dialog.current?.close();
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
-
   return (
-    <div className="lg:hidden">
-      <button type="button" className={buttonClass("secondary", "max-sm:px-4")} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+    <>
+      {/* Only the button hides on wide screens, so a sheet left open on rotation stays closable. */}
+      <Button className="lg:hidden" variant="secondary" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         Menu
-      </button>
-      <dialog ref={dialog} className="menu" aria-label="Menu" onClick={(event) => event.target === dialog.current && close()}>
-        <div className="px-6 pb-6">
-          <div className="-mr-4 flex h-15 items-center justify-end">
-            <button type="button" className={buttonClass("secondary")} onClick={close}>
-              Close
-            </button>
-          </div>
-          <nav aria-label="Main">
-            <ul>
-              <NavLinks items={items} className="menu-link" onNavigate={close} />
-            </ul>
-          </nav>
-          <div className="pt-6" onClick={close}>
-            {children}
-          </div>
-        </div>
+      </Button>
+      <dialog
+        ref={dialog}
+        aria-label="Menu"
+        className="menu-sheet m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-y-auto bg-cream px-6 py-4 text-ink open:flex"
+      >
+        <Button variant="secondary" className="self-end" onClick={close}>
+          Close
+        </Button>
+        <nav aria-label="Main" className="mt-6">
+          <ul>
+            {NAV_LINKS.map(({ href, label }) => (
+              <li key={href} className="border-b border-sand">
+                <Link href={href} onClick={close} className="block py-4 font-display text-heading font-semibold transition-colors hover:text-clay active:text-clay">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </dialog>
-    </div>
+    </>
   );
 }

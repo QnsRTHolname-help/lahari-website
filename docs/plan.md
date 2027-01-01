@@ -16,7 +16,7 @@ Read "Decisions" plus the one step you are working on. Create a folder for a ste
 | Images | R2. The admin's browser resizes each upload to 800 px and 1600 px WebP | No paid image service |
 | Admin login | Cloudflare Access, email one-time code. The app also verifies the Access token | No passwords to store or leak |
 | Cart and calculator answers | Browser `localStorage` | No customer accounts or customer data on the server |
-| Motion | `motion` library plus CSS | One animation dependency |
+| Motion | CSS for feedback and the intro, GSAP ScrollTrigger for scroll scenes, Framer Motion for the hero entrance, three.js (WebGL) for its photo ring, Lenis for smooth scrolling | Asked for by the client |
 | Money | Whole rupees as integers, shown with `en-IN` formatting (5,00,00,000) | Indian number grouping |
 
 ## Rules for every step
@@ -24,7 +24,7 @@ Read "Decisions" plus the one step you are working on. Create a folder for a ste
 - Design at 375 px wide first, then tablet and desktop.
 - Body text at least 18 px, tap targets at least 48 px, text contrast at least 4.5:1.
 - Everything works by tap and by keyboard. No feature depends on hover.
-- With `prefers-reduced-motion`, movement becomes a short fade.
+- Animations are always on for every visitor, whatever the device's reduced-motion setting (the client's decision, 2026-12-31). There is no off switch.
 - Text, prices and photos come from the database, never from page code.
 - The WhatsApp number is one setting, read in one place.
 
@@ -74,33 +74,33 @@ Done when: the user approves the direction, and all parts pass the contrast and 
 
 ## Step 4: Home page
 
-Tell one story by scrolling: an interior and its furniture come together as a single home.
+Tell one story by scrolling: interior and furniture become one home.
 
-- Open on one large interior photo.
-- Then the interior section with 4 main photos, and the furniture section with 4 main categories.
-- Between them, polygon pieces of interior and furniture photos join into one finished room as the visitor scrolls. This works with any photos, so the client's own can replace them later.
+- Intro once per visit, then hero, statement, the room built layer by layer, 4 stacking interior cards, a sideways furniture gallery and a WhatsApp close.
+- The room layers are placeholder drawings. See `public/room-layers/README.md` for the real images.
+- The WhatsApp number (migration 0008) comes from the public Instagram and is not confirmed.
 
 Done when: all links reach the right category, the story still reads correctly without animation, and the largest image appears within 2.5 s on a mid-range phone over 4G.
 
 ## Step 5: Interior page
 
-- A sticky, swipeable bar: All, Kitchen, Bedroom, Living Room, Worship Area, Bathroom, Office.
-- All works show first. Tapping a room filters to it with a smooth transition, and has its own shareable address.
-- Every work has photos and a description, and opens in a full-screen gallery with swipe and close.
+- A category bar at the top: kitchen, bedroom, living room and the rest.
+- All works show first. Tapping a category filters to that room and has its own shareable address.
+- Every work has photos and a description, and opens in a larger view.
 
-Done when: filtering works, back and refresh keep the chosen room, and an empty room shows a helpful message.
+Done when: filtering works, back and refresh keep the chosen category, and an empty category shows a helpful message.
 
 ## Step 6: Budget calculator
 
-At the end of the interior page, one question at a time with a progress bar and a Back button.
+At the end of the interior page, one question at a time with a progress marker and a back button.
 
-1. Place: House, Apartment, Office, Shop, Other.
-2. Areas to design, suited to the place. Several can be chosen. The admin edits each list.
-3. Number of rooms, with + and - buttons.
+1. Which place: house, office and others.
+2. Which areas: living hall, kitchen, bedroom, worship area and the rest. Several can be chosen.
+3. How many rooms in total.
 4. Budget: a slider from ₹50,000 to ₹5,00,00,000. It moves in proportional steps, because an even scale would squeeze every budget under ₹10 lakh into 2% of the bar.
-5. Summary, with a button that opens WhatsApp with the message ready.
+5. Contact: opens WhatsApp with the message ready.
 
-Message: `Hi, I want interior work for my place. Place: House, Areas: Kitchen, Bedroom, Rooms: 4, Budget: ₹12,00,000`
+Message: `Hi, I want interior work for my place. Place: House. Areas: Kitchen, Bedroom. Total rooms: 4. Budget: ₹12,00,000.`
 
 Done when: tests cover the message and both ends of the slider, answers survive a refresh, and the link opens WhatsApp with the right text.
 
@@ -152,14 +152,12 @@ Done when: no critical or high findings remain, security headers are live, and a
 
 ## Step 12: Opening sequence and motion
 
-1. A cream screen with a polygon in the centre and a count to 100%, tied to real loading, 2.5 s at most.
-2. The screen splits like a door to show: "Welcome to LAHARI FURNITURES AND INTERIOR".
-3. The question "What are you interested in?" with three choices: Interior opens `/interior`, Furniture opens `/furniture`, Both opens `/`.
-4. The chosen page opens with a smooth transition.
+1. Closed walnut doors with a polygon plate and a count to 100%.
+2. The doors swing open straight onto the home page (the client's decision, 2027-01-01). No welcome or question screen.
 
-It plays once per browser session and can be skipped. The page is already loaded underneath, so search engines and shared links still work. After that, add page transitions, card and cart feedback and scroll effects across the site.
+It plays once per browser session, takes about 4 seconds and can be skipped. The page is already loaded underneath, so search engines and shared links still work. After that, add page transitions, card and cart feedback and scroll effects across the site.
 
-Done when: all three choices work, it does not replay in the same session, animation stays smooth on a mid-range Android phone, and the reduced-motion version works.
+Done when: the doors open onto the page, it does not replay in the same session, animation stays smooth on a mid-range Android phone, and it plays on every device.
 
 ## Step 13: Launch check
 
