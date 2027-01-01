@@ -131,22 +131,10 @@ export function scrollForStacked(card: HTMLElement): number {
   return top - stickAt;
 }
 
-/** Photos unmask and text rises the first time each is reached. Calm: they only fade. */
+/** Headings and stills appear the first time each is reached. Calm: they only fade. Groups use components/stagger.tsx. */
 export function buildReveals(root: HTMLElement, calm = false) {
-  const below = (selector: string) => all(root, selector).filter((el) => el.getBoundingClientRect().top > window.innerHeight);
-  const once = (el: Element) => ({ trigger: el, start: "top 88%", once: true });
-
-  if (calm) {
-    below("[data-rise], [data-mask]").forEach((el) => gsap.from(el, { opacity: 0, duration: 0.6, scrollTrigger: once(el) }));
-    return;
+  for (const el of all(root, "[data-rise]")) {
+    if (el.getBoundingClientRect().top <= window.innerHeight) continue;
+    gsap.from(el, { opacity: 0, ...(!calm && { y: 32 }), duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
   }
-
-  below("[data-rise]").forEach((el) => gsap.from(el, { opacity: 0, y: 32, duration: 0.8, ease: "power3.out", scrollTrigger: once(el) }));
-  below("[data-mask]").forEach((el) =>
-    gsap.fromTo(
-      el,
-      { clipPath: "inset(14% 10% 14% 10%)", opacity: 0 },
-      { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: once(el) },
-    ),
-  );
 }

@@ -19,7 +19,7 @@ export function SiteHeader({ site }: { site: Site }) {
         </nav>
         <div className="flex items-center gap-2">
           <CartLink />
-          <ChatButton href={site.chatHref} label={site.chatLabel} className="max-lg:hidden" />
+          <ChatButton href={site.chatHref} label={site.chatLabel} variant="secondary" className="max-lg:hidden" />
           <MobileMenu items={site.nav}>
             <ChatButton href={site.chatHref} label={site.chatLabel} className="w-full" />
           </MobileMenu>

@@ -29,11 +29,11 @@ export default async function Home() {
       <Intro welcome={text.home_welcome} skip={text.home_skip} />
       <HomeMotion>
         <RoomStory
-          title={text.home_hero_title}
           steps={[
+            { text: text.home_hero_title, lead: text.home_hero_text, link: { href: "/interior#planner", label: text.home_plan_button } },
             { text: text.home_room_step_2, link: { href: "/interior", label: text.home_interior_button } },
             { text: text.home_room_step_3, link: { href: "/furniture", label: text.home_furniture_button } },
-            { text: text.home_room_step_4 },
+            { text: text.home_room_step_4, link: null },
           ]}
           note={text.home_story_note}
         />

@@ -27,7 +27,7 @@
   inset: 0 0 auto;
   z-index: 11; /* over the site header */
   height: 3px;
-  background: var(--color-brass);
+  background: var(--color-clay);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -85,6 +85,22 @@
   color: var(--color-cocoa);
 }
 
+.room-words > * + * {
+  margin-top: 1rem;
+}
+
+/* On a short phone the room matters more than the second line. */
+@media (max-width: 63.99rem) and (max-height: 47rem) {
+  .home[data-motion] .room .text-lead {
+    display: none;
+  }
+}
+
+/* The first words wait for the intro to leave. */
+body:has(#intro[open]:not([data-phase="leave"])) .room-words > * {
+  animation-play-state: paused;
+}
+
 /* 2 Statement: cream words on a shaded photo. */
 .statement .stage {
   position: relative;
@@ -109,7 +125,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(rgb(28 26 23 / 0.15), rgb(28 26 23 / 0.8) 55%, rgb(28 26 23 / 0.88));
+    background: linear-gradient(rgb(28 26 23 / 0.1), rgb(28 26 23 / 0.25) 35%, rgb(28 26 23 / 0.82) 65%, rgb(28 26 23 / 0.88));
   }
 
   img {
@@ -236,13 +252,17 @@
 .closing {
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3rem;
+  display: grid;
+  place-items: center;
   overflow: clip;
   padding: 7rem 1.5rem;
   text-align: center;
+}
+
+.closing-words {
+  display: grid;
+  justify-items: center;
+  gap: 3rem;
 }
 
 .closing h2 {
@@ -254,10 +274,9 @@
   z-index: -1;
   width: min(120vw, 44rem);
   aspect-ratio: 1;
-  border: 2px solid var(--color-brass);
   transform: rotate(8deg);
   clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
-  background: color-mix(in srgb, var(--color-brass) 14%, transparent);
+  background: color-mix(in srgb, var(--color-clay) 8%, transparent);
 }
 
 /* Pinned scenes: only once components/home/home-motion.tsx has set data-motion. */
@@ -292,10 +311,22 @@
       display: none;
     }
 
+    /* The square is as large as the space the words leave. */
     .room-view {
       display: block;
-      width: min(100% - 1rem, 100svh - 22rem);
+      flex: 1;
       max-width: none;
+      min-height: 0;
+      aspect-ratio: auto;
+      container-type: size;
+    }
+
+    .room-square {
+      position: absolute;
+      inset: 0;
+      width: min(100cqw, 100cqh);
+      height: min(100cqw, 100cqh);
+      margin: auto;
     }
   }
 
@@ -342,8 +373,8 @@
       grid-template: minmax(0, 1fr) / 5fr 7fr;
       align-items: center;
       column-gap: 1.5rem;
-      max-width: 90rem;
-      margin-inline: auto;
+      /* The words line up with the header. */
+      padding-inline: max(0rem, (100% - 75rem) / 2);
       padding-block: var(--bar) 1.5rem;
     }
 
@@ -356,8 +387,7 @@
     }
 
     .room-view {
-      width: min(100%, 100svh - var(--bar) - 1.5rem);
-      justify-self: center;
+      align-self: stretch;
     }
 
     .room-note {
@@ -428,7 +458,7 @@
 
 .intro-loader polygon {
   fill: none;
-  stroke: var(--color-brass);
+  stroke: var(--color-clay);
   stroke-width: 3;
   stroke-dasharray: 1;
   stroke-dashoffset: calc(1 - var(--loaded, 0));
@@ -501,7 +531,7 @@
   }
 
   .intro .intro-welcome {
-    translate: none;
-    transition-property: opacity;
+    translate: none !important;
+    transition-property: opacity !important;
   }
 }

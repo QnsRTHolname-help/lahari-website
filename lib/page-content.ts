@@ -46,7 +46,9 @@ export const PAGES = pages({
     fields: {
       home_welcome: short("Welcome on the opening doors", "Welcome to Lahari Furnitures and Interiors"),
       home_skip: short("Button that skips the opening doors", "Skip"),
-      home_hero_title: short("Main heading, over the whole 3D room", "Interior and furniture, one masterpiece of a home"),
+      home_hero_title: short("Main heading", "Interior and furniture, one masterpiece of a home"),
+      home_hero_text: short("Line under the main heading", "Interior work and furniture, planned as one"),
+      home_plan_button: short("Button under the main heading, to the budget questions", "Plan my interior"),
       home_room_step_2: short("3D room without its furniture", "Lift the furniture out, and this is our interior work"),
       home_room_step_3: short("3D furniture without the room", "Lift the room away, and this is our furniture"),
       home_furniture_button: short("Button under that", "See furniture"),

@@ -73,6 +73,9 @@ async function expectReadable(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }
 
+// The home page opens with its intro once per visit; home.spec.ts tests that.
+test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("intro-seen", "1")));
+
 test("the shell passes the contrast, text and tap-size rules", async ({ page }) => {
   await page.goto("/");
   await expectReadable(page);
@@ -149,3 +152,26 @@ for (const path of ["/services", "/contact"]) {
     await expectReadable(page);
   });
 }
+test("a group below the first screen reveals once it is scrolled to", async ({ page }) => {
+  await page.goto("/");
+  const group = page.locator("main ul[data-stagger]").first();
+  await expect(group).toHaveAttribute("data-stagger", "wait");
+  await group.scrollIntoViewIfNeeded();
+  await expect(group).toHaveAttribute("data-stagger", "play");
+  await expect(group.locator("> li").last()).toHaveCSS("opacity", "1");
+});
+
+test("with reduced motion, a group fades without moving", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("[data-stagger='play'] > *").first()).toHaveCSS("animation-name", "fade");
+});
+
+test.describe("without scripts", () => {
+  test.use({ javaScriptEnabled: false });
+  test("every group is visible", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-stagger='wait']")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2 }).first()).toHaveCSS("opacity", "1");
+  });
+});
