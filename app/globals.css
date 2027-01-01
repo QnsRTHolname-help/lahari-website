@@ -15,7 +15,6 @@
   --color-cocoa: #55483b; /* quiet text on cream and linen */
   --color-clay: #6b4a32; /* walnut */
   --color-clay-deep: #533825; /* hover and pressed */
-  --color-brass: #b08d57; /* retired: clay is the one accent. Goes once the cart count and contact form stop using it. */
   --color-error: #a3271b;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

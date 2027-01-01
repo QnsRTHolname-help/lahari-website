@@ -13,5 +13,5 @@ export default defineConfig({
     },
   ],
   // Tests run against the Workers runtime, not `next dev`.
-  webServer: { command: "npm run preview", url: BASE_URL, timeout: 300_000, reuseExistingServer: false },
+  webServer: { command: "npm run media:load && npm run preview", url: BASE_URL, timeout: 300_000, reuseExistingServer: false },
 });
