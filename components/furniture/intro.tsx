@@ -27,7 +27,7 @@ export function Intro({ title, text, button, photos }: Props) {
       </div>
       <div className={`${styles.words} glass-float`}>
         <h1 className="max-w-[14ch] text-display lg:text-display-wide">{title}</h1>
-        <p className="mt-2 lg:mt-4">{text}</p>
+        <p className="mt-3 text-lead text-cocoa lg:mt-5">{text}</p>
         <ButtonLink href="#categories" className="mt-6">{button}</ButtonLink>
       </div>
     </section>
