@@ -1,6 +1,6 @@
 """The living room of the home page: model, materials, light and render settings. Nothing is downloaded.
 
-render-doors.py (the intro) and render-story.py (the four-step scene) run this file, then add their own camera.
+render-doors.py (the intro) runs this file, then adds its own camera.
 `stage_of` and `stage_until` say which objects belong to the finished room (8) and to earlier states.
 """
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HomeMotion } from "../../components/home/home-motion";
 import { Intro } from "../../components/home/intro";
-import { Closing, FurnitureGallery, Interiors, RoomStory, Statement } from "../../components/home/sections";
+import { Closing, FurnitureGallery, Hero, Interiors, Statement, Transformation } from "../../components/home/sections";
 import { listCategories } from "../../lib/content";
 import { database } from "../../lib/database";
 import { readPageContent } from "../../lib/page-content";
@@ -26,18 +26,31 @@ export default async function Home() {
 
   return (
     <>
-      <Intro welcome={text.home_welcome} skip={text.home_skip} />
+      <Intro welcome={text.home_welcome} skip={text.home_skip} photo={text.home_hero_photo} />
       <HomeMotion>
-        <RoomStory
-          steps={[
-            { text: text.home_hero_title, lead: text.home_hero_text, link: { href: "/interior#planner", label: text.home_plan_button } },
-            { text: text.home_room_step_2, link: { href: "/interior", label: text.home_interior_button } },
-            { text: text.home_room_step_3, link: { href: "/furniture", label: text.home_furniture_button } },
-            { text: text.home_room_step_4, link: null },
-          ]}
-          note={text.home_story_note}
+        <Hero
+          title={text.home_hero_title}
+          text={text.home_hero_text}
+          link={{ href: "/interior#planner", label: text.home_plan_button }}
+          photo={text.home_hero_photo}
+          alt={text.home_hero_alt}
         />
-        <Statement text={text.home_statement_text} photo={text.home_hero_photo} alt={text.home_hero_alt} />
+        <Statement text={text.home_statement_text} />
+        <Transformation
+          title={text.home_story_title}
+          note={text.home_story_note}
+          captions={[
+            text.home_step_1,
+            text.home_step_2,
+            text.home_step_3,
+            text.home_step_4,
+            text.home_step_5,
+            text.home_step_6,
+            text.home_step_7,
+            text.home_step_8,
+            text.home_step_9,
+          ]}
+        />
         {/* The first four of each, in the admin's order. */}
         {rooms.length > 0 && <Interiors title={text.home_interior_title} more={text.home_interior_button} rooms={rooms.slice(0, 4)} />}
         {furniture.length > 0 && <FurnitureGallery title={text.home_furniture_title} categories={furniture.slice(0, 4)} />}

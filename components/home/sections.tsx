@@ -1,86 +1,39 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
 import type { Category } from "../../lib/content";
 import { ButtonLink } from "../button";
 import { ChatButton } from "../chat-button";
 import { Stagger } from "../stagger";
 import { Photo } from "./photo";
-import { BARE_RUG, FURNITURE, ROOM, STEP_IMAGES } from "./room-layers";
+import { ROOM_LAYERS } from "./room-layers";
 
-function Layer({ src, eager = false, ...props }: { src: string; eager?: boolean } & ComponentProps<"img">) {
-  // eslint-disable-next-line @next/next/no-img-element -- static renders in public/
-  return <img src={src} alt="" loading={eager ? "eager" : "lazy"} width={1200} height={1200} {...props} />;
-}
-
-type Step = { text: string; lead?: string; link: { href: string; label: string } | null };
-
-/**
- * The opening: one room taken apart and put back by the scroll. Without motion it is four stills, one under the other.
- * The layered pictures in .room-view play the scene until the live 3D room takes over, and wherever it can not run.
- */
-export function RoomStory({ steps, note, children }: { steps: Step[]; note: string; children?: ReactNode }) {
+export function Hero({ title, text, link, photo, alt }: { title: string; text: string; link: { href: string; label: string }; photo: string; alt: string }) {
   return (
-    <section className="room" aria-labelledby="headline">
+    <section className="hero on-dark" aria-labelledby="headline">
       <div className="stage">
-        <ol className="room-steps page">
-          {steps.map(({ text, lead, link }, i) => (
-            <li key={i} data-step>
-              <Stagger onLoad={i === 0} className="room-words">
-                {i === 0 ? (
-                  <h1 id="headline" className="big">
-                    {text}
-                  </h1>
-                ) : (
-                  <p className="big">{text}</p>
-                )}
-                {lead && <p className="text-lead text-cocoa">{lead}</p>}
-                {link && (
-                  <div>
-                    <ButtonLink href={link.href} variant={i === 0 ? "primary" : "secondary"}>
-                      {link.label}
-                    </ButtonLink>
-                  </div>
-                )}
-              </Stagger>
-              <div className="room-still" data-rise>
-                {STEP_IMAGES[i].map((src) => (
-                  <Layer key={src} src={src} eager={i === 0} />
-                ))}
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div className="room-view" aria-hidden="true">
-          <div className="room-square">
-          <div className="room-layers">
-            <Layer src={ROOM.bare} data-room="bare" />
-            <Layer src={ROOM.shaded} data-room="shaded" eager fetchPriority="high" />
-            <div className="room-pieces">
-              {FURNITURE.map((src, i) => (
-                <div key={src} data-piece>
-                  {i === 0 && <Layer src={BARE_RUG} />}
-                  <Layer src={src} data-shade={i === 0 ? "" : undefined} eager />
-                </div>
-              ))}
-            </div>
-          </div>
-          {children}
-          </div>
+        <div className="hero-photo">
+          <Photo photo={photo} alt={alt} sizes="100vw" eager />
         </div>
-        <p className="room-note">{note}</p>
+        <div className="hero-words">
+          <Stagger onLoad className="hero-lines page">
+            <h1 id="headline" className="big">
+              {title}
+            </h1>
+            <p className="text-lead">{text}</p>
+            <div>
+              <ButtonLink href={link.href}>{link.label}</ButtonLink>
+            </div>
+          </Stagger>
+        </div>
       </div>
     </section>
   );
 }
 
-/** A full-screen photo that settles while its sentence lights up word by word. */
-export function Statement({ text, photo, alt }: { text: string; photo: string; alt: string }) {
+/** One sentence on its own screen, lighting up word by word. */
+export function Statement({ text }: { text: string }) {
   return (
-    <section className="statement on-dark">
+    <section className="statement">
       <div className="stage">
-        <div className="statement-photo">
-          <Photo photo={photo} alt={alt} sizes="100vw" />
-        </div>
         <p className="page big">
           {text.split(" ").map((word, i) => (
             <span key={i} data-word>
@@ -88,6 +41,35 @@ export function Statement({ text, photo, alt }: { text: string; photo: string; a
             </span>
           ))}
         </p>
+      </div>
+    </section>
+  );
+}
+
+/** An empty room built up layer by layer. Without motion: the finished room and every caption. */
+export function Transformation({ title, note, captions }: { title: string; note: string; captions: string[] }) {
+  return (
+    <section className="room" aria-labelledby="room-title">
+      <div className="stage">
+        <h2 id="room-title">{title}</h2>
+        <div className="room-view">
+          <div className="room-frame glass cut">
+            <div className="room-layers" role="img" aria-label={`${title}. ${note}`}>
+              {ROOM_LAYERS.map((src) => (
+                // eslint-disable-next-line @next/next/no-img-element -- static renders in public/
+                <img key={src} data-layer src={src} alt="" loading="lazy" width={1080} height={1350} />
+              ))}
+            </div>
+          </div>
+        </div>
+        <p className="room-note">{note}</p>
+        <ol className="room-captions">
+          {captions.map((caption, i) => (
+            <li key={i} data-caption>
+              {caption}
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
