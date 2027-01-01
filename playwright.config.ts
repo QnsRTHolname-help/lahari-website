@@ -17,7 +17,7 @@ export default defineConfig({
     { command: "node tests/e2e/access-server.mjs", url: "http://127.0.0.1:8799", reuseExistingServer: false },
     // Tests run against the Workers runtime, not `next dev`.
     {
-      command: "npm run preview -- --var ACCESS_TEAM_DOMAIN:http://127.0.0.1:8799 --var ACCESS_AUD:test-audience",
+      command: "npm run media:load && npm run preview -- --var ACCESS_TEAM_DOMAIN:http://127.0.0.1:8799 --var ACCESS_AUD:test-audience",
       url: BASE_URL,
       timeout: 300_000,
       reuseExistingServer: false,
