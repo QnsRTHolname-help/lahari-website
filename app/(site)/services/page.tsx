@@ -29,13 +29,13 @@ export default async function ServicesPage() {
     readContent(), listServices(env.DB), readSetting(env.DB, "whatsapp_number"),
   ]);
   return (
-    <Container className="pt-8 lg:pt-16">
+    <Container className="pt-8 lg:pt-12">
       <h1 className="text-display lg:text-display-wide">{words.services_title}</h1>
       {services.length === 0 ? (
-        <p className="mt-4 max-w-prose">{words.services_empty_text}</p>
+        <p className="mt-5 text-lead text-cocoa">{words.services_empty_text}</p>
       ) : (
         <>
-          <p className="mt-4 mb-8 max-w-prose lg:mb-12">{words.services_text}</p>
+          <p className="mt-5 mb-10 text-lead text-cocoa lg:mb-14">{words.services_text}</p>
           <ServiceCards
             buttonText={words.services_button}
             services={services.map((service) => ({

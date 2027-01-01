@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 /* The look Qns approved. Names and type scale match the first version of the home and interior pages.
-   Colour, 60/30/10: cream is the page; linen and ink are the bands; clay is for buttons and links.
+   Colour, 60/30/10: cream is the page; linen and ink are the bands; clay is the one accent.
+   Order of importance on a screen: one h1, one "lead" line, one filled button. Other buttons are
+   "secondary", and details are text-cocoa. Use clay only for what can be tapped, what is chosen, and the name.
    Surfaces are glass: "glass" for panels in the page, "glass-float" for anything that content slides under.
    Text on glass is ink, so it stays readable over any photo.
    tests/unit/contrast.test.ts reads the hex values. */
@@ -13,23 +15,27 @@
   --color-cocoa: #55483b; /* quiet text on cream and linen */
   --color-clay: #6b4a32; /* walnut */
   --color-clay-deep: #533825; /* hover and pressed */
-  --color-brass: #b08d57; /* shapes and lines, never text on cream */
+  --color-brass: #b08d57; /* retired: clay is the one accent. Goes once the cart count and contact form stop using it. */
   --color-error: #a3271b;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-settle: var(--ease-out);
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1); /* a small bounce, for things under a finger */
 
-  /* Nothing is under 18 px, apart from the second line of the name. */
+  /* Each step is 1.414 times the one before: 18, 25, 36, 51, 72 px. "lead" is the half step, 21 px.
+     Nothing is under 18 px, apart from the second line of the name. */
   --text-label: 1.125rem;
   --text-label--line-height: 1.5rem;
   --text-label--font-weight: 600;
   --text-body: 1.125rem;
   --text-body--line-height: 2rem;
-  --text-title: 1.5rem;
+  --text-lead: 1.338rem;
+  --text-lead--line-height: 2rem;
+  --text-title: 1.591rem;
   --text-title--line-height: 2rem;
   --text-heading: 2.25rem;
   --text-heading--line-height: 2.5rem;
-  --text-display: 3rem;
+  --text-display: 3.182rem;
   --text-display--line-height: 3.5rem;
   --text-display--letter-spacing: -0.02em;
   --text-display-wide: 4.5rem;
@@ -92,7 +98,17 @@
   }
 }
 
-/* The layout grid: 4 columns on phones, 12 on wide screens. Use with "page". */
+/* Space above a section, so sections read as separate things. */
+@utility section {
+  padding-top: 4.5rem;
+
+  @media (min-width: 64rem) {
+    padding-top: 7rem;
+  }
+}
+
+/* The layout grid: 4 columns on phones, 12 on wide screens. Use with "page", and give every
+   child a span, for example "col-span-full lg:col-span-5". */
 @utility grid-12 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -106,6 +122,7 @@
 
 @layer base {
   body {
+    -webkit-tap-highlight-color: transparent; /* buttons and cards answer a tap themselves */
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
   }
@@ -128,6 +145,10 @@
     font-family: var(--font-display);
     font-weight: 600;
     text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty; /* no single word left on the last line */
   }
 
   :focus-visible {
@@ -199,11 +220,21 @@
     line-height: 1.5rem;
     text-align: center;
     cursor: pointer;
-    transition: scale 150ms var(--ease-settle);
   }
 
-  .btn:active {
-    scale: 0.97;
+  /* Gives under the finger, then springs back. */
+  .btn,
+  .chip {
+    transition: scale 320ms var(--ease-spring);
+  }
+
+  :is(.btn, .chip):active:not(:disabled) {
+    scale: 0.95;
+    transition-duration: 90ms;
+  }
+
+  .btn svg {
+    transition: rotate 320ms var(--ease-spring);
   }
 
   .btn:disabled {
@@ -230,6 +261,15 @@
     background: #fff;
     padding: 0.625rem 1rem;
     color: var(--color-ink);
+    transition:
+      border-color 160ms,
+      box-shadow 160ms;
+  }
+
+  .field:focus-visible {
+    border-color: var(--color-clay);
+    box-shadow: 0 0 0 4px rgb(107 74 50 / 0.18);
+    outline-offset: -2px;
   }
 
   .field[aria-invalid="true"] {
@@ -273,6 +313,7 @@
   }
 
   .nav-link {
+    position: relative;
     display: flex;
     min-height: 3rem;
     align-items: center;
@@ -280,11 +321,23 @@
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
-    text-underline-offset: 0.5rem;
   }
 
-  .nav-link[aria-current] {
-    text-decoration: underline;
+  /* The line draws in from the left. */
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 1rem 0.5rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-clay);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 260ms var(--ease-out);
+  }
+
+  .nav-link[aria-current]::after {
+    scale: 1 1;
   }
 
   .footer-logo {
@@ -376,6 +429,16 @@
     border-radius: 2rem;
     padding: 0.75rem 0.75rem 1.25rem;
     @apply glass;
+    transition: scale 320ms var(--ease-spring);
+  }
+
+  .card:has(.card-link:active) {
+    scale: 0.98;
+    transition-duration: 90ms;
+  }
+
+  .card-photo img {
+    transition: scale 600ms var(--ease-out);
   }
 
   /* The whole card is the tap target; the link's own words are its name. */
@@ -422,13 +485,16 @@
       --fill: var(--color-clay-deep);
     }
 
-    .nav-link {
-      border-radius: 2rem;
-      transition: background-color 160ms;
+    .nav-link:hover::after {
+      scale: 1 1;
     }
 
-    .nav-link:hover {
-      background: rgb(255 255 255 / 0.6);
+    .btn:hover svg {
+      rotate: -12deg;
+    }
+
+    .card:has(.card-link:hover) .card-photo img {
+      scale: 1.04;
     }
 
     .card-link:hover {
@@ -439,6 +505,51 @@
     .footer-link:hover {
       color: var(--color-sand);
     }
+  }
+}
+
+/* Staggered reveal, from components/stagger.tsx. After the eighth, children arrive together. */
+[data-stagger="wait"] > * {
+  opacity: 0;
+}
+
+[data-stagger="play"] > *,
+.menu[open] li {
+  animation: rise-in 620ms var(--ease-out) calc(var(--step, 7) * 70ms) backwards;
+}
+
+.menu[open] li {
+  animation-duration: 360ms;
+}
+
+:is([data-stagger], .menu ul) > * {
+  &:nth-child(1) {
+    --step: 0;
+  }
+  &:nth-child(2) {
+    --step: 1;
+  }
+  &:nth-child(3) {
+    --step: 2;
+  }
+  &:nth-child(4) {
+    --step: 3;
+  }
+  &:nth-child(5) {
+    --step: 4;
+  }
+  &:nth-child(6) {
+    --step: 5;
+  }
+  &:nth-child(7) {
+    --step: 6;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
   }
 }
 
@@ -454,8 +565,20 @@
     translate: none;
   }
 
-  .btn:active {
+  :is(.btn, .chip):active:not(:disabled),
+  .card:has(.card-link:active),
+  .card:has(.card-link:hover) .card-photo img {
     scale: none;
+  }
+
+  .btn:hover svg {
+    rotate: none;
+  }
+
+  [data-stagger="play"] > *,
+  .menu[open] li {
+    animation-name: fade;
+    animation-delay: 0s;
   }
 
   .site-header {
