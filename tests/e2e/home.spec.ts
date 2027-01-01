@@ -19,39 +19,60 @@ const playing = (page: Page) => expect(page.locator(".home")).toHaveAttribute("d
 
 test.describe("intro", () => {
   const intro = (page: Page) => page.locator("dialog#intro");
+  /** The closed doors are drawn and start to open. This browser draws 3D in software, so give it time. */
+  const opening = async (page: Page) => {
+    await expect(intro(page)).toHaveAttribute("data-phase", "open", { timeout: 10_000 });
+    await expect(intro(page).locator("canvas")).toBeVisible();
+  };
 
   test("counts, opens the doors, welcomes and gives way to the page, once per visit", async ({ page }) => {
+    test.slow();
+    const requests: string[] = [];
+    const scripts: Promise<string>[] = [];
+    page.on("request", (request) => requests.push(request.url()));
+    page.on("response", (response) => response.url().endsWith(".js") && scripts.push(response.text().catch(() => "")));
+    const three = async () => (await Promise.all(scripts)).some((text) => text.includes("WebGLRenderer"));
     await page.goto("/");
     await expect(intro(page)).toBeVisible();
     await expect(intro(page).getByRole("button", { name: "Skip" })).toBeFocused();
-    await expect(intro(page)).toHaveAttribute("data-phase", "open", { timeout: 8000 });
+    await opening(page);
     await expect(intro(page).locator(".intro-count")).toHaveText("100%");
-    await expect.poll(() => intro(page).locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0.3);
-    await expect(intro(page)).toHaveAttribute("data-phase", "welcome", { timeout: 8000 });
+    await expect(intro(page)).toHaveAttribute("data-phase", "welcome", { timeout: 20_000 });
+    await expect(intro(page).locator("canvas")).toBeVisible();
     await expect(intro(page).locator(".intro-welcome")).toHaveText("Welcome to Lahari Furnitures and Interiors");
     await expect(page.getByText("What are you interested in?")).toHaveCount(0);
     await expect(intro(page).getByRole("link")).toHaveCount(0);
     // Closes by itself.
-    await expect(intro(page)).toHaveAttribute("data-phase", "leave", { timeout: 8000 });
+    await expect(intro(page)).toHaveAttribute("data-phase", "leave", { timeout: 10_000 });
     await expect(intro(page)).toBeHidden();
-    await page.reload();
+    expect(await three()).toBe(true);
+    // The same visit again: neither the model nor three.js is asked for.
+    requests.length = scripts.length = 0;
+    await page.reload({ waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(intro(page)).toBeHidden();
+    expect(requests.filter((url) => url.includes("/opening/"))).toEqual([]);
+    expect(await three()).toBe(false);
   });
 
-  test("goes on without the doors when their video does not arrive", async ({ page }) => {
-    await page.route("**/doors/*.{webm,mp4}", (route) => route.abort());
+  test("goes on without the doors when the model does not arrive", async ({ page }) => {
+    await page.route("**/opening/opening.glb", (route) => route.abort());
     await page.goto("/");
     await expect(intro(page)).toHaveAttribute("data-phase", "welcome", { timeout: 8000 });
+    await expect(intro(page).locator("canvas")).toBeHidden();
     await expect(intro(page)).toBeHidden({ timeout: 8000 });
     await playing(page);
   });
 
-  test("goes on when the video stops halfway", async ({ page }) => {
+  test("goes on when the graphics are lost halfway", async ({ page }) => {
     await page.goto("/");
-    await expect(intro(page)).toHaveAttribute("data-phase", "open", { timeout: 8000 });
-    await intro(page).locator("video").evaluate((video: HTMLVideoElement) => video.pause());
-    await expect(intro(page)).toHaveAttribute("data-phase", "welcome", { timeout: 8000 });
+    await opening(page);
+    await intro(page)
+      .locator("canvas")
+      .evaluate((canvas: HTMLCanvasElement) => canvas.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+    await expect(intro(page)).toHaveAttribute("data-phase", "welcome");
+    await expect(intro(page).locator("canvas")).toBeHidden();
+    await expect(intro(page)).toBeHidden({ timeout: 8000 });
   });
 
   test("going back during the doors leaves nothing running", async ({ page }) => {
@@ -59,7 +80,7 @@ test.describe("intro", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/interior");
     await page.getByRole("banner").getByRole("link", { name: /Lahari/i }).first().tap();
-    await expect(intro(page)).toHaveAttribute("data-phase", "open", { timeout: 8000 });
+    await opening(page);
     await page.goBack();
     await expect(intro(page)).toHaveCount(0);
     await page.waitForTimeout(6000); // past every timer of the intro
@@ -67,12 +88,16 @@ test.describe("intro", () => {
   });
 
   test("Skip in the middle of the doors stops everything", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/");
-    await expect(intro(page)).toHaveAttribute("data-phase", "open", { timeout: 8000 });
+    await opening(page);
     await intro(page).getByRole("button", { name: "Skip" }).tap();
     await expect(intro(page)).toBeHidden();
     await expect(intro(page)).not.toHaveAttribute("data-phase");
-    expect(await intro(page).locator("video").evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+    await page.waitForTimeout(1000);
+    await expect(intro(page)).not.toHaveAttribute("data-phase");
+    expect(errors).toEqual([]);
   });
 
   test("Skip works from the start, even if the app's scripts never arrive", async ({ page }) => {
@@ -83,9 +108,14 @@ test.describe("intro", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  test("Escape closes it", async ({ page }) => {
+  test("Escape closes it, during the count and during the doors", async ({ page }) => {
     await page.goto("/");
     await expect(intro(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(intro(page)).toBeHidden();
+    await page.evaluate(() => sessionStorage.removeItem("intro-seen"));
+    await page.reload();
+    await opening(page);
     await page.keyboard.press("Escape");
     await expect(intro(page)).toBeHidden();
   });
@@ -110,17 +140,17 @@ test.describe("intro", () => {
 test.describe("on a device that asks for reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  test("the intro is a short fade, without the door video", async ({ page }) => {
-    const doors: string[] = [];
-    page.on("request", (request) => request.url().includes("/doors/") && doors.push(request.url()));
+  test("the intro is a short fade, without the 3D opening", async ({ page }) => {
+    const model: string[] = [];
+    page.on("request", (request) => request.url().includes("/opening/") && model.push(request.url()));
     await page.goto("/");
     const intro = page.locator("dialog#intro");
     await expect(intro).toHaveAttribute("data-phase", "welcome");
-    await expect(intro.locator("video")).toBeHidden();
+    await expect(intro.locator("canvas")).toBeHidden();
     await expect(intro.locator(".intro-photo")).toHaveCSS("scale", "1");
     await expect(intro.locator(".intro-welcome")).toHaveText("Welcome to Lahari Furnitures and Interiors");
     await expect(intro).toBeHidden({ timeout: 8000 });
-    expect(doors).toEqual([]);
+    expect(model).toEqual([]);
   });
 
   test("the page is complete, unpinned and scrolls by itself, with no buttons for it", async ({ page }) => {
@@ -236,7 +266,7 @@ test("a shared link shows the opening photo", async ({ page, request }) => {
 
   test("the intro's photo lands exactly on the hero's", async ({ page }) => {
     await page.addInitScript(() => sessionStorage.removeItem("intro-seen"));
-    await page.route("**/doors/*.{webm,mp4}", (route) => route.abort());
+    await page.route("**/opening/opening.glb", (route) => route.abort());
     await page.goto("/");
     await playing(page);
     await expect(page.locator("dialog#intro")).toHaveAttribute("data-phase", "welcome", { timeout: 8000 });

@@ -2,5 +2,7 @@
   Cache-Control: public,max-age=31536000,immutable
 /room-layers/*
   Cache-Control: public,max-age=3600
-/doors/*
+/opening/*
   Cache-Control: public,max-age=3600
+/opening/*.glb
+  Content-Type: model/gltf-binary

@@ -414,7 +414,8 @@ body:has(#intro[open]:not([data-phase="leave"])) .hero-lines > * {
 }
 
 /* Intro. A closed dialog shows nothing, so without the script there is no intro.
-   About 6.5 s: the count on cream, the walk through the doors, the welcome over the hero photo.
+   The count on cream, then the 3D opening (data-3d, opening-3d.ts) with the welcome over the finished room,
+   which gives way to the hero photo. Without 3D the welcome comes straight over the photo.
    intro-script.ts sets data-phase; its WELCOME and LEAVE times match the ones here. */
 .intro {
   --hero-scale: 1; /* where the hero photo starts, in components/home/scenes.ts */
@@ -452,22 +453,39 @@ body:has(#intro[open]:not([data-phase="leave"])) .hero-lines > * {
   transition: scale 2300ms cubic-bezier(0.16, 0.7, 0.3, 1);
 }
 
-.intro-doors {
+.intro-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  background: center / cover no-repeat;
+  visibility: hidden;
 }
 
-.intro:is([data-phase="welcome"], [data-phase="leave"]) .intro-doors {
-  opacity: 0;
-  scale: 1.12;
-  transition: opacity 800ms ease-in-out, scale 1000ms ease-out;
+/* The photo waits underneath, already where the hero has it. */
+.intro[data-3d] {
+  .intro-canvas {
+    visibility: visible;
+  }
+
+  .intro-photo {
+    scale: var(--hero-scale);
+    transition: none;
+  }
+
+  &[data-phase] .intro-loader {
+    transition-duration: 300ms;
+  }
+
+  &[data-phase="leave"] .intro-canvas {
+    opacity: 0;
+    scale: 1.08;
+    transition:
+      opacity 900ms ease-in-out,
+      scale 900ms ease-in;
+  }
 }
 
-/* The brand shape draws itself as the video arrives. */
+/* The brand shape draws itself as the model arrives. */
 .intro-loader {
   position: absolute;
   inset: 0;
@@ -559,7 +577,6 @@ body:has(#intro[open]:not([data-phase="leave"])) .hero-lines > * {
   }
 
   .progress,
-  .intro-doors,
   .intro-loader {
     display: none;
   }
