@@ -5,9 +5,12 @@ import { freshDatabase } from "./database";
 type Licence = { source: string; author: string; licence: string };
 
 let database: Awaited<ReturnType<typeof freshDatabase>>;
+// Read before any test changes the rows.
+let starterPhotos: string[];
 
 beforeAll(async () => {
   database = await freshDatabase();
+  starterPhotos = await referencedPhotos();
 });
 
 afterAll(async () => {
@@ -19,11 +22,13 @@ async function rows<T = Record<string, unknown>>(sql: string): Promise<T[]> {
 }
 
 async function referencedPhotos(): Promise<string[]> {
+  // Two reads, because D1 allows at most five SELECTs in one UNION.
   const found = await rows<{ photo: string }>(
     `SELECT photo FROM categories UNION SELECT photo FROM project_photos
-     UNION SELECT photo FROM products UNION SELECT photo FROM services`,
+     UNION SELECT photo FROM products UNION SELECT photo FROM product_photos UNION SELECT photo FROM services`,
   );
-  return found.map((row) => row.photo).sort();
+  const inSettings = await rows<{ photo: string }>("SELECT value AS photo FROM settings WHERE key LIKE 'home_%_photo'");
+  return [...new Set([...found, ...inSettings].map((row) => row.photo))].sort();
 }
 
 const manifest = (): Record<string, Licence> => JSON.parse(readFileSync("media/photos.json", "utf8"));
@@ -66,9 +71,11 @@ describe("starter content", () => {
     );
     expect(await rows("SELECT * FROM placeholders WHERE table_name <> 'settings'")).toHaveLength(total);
     expect(await rows("SELECT label FROM placeholders WHERE table_name = 'settings'")).toEqual(expect.arrayContaining([
-      { label: "whatsapp_number" },
-      { label: "tagline" },
+      { label: "furniture_text" },
+      { label: "furniture_title" },
+      { label: "home_hero_photo" },
       { label: "intro" },
+      { label: "tagline" },
     ]));
     for (const table of ["categories", "projects", "products", "services"]) {
       await expect(rows(`SELECT id FROM ${table} WHERE is_placeholder = 0`)).resolves.toEqual([]);
@@ -98,7 +105,7 @@ describe("starter content", () => {
 
 describe("photos", () => {
   test("every referenced photo exists at 800 and 1600 px", async () => {
-    const photos = await referencedPhotos();
+    const photos = starterPhotos;
     expect(photos.length).toBeGreaterThan(0);
     for (const photo of photos) {
       for (const width of [800, 1600]) {
@@ -109,9 +116,9 @@ describe("photos", () => {
     }
   });
 
-  test("every referenced photo has a licence record, with no unused records", async () => {
+  test("every referenced photo has a licence record, with no unused records", () => {
     const records = manifest();
-    expect(Object.keys(records).sort()).toEqual(await referencedPhotos());
+    expect(Object.keys(records).sort()).toEqual(starterPhotos);
     for (const [photo, record] of Object.entries(records)) {
       expect(record.source, photo).toMatch(/^https:\/\/(unsplash\.com\/photos|www\.pexels\.com\/photo)\//);
       expect(record.author, photo).not.toBe("");

@@ -2,10 +2,13 @@
 // categories, works, services and contact details, which have screens of their own.
 // The key is the row in "settings". A missing row shows the fallback, so a new field needs no migration.
 
+import { PHOTO_KEY } from "./photos";
+
 type Field = {
   label: string;
   kind: "short" | "long" | "photo";
   fallback: string;
+  hint?: string;
   optional?: true; // may be left empty
 };
 
@@ -20,8 +23,14 @@ export const PAGES = pages({
     title: "Every page",
     path: "/",
     fields: {
-      site_logo: { label: "Logo", kind: "photo", fallback: "", optional: true },
-      tagline: short("Slogan", "Rooms and furniture, made to fit together"),
+      site_logo: {
+        label: "Logo",
+        kind: "photo",
+        fallback: "",
+        optional: true,
+        hint: "Shown on a cream background, so a white or very pale logo won't be visible. Without one, the business name is shown.",
+      },
+      tagline: short("Slogan", "One home, from the walls to the sofa."),
       intro: long("Line under the slogan", "We plan your interior and build the furniture for it."),
       nav_interior: short("Menu: interior", "Interior"),
       nav_furniture: short("Menu: furniture", "Furniture"),
@@ -37,19 +46,35 @@ export const PAGES = pages({
     title: "Home page",
     path: "/",
     fields: {
+      home_welcome: short("Welcome on the opening doors", "Welcome to Lahari Furnitures and Interiors"),
+      home_skip: short("Button that skips the opening doors", "Skip"),
       home_hero_photo: photo("Large photo at the top", "stock-service-home"),
-      home_hero_title: short("Main heading", "One home, made together"),
-      home_hero_text: long("Text under the main heading", "Interior work and furniture, planned as one."),
-      home_interior_title: short("Interior part: heading", "It starts with the room"),
-      home_interior_text: long("Interior part: text", "Choose a room to see interior work."),
-      home_story_photo: photo("Finished room photo", "stock-living-hall"),
-      home_story_title: short("Finished room: heading", "Then the pieces come together"),
-      home_story_text: long("Finished room: text", "The room and its furniture become one home."),
-      home_furniture_title: short("Furniture part: heading", "Furniture that belongs in it"),
-      home_furniture_text: long("Furniture part: text", "Choose what you need to see the pieces."),
-      home_contact_title: short("Last part: heading", "Tell us about your home"),
-      home_contact_text: long("Last part: text", "Send a message on WhatsApp to begin."),
-      home_whatsapp_message: long("WhatsApp message", "Hi, I want to know more about interior work and furniture for my home."),
+      home_hero_alt: short("What that photo shows, for people who can't see it", "A finished living room"),
+      home_hero_title: short("Main heading", "Interior and furniture, one masterpiece of a home"),
+      home_hero_text: short("Line under the main heading", "Interior work and furniture, planned as one"),
+      home_plan_button: short("Button under the main heading, to the budget questions", "Plan my interior"),
+      home_statement_text: long(
+        "Large sentence after that photo",
+        "A home feels right when the walls, the light and the furniture are planned together",
+      ),
+      home_story_title: short("Room being built: heading", "From an empty room to home"),
+      home_step_1: short("Room being built: step 1", "It starts with an empty room"),
+      home_step_2: short("Room being built: step 2", "Walls and flooring set the mood"),
+      home_step_3: short("Room being built: step 3", "Light makes it warm"),
+      home_step_4: short("Room being built: step 4", "A rug marks where people gather"),
+      home_step_5: short("Room being built: step 5", "The sofa takes its place"),
+      home_step_6: short("Room being built: step 6", "A table within easy reach"),
+      home_step_7: short("Room being built: step 7", "Storage and art on the walls"),
+      home_step_8: short("Room being built: step 8", "A chair and some green"),
+      home_step_9: short("Room being built: step 9", "One finished home"),
+      home_story_note: short("Room being built: note", "3D illustration"),
+      home_interior_title: short("Interior part: heading", "Interiors"),
+      home_interior_button: short("Interior part: button", "See all work"),
+      home_furniture_title: short("Furniture part: heading", "Furniture"),
+      home_closing_title: short("Last part: heading", "Let's design your home"),
+      home_closing_button: short("Last part: WhatsApp button", "Chat on WhatsApp"),
+      home_whatsapp_message: long("WhatsApp message", "Hi, I visited your website and would love help designing my home."),
+      home_search_text: long("Text under the link in Google", "Interior work and furniture for your home, planned together. See our work and chat with us on WhatsApp."),
     },
   },
   interior: {
@@ -86,6 +111,8 @@ export const PAGES = pages({
       furniture_text: long("Text under the heading", "Choose a category to see the pieces."),
       furniture_categories_button: short("Button to the categories", "See categories"),
       furniture_products_button: short("Button to all products", "See all products"),
+      furniture_all_title: short("Name of the page with every product", "All Products"),
+      furniture_empty_text: long("Shown when a category has no products", "There are no products here yet."),
       furniture_search_text: long("Text under the link in Google", "See our furniture by category, with prices, and order on WhatsApp."),
     },
   },
@@ -108,6 +135,7 @@ export const PAGES = pages({
       services_text: long("Text under the heading", "Tap a service to read more."),
       services_empty_text: long("Shown when there are no services", "Our services will be listed here soon."),
       services_button: short("WhatsApp button on each service", "Enquire on WhatsApp"),
+      services_message: long("WhatsApp message starts with (the service name follows)", "Hi, I am interested in this service:"),
       services_search_text: long("Text under the link in Google", "See what each of our services covers, and ask about it on WhatsApp."),
     },
   },
@@ -116,11 +144,13 @@ export const PAGES = pages({
     path: "/contact",
     fields: {
       contact_title: short("Heading", "Contact"),
+      contact_text: long("Text under the heading", "Chat, call or visit us, or answer four short questions."),
       contact_visit_title: short("Address part: heading", "Visit us"),
       contact_form_title: short("Questions: heading", "Send us your details"),
       contact_name_question: short("Question 1, name", "What is your name?"),
       contact_phone_question: short("Question 2, phone", "What is your phone number?"),
       contact_interest_question: short("Question 3, interest", "What are you interested in?"),
+      contact_other_interest: short("Question 3, last choice", "Something else"),
       contact_message_question: short("Question 4, message", "What would you like to tell us?"),
       contact_message: long("WhatsApp message starts with", "Hi, I would like to get in touch."),
       contact_search_text: long(
@@ -137,7 +167,6 @@ export type ContentField = Field & { key: string };
 
 export const MAX_SHORT = 80;
 export const MAX_LONG = 500;
-const PHOTO = /^[a-z0-9-]{1,100}$/;
 
 export function fieldsOf(page: PageName): ContentField[] {
   return Object.entries(PAGES[page].fields as Record<string, Field>).map(([key, field]) => ({ key, ...field }));
@@ -152,7 +181,7 @@ function problemWith(field: ContentField | undefined, value: unknown): string | 
   if (typeof value !== "string") return "Enter some text.";
   const text = value.trim();
   if (text === "") return field.optional ? null : field.kind === "photo" ? "Add a photo." : "This can't be empty.";
-  if (field.kind === "photo") return PHOTO.test(text) ? null : "This photo can't be used. Remove it and add it again.";
+  if (field.kind === "photo") return PHOTO_KEY.test(text) ? null : "This photo can't be used. Remove it and add it again.";
   const max = field.kind === "short" ? MAX_SHORT : MAX_LONG;
   if (text.length > max) return `Keep this to ${max} characters or fewer.`;
   return field.kind === "short" && /[\r\n]/.test(text) ? "Keep this on one line." : null;

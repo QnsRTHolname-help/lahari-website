@@ -119,7 +119,7 @@ Done when: tests cover the message, a changed price shows correctly in an existi
 ## Step 8: Services and contact
 
 - Services: each service opens in place to show its description and photo.
-- Contact: one card per question (name, what they need, location, preferred time), then WhatsApp with the message ready. A direct WhatsApp button is always visible.
+- Contact: one card per question (name, phone, interest, message), then WhatsApp with the message ready. A direct WhatsApp button is always visible.
 
 Done when: both pages work by keyboard, going back keeps earlier answers, and nothing typed is sent to our server.
 
@@ -173,7 +173,6 @@ Done when: all journeys pass on phone and desktop sizes, the placeholder check i
 
 | What | Needed by |
 |---|---|
-| WhatsApp number. Instagram shows 8123808308 and a second number that was cut off | Step 6 |
 | Logo file, if there is one | Step 3 |
 | List of services | Step 8 |
 | Admin email address | Step 9 |

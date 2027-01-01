@@ -73,12 +73,26 @@ async function expectReadable(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }
 
+// The home page opens with its intro once per visit; home.spec.ts tests that.
+test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("intro-seen", "1")));
+
 test("the shell passes the contrast, text and tap-size rules", async ({ page }) => {
   await page.goto("/");
   await expectReadable(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await expectReadable(page);
 });
+
+for (const path of ["/furniture", "/furniture/products", "/furniture/sofas/sofa-001", "/cart"]) {
+  test(`${path} passes the contrast, text and tap-size rules`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("lahari-cart", '[{"id":1,"quantity":2}]'));
+    await page.goto(path);
+    if (path === "/cart") await expect(page.getByTestId("cart-line")).toBeVisible();
+    await expectReadable(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expectReadable(page);
+  });
+}
 
 test("the menu opens, holds focus and closes", async ({ page }) => {
   await page.goto("/");
@@ -128,18 +142,29 @@ test("the header leaves on the way down and returns on the way up", async ({ pag
   await expect(header).toBeInViewport({ ratio: 1 });
 });
 
+for (const path of ["/services", "/contact"]) {
+  test(`${path} passes the contrast, text and tap-size rules`, async ({ page }) => {
+    await page.goto(path);
+    if (path === "/services") await page.getByRole("button", { name: /Construction/ }).tap();
+    await page.waitForTimeout(500); // the opening card and the first question fade in
+    await expectReadable(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expectReadable(page);
+  });
+}
+
 test("a group below the first screen reveals once it is scrolled to", async ({ page }) => {
   await page.goto("/");
-  const group = page.locator("ul[data-stagger]");
+  const group = page.locator("main ul[data-stagger]").first();
   await expect(group).toHaveAttribute("data-stagger", "wait");
-  await group.scrollIntoViewIfNeeded();
+  await group.locator("> *").first().scrollIntoViewIfNeeded();
   await expect(group).toHaveAttribute("data-stagger", "play");
-  await expect(group.locator("> li").last()).toHaveCSS("opacity", "1");
+  await expect(group.locator("> *").last()).toHaveCSS("opacity", "1");
 });
 
 test("with reduced motion, a group fades without moving", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/services");
   await expect(page.locator("[data-stagger='play'] > *").first()).toHaveCSS("animation-name", "fade");
 });
 
@@ -148,6 +173,6 @@ test.describe("without scripts", () => {
   test("every group is visible", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-stagger='wait']")).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 3 }).first()).toHaveCSS("opacity", "1");
+    await expect(page.getByRole("heading", { level: 2 }).first()).toHaveCSS("opacity", "1");
   });
 });

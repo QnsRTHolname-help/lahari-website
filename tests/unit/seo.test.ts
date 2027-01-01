@@ -29,7 +29,10 @@ describe("buildMetadata", () => {
 });
 
 test("business metadata states only confirmed facts", () => {
-  expect(Object.keys(businessJsonLd(SITE)).sort()).toEqual(["@context", "@id", "@type", "name", "url"]);
+  const empty = businessJsonLd(SITE, { phone: null, address: null });
+  expect(Object.keys(empty).sort()).toEqual(["@context", "@id", "@type", "name", "url"]);
+  const filled = businessJsonLd(SITE, { phone: { href: "tel:+919000000000", label: "+91 90000 00000" }, address: "1 Test Road,\nMangaluru 575001" });
+  expect(filled).toMatchObject({ telephone: "+919000000000", address: { streetAddress: "1 Test Road, Mangaluru 575001", postalCode: "575001" } });
 });
 
 describe("sitemapEntries", () => {
@@ -49,7 +52,8 @@ describe("sitemapEntries", () => {
     expect(urls).toContain("https://example.com/");
     expect(urls).toContain("https://example.com/interior/kitchen");
     expect(urls).toContain("https://example.com/furniture/beds");
-    expect(urls).not.toContain("https://example.com/furniture/sofas");
+    expect(urls).toContain("https://example.com/furniture/beds/bed-001");
+    expect(urls.some((url) => url.includes("/furniture/sofas"))).toBe(false);
     expect(urls.some((url) => /admin|cart/.test(url))).toBe(false);
   });
 });

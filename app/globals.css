@@ -584,3 +584,21 @@
     transition: none;
   }
 }
+
+/* Each question slides in; with reduced motion it only fades. */
+.contact-card {
+  animation: contact-card-in 280ms var(--ease-out);
+}
+
+@keyframes contact-card-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-card {
+    animation-name: fade;
+  }
+}

@@ -83,5 +83,45 @@
     "source": "https://unsplash.com/photos/person-marking-wooden-board-with-pencil-GfYA6q5ESLI",
     "author": "Craft Kitties",
     "licence": "Unsplash License"
+  },
+  "stock-sofa-green-detail": {
+    "source": "https://unsplash.com/photos/green-fabric-sofa-fZuleEfeA1Q",
+    "author": "Phillip Goldsberry",
+    "licence": "Unsplash License"
+  },
+  "stock-sofa-grey-detail": {
+    "source": "https://unsplash.com/photos/a-gray-couch-with-four-pillows-on-it-KEGGJPKxcSc",
+    "author": "Ambo Ampeng",
+    "licence": "Unsplash License"
+  },
+  "stock-bed-oak-detail": {
+    "source": "https://unsplash.com/photos/a-bed-sitting-in-a-bedroom-next-to-a-window-GJW6b9vim1s",
+    "author": "Slaapwijsheid.nl",
+    "licence": "Unsplash License"
+  },
+  "stock-bed-walnut-detail": {
+    "source": "https://unsplash.com/photos/a-bed-sitting-under-a-stair-case-next-to-a-window-AUeCiOpaSyY",
+    "author": "Martti Leetsar",
+    "licence": "Unsplash License"
+  },
+  "stock-table-solid-wood-detail": {
+    "source": "https://unsplash.com/photos/dining-room-with-wooden-table-chairs-and-forest-painting-xR-2reXMsOo",
+    "author": "Franco Debartolo",
+    "licence": "Unsplash License"
+  },
+  "stock-table-live-edge-detail": {
+    "source": "https://unsplash.com/photos/brown-wooden-table-with-chairs-mVe9UcjlNic",
+    "author": "Cameron Roberson",
+    "licence": "Unsplash License"
+  },
+  "stock-chair-wood-detail": {
+    "source": "https://unsplash.com/photos/a-wooden-chair-on-a-white-background-iBxQvOLuKb4",
+    "author": "Hongly Oung",
+    "licence": "Unsplash License"
+  },
+  "stock-armchair-detail": {
+    "source": "https://unsplash.com/photos/a-blue-chair-and-a-yellow-lamp-in-a-white-room-hE0nmTffKtM",
+    "author": "Virender Singh",
+    "licence": "Unsplash License"
   }
 }

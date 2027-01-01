@@ -1,19 +1,22 @@
 import type { Metadata, MetadataRoute } from "next";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { headers } from "next/headers";
 import { cache } from "react";
+import type { ContactDetails } from "./contact-details";
 import { listCategories } from "./content";
+import { productPath } from "./links";
 import { photoUrl } from "./photos";
+import { listProducts } from "./products";
 import { readSetting } from "./settings";
 import { getSite } from "./site";
+import { database } from "./database";
 
 export type Site = { name: string; origin: string };
 
 // The "site_url" setting is the final domain. Until it is set, the address being visited is used.
 export const getSeoSite = cache(async (): Promise<Site> => {
   const host = (await headers()).get("host") ?? "localhost";
-  const { env } = await getCloudflareContext({ async: true });
-  const [{ name }, siteUrl] = await Promise.all([getSite(), readSetting(env.DB, "site_url")]);
+  const db = await database();
+  const [{ name }, siteUrl] = await Promise.all([getSite(), readSetting(db, "site_url")]);
   return { name, origin: siteOrigin(siteUrl, host) };
 });
 
@@ -59,25 +62,39 @@ export function buildMetadata(site: Site, { title, description, path, photo, ind
   };
 }
 
-// Address, phone and opening hours are left out until the client confirms them.
-export function businessJsonLd(site: Site) {
+// Phone and address appear once they are filled in on the admin's contact screen.
+export function businessJsonLd(site: Site, { phone, address }: Pick<ContactDetails, "phone" | "address">) {
   return {
     "@context": "https://schema.org",
     "@type": "FurnitureStore",
     "@id": `${site.origin}/#business`,
     name: site.name,
     url: `${site.origin}/`,
+    ...(phone && { telephone: phone.href.replace("tel:", "") }),
+    ...(address && {
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: address.replace(/,?\s*\n\s*/g, ", "),
+        postalCode: address.match(/\b[1-9]\d{5}\b(?!.*\b[1-9]\d{5}\b)/s)?.[0],
+        addressCountry: "IN",
+      },
+    }),
   };
 }
 
 const PAGES = ["/", "/interior", "/furniture", "/furniture/products", "/services", "/contact"];
 
 export async function sitemapEntries(db: D1Database, origin: string): Promise<MetadataRoute.Sitemap> {
-  const [interior, furniture] = await Promise.all([listCategories(db, "interior"), listCategories(db, "furniture")]);
+  const [interior, furniture, products] = await Promise.all([
+    listCategories(db, "interior"),
+    listCategories(db, "furniture"),
+    listProducts(db),
+  ]);
   const paths = [
     ...PAGES,
     ...interior.map((category) => `/interior/${category.slug}`),
     ...furniture.map((category) => `/furniture/${category.slug}`),
+    ...products.map(productPath),
   ];
   return paths.map((path) => ({ url: new URL(path, origin).href }));
 }

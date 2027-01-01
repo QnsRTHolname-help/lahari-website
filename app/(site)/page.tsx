@@ -1,78 +1,61 @@
-import Link from "next/link";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { ButtonLink, chipClass } from "../../components/button";
-import { Card } from "../../components/card";
-import { ChatButton } from "../../components/chat-button";
-import { Container } from "../../components/container";
-import { Divider } from "../../components/divider";
-import { PhotoFrame } from "../../components/photo-frame";
-import { Stagger } from "../../components/stagger";
+import type { Metadata } from "next";
+import { HomeMotion } from "../../components/home/home-motion";
+import { Intro } from "../../components/home/intro";
+import { Closing, FurnitureGallery, Hero, Interiors, Statement, Transformation } from "../../components/home/sections";
 import { listCategories } from "../../lib/content";
-import { getSite } from "../../lib/site";
+import { database } from "../../lib/database";
+import { readPageContent } from "../../lib/page-content";
+import { pageMetadata } from "../../lib/seo";
+import { readSetting } from "../../lib/settings";
+import { whatsappLink } from "../../lib/whatsapp";
+import "../../components/home/home.css";
 
-type Product = { tag: string; name: string; photo: string; price: number };
+export async function generateMetadata(): Promise<Metadata> {
+  const text = await readPageContent(await database(), "home");
+  return pageMetadata({ description: text.home_search_text, path: "/", photo: text.home_hero_photo });
+}
 
-// A sample of the look, for approval. Step 4 of docs/plan.md replaces this page.
 export default async function Home() {
-  const { env } = await getCloudflareContext({ async: true });
-  const [{ tagline, intro, chatHref, chatLabel }, rooms, furniture, { results: products }] = await Promise.all([
-    getSite(),
-    listCategories(env.DB, "interior"),
-    listCategories(env.DB, "furniture"),
-    env.DB.prepare("SELECT tag, name, photo, price FROM products WHERE visible = 1 AND tag LIKE '%-002' ORDER BY id").all<Product>(),
+  const db = await database();
+  const [text, number, rooms, furniture] = await Promise.all([
+    readPageContent(db, "home"),
+    readSetting(db, "whatsapp_number"),
+    listCategories(db, "interior"),
+    listCategories(db, "furniture"),
   ]);
-  const room = rooms.find(({ slug }) => slug === "living-hall") ?? rooms[0];
 
   return (
     <>
-      <Container className="grid-12 items-center gap-y-12 pt-8 lg:pt-12">
-        <Stagger onLoad className="col-span-full lg:col-span-5">
-          <h1 className="max-w-[14ch] text-display lg:text-display-wide">{tagline}</h1>
-          <p className="mt-5 text-lead text-cocoa">{intro}</p>
-          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-            <ButtonLink href="/furniture">See furniture</ButtonLink>
-            <ButtonLink href="/interior" variant="secondary">
-              See interior work
-            </ButtonLink>
-          </div>
-        </Stagger>
-        {room && (
-          <div className="col-span-full lg:col-span-7">
-            <PhotoFrame photo={room.photo} alt={room.name} priority sizes="(min-width: 64rem) 58vw, 100vw" className="aspect-[4/5] sm:aspect-[16/9] lg:aspect-[5/6] lg:max-h-[40rem]" />
-          </div>
-        )}
-      </Container>
-
-      <Container className="section">
-        <h2 className="text-heading lg:text-display">Furniture</h2>
-        <ul className="mt-6 flex flex-wrap gap-2">
-          <li>
-            <Link href="/furniture/products" className={chipClass()} aria-current="true">
-              All products
-            </Link>
-          </li>
-          {furniture.map(({ slug, name }) => (
-            <li key={slug}>
-              <Link href={`/furniture/${slug}`} className={chipClass()}>
-                {name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <Stagger as="ul" className="grid-12 mt-8 gap-y-6">
-          {products.map(({ tag, name, photo, price }) => (
-            <li key={tag} className="col-span-full sm:col-span-2 lg:col-span-3">
-              <Card title={name} photo={photo} badge={`₹${price.toLocaleString("en-IN")}`} sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw">
-                <p className="text-cocoa">Sample, {tag}</p>
-              </Card>
-            </li>
-          ))}
-        </Stagger>
-        <div className="my-16">
-          <Divider />
-        </div>
-        <ChatButton href={chatHref} label={chatLabel} className="btn-large w-full sm:w-auto" />
-      </Container>
+      <Intro welcome={text.home_welcome} skip={text.home_skip} photo={text.home_hero_photo} />
+      <HomeMotion>
+        <Hero
+          title={text.home_hero_title}
+          text={text.home_hero_text}
+          link={{ href: "/interior#planner", label: text.home_plan_button }}
+          photo={text.home_hero_photo}
+          alt={text.home_hero_alt}
+        />
+        <Statement text={text.home_statement_text} />
+        <Transformation
+          title={text.home_story_title}
+          note={text.home_story_note}
+          captions={[
+            text.home_step_1,
+            text.home_step_2,
+            text.home_step_3,
+            text.home_step_4,
+            text.home_step_5,
+            text.home_step_6,
+            text.home_step_7,
+            text.home_step_8,
+            text.home_step_9,
+          ]}
+        />
+        {/* The first four of each, in the admin's order. */}
+        {rooms.length > 0 && <Interiors title={text.home_interior_title} more={text.home_interior_button} rooms={rooms.slice(0, 4)} />}
+        {furniture.length > 0 && <FurnitureGallery title={text.home_furniture_title} categories={furniture.slice(0, 4)} />}
+        <Closing title={text.home_closing_title} button={text.home_closing_button} href={whatsappLink(number, text.home_whatsapp_message)} />
+      </HomeMotion>
     </>
   );
 }
