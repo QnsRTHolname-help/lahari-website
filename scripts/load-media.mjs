@@ -1,4 +1,5 @@
-// Puts media/photos into the R2 bucket: local by default, the real bucket with --remote.
+// Puts the starter photos into the R2 buckets: local by default, the real ones with --remote.
+// Loads the home page's, then the rest of the site's with the same option.
 import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 
@@ -14,3 +15,5 @@ for (const file of readdirSync("media/photos").filter((name) => name.endsWith(".
     { stdio: "inherit" },
   );
 }
+
+await import("../site/scripts/load-media.mjs");

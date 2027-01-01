@@ -5,13 +5,12 @@
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // No database_id: wrangler finds each database in the account by its name.
   "d1_databases": [
+    // The home page.
     {
       "binding": "DB",
       "database_name": "lahari-db",
-      // PLACEHOLDER: replace with the id printed by `npx wrangler d1 create lahari-db`.
-      // Local development works with it; deploying does not.
-      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     },
     // Everything but the home page.
