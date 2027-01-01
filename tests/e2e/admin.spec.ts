@@ -167,7 +167,7 @@ test("page words and photos can be changed, and stay changed", async ({ page }) 
   await expect(page.getByText("This can't be empty.")).toBeVisible();
 
   await heading.fill(title);
-  await page.getByLabel("Large photo after the 3D room file").setInputFiles(await makePhoto(page, 2000, 1500));
+  await page.getByLabel("Large photo at the top file").setInputFiles(await makePhoto(page, 2000, 1500));
   await expect(save).toHaveText("Save 3 changes");
   await save.click();
   await expect(page.getByText("Saved. The website shows it now.")).toBeVisible();

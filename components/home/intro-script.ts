@@ -1,53 +1,64 @@
+import type { gsap } from "gsap";
+
+export type Opening = {
+  model: Promise<ArrayBuffer>;
+  signal: AbortSignal;
+  ready: (built: { timeline: gsap.core.Timeline }) => void;
+  fail: () => void;
+};
+
 /**
  * Plain script, not React: it must work before hydration, and if it never runs the
  * <dialog> stays closed, so the intro can not trap anyone. It only moves the dialog through
- * data-phase (none, "open", "welcome", "leave"); CSS (home.css) does the motion.
- * The door videos come from scripts/render-doors.py.
+ * data-phase (none, "open", "welcome", "leave"); CSS (home.css) and, for the doors, the timeline of
+ * opening-3d.ts do the motion. It downloads the model itself and hands it to intro-boot.tsx as
+ * window.lahariOpening, which answers with that timeline once the scene is ready to play.
  */
 export const INTRO_SCRIPT = `(function () {
-  var COUNT = 1200;    /* the count takes at least this long */
-  var PATIENCE = 6000; /* a slower download goes on without the doors */
-  var THROUGH = 2.15;  /* seconds into the video: past the doors, the page takes over */
-  var STALLED = 5000;  /* a video that stops halfway goes on to the welcome too */
+  var COUNT = 900;     /* the count takes at least this long */
+  var PATIENCE = 6000; /* a slower start goes on without the doors */
+  var WORDS = 5;       /* seconds into the opening: the welcome comes over the room */
+  var STALLED = 15000; /* an opening that stops halfway goes on to the welcome too */
   var WELCOME = 2300;
   var LEAVE = 900;
-  var frame, timer, download, address;
+  var frame, timer, download;
   var dialog = function () { return document.getElementById("intro"); };
   var close = function () {
     var intro = dialog();
     cancelAnimationFrame(frame);
     clearTimeout(timer);
-    if (download) download.abort();
-    if (address) URL.revokeObjectURL(address);
-    download = address = undefined;
+    if (download) download.abort(); /* also frees the 3D scene */
+    download = window.lahariOpening = undefined;
     if (!intro) return;
-    var video = intro.querySelector("video");
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
     if (intro.open) intro.close();
     intro.removeAttribute("data-phase");
+    intro.removeAttribute("data-3d");
   };
   /* The dialog is gone if the visitor went back meanwhile; the timers still end in close(). */
   var phase = function (name) { var intro = dialog(); if (intro) intro.setAttribute("data-phase", name); };
+  var leave = function () {
+    clearTimeout(timer);
+    phase("leave");
+    timer = setTimeout(close, LEAVE);
+  };
+  /* Over the hero photo: also where every failure ends up. */
   var welcome = function () {
     cancelAnimationFrame(frame);
     clearTimeout(timer);
+    if (download) download.abort();
+    var intro = dialog();
+    if (intro) intro.removeAttribute("data-3d");
     phase("welcome");
-    timer = setTimeout(function () {
-      phase("leave");
-      timer = setTimeout(close, LEAVE);
-    }, WELCOME);
+    timer = setTimeout(leave, WELCOME);
   };
-  /* The whole video first, so the count is real and the doors never stall. */
-  var fetchDoors = function (url, progress) {
-    download = new AbortController();
-    return fetch(url, { signal: download.signal }).then(function (response) {
-      if (!response.ok) throw new Error("No door video: " + response.status);
+  /* The whole model first, so the count is real. */
+  var fetchModel = function (signal, progress) {
+    return fetch("/opening/opening.glb", { signal: signal }).then(function (response) {
+      if (!response.ok) throw new Error("No model: " + response.status);
       var total = Number(response.headers.get("content-length")), got = 0, parts = [], reader = response.body.getReader();
       var read = function () {
         return reader.read().then(function (part) {
-          if (part.done) return new Blob(parts, { type: response.headers.get("content-type") });
+          if (part.done) return new Blob(parts).arrayBuffer();
           parts.push(part.value);
           got += part.value.length;
           progress(total ? Math.min(1, got / total) : 1);
@@ -60,40 +71,40 @@ export const INTRO_SCRIPT = `(function () {
   var open = function () {
     var intro = dialog();
     close();
-    var video = intro.querySelector("video"), count = intro.querySelector(".intro-count");
-    var name = "/doors/" + (innerWidth / innerHeight < 0.9 ? "tall" : "wide");
-    /* A device that asks for less motion gets the welcome alone, as a fade. */
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { intro.showModal(); return welcome(); }
-    var ready = false, failed = false, loaded = 0, start = performance.now();
-    video.muted = true; /* React leaves the attribute out, and phones only autoplay silent video */
-    video.style.backgroundImage = 'url("' + name + '.webp")';
+    var count = intro.querySelector(".intro-count");
+    intro.showModal();
+    /* Less motion, saved data or no WebGL 2: the welcome alone, as a fade. */
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData) || !window.WebGL2RenderingContext) return welcome();
+    var timeline, failed = false, loaded = 0, start = performance.now();
     intro.style.setProperty("--loaded", 0);
     count.textContent = "0%";
-    intro.showModal();
-
-    fetchDoors(name + (video.canPlayType('video/webm; codecs="vp9"') ? ".webm" : ".mp4"), function (part) { loaded = part; })
-      .then(function (blob) {
-        address = URL.createObjectURL(blob);
-        video.src = address;
-        ready = true; /* not canplaythrough: iPhones may hold that back until play() */
-      })
-      .catch(function () { failed = true; });
-
-    var watch = function () {
-      if (video.currentTime >= THROUGH || video.ended) return welcome();
-      frame = requestAnimationFrame(watch);
+    download = new AbortController();
+    var signal = download.signal;
+    var fail = function () {
+      if (signal.aborted) return;
+      failed = true;
+      if (timeline) welcome();
     };
+    var model = fetchModel(signal, function (part) { loaded = part; });
+    model.catch(fail);
+    window.lahariOpening = {
+      model: model,
+      signal: signal,
+      ready: function (built) { if (!signal.aborted) timeline = built.timeline; },
+      fail: fail
+    };
+
     var tick = function (now) {
-      var time = now - start, late = failed || time > PATIENCE;
-      var part = Math.max(0, Math.min(time / COUNT, ready || late ? 1 : loaded * 0.99));
+      var time = now - start;
+      if (failed || (!timeline && time > PATIENCE)) return welcome();
+      var part = Math.max(0, Math.min(time / COUNT, timeline ? 1 : loaded * 0.99));
       intro.style.setProperty("--loaded", part);
       count.textContent = Math.floor(part * 100) + "%";
       if (part < 1) { frame = requestAnimationFrame(tick); return; }
-      if (!ready) return welcome();
+      intro.setAttribute("data-3d", "");
       phase("open");
       timer = setTimeout(welcome, STALLED);
-      /* Low power mode can refuse to play: then straight to the welcome. */
-      video.play().then(function () { frame = requestAnimationFrame(watch); }, function () { if (intro.open) welcome(); });
+      timeline.call(phase, ["welcome"], WORDS).eventCallback("onComplete", leave).play();
     };
     frame = requestAnimationFrame(tick);
   };
