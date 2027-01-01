@@ -40,15 +40,17 @@ export default async function ProductPage(props: Props) {
     <Container className="py-6 lg:py-12">
       <ProductView tag={product.tag} />
       <div data-product className="grid-12 gap-y-8">
-      <div className="col-span-full lg:col-span-7"><Gallery photos={product.photos} name={product.name} /></div>
-      <div className="glass cut col-span-full self-start p-6 lg:col-span-5 [--cut:2rem] lg:p-8">
-        <h1 className="text-heading lg:text-display">{product.name}</h1>
-        <p className="mt-1">{product.tag} {product.isPlaceholder && <SampleMark />}</p>
-        <p className="mt-4 font-display text-heading font-semibold lining-nums">{formatRupees(product.price)}</p>
-        <p className="mt-4 max-w-prose whitespace-pre-line">{product.description}</p>
-        <AddButton id={product.id} name={product.name} tag={product.tag} className="mt-6 w-full sm:w-auto sm:min-w-60" />
+        <div className="col-span-full lg:col-span-7">
+          <Gallery photos={product.photos} name={product.name} />
+        </div>
+        <div className="glass cut col-span-full self-start p-6 [--cut:2rem] lg:col-span-5 lg:p-8">
+          <h1 className="text-heading lg:text-display">{product.name}</h1>
+          <p className="mt-2 text-cocoa">{product.tag} {product.isPlaceholder && <SampleMark />}</p>
+          <p className="mt-5 font-display text-title font-semibold lining-nums lg:text-heading">{formatRupees(product.price)}</p>
+          <p className="mt-3 max-w-prose whitespace-pre-line">{product.description}</p>
+          <AddButton id={product.id} name={product.name} tag={product.tag} className="mt-8 w-full" />
+        </div>
       </div>
-    </div>
     </Container>
     </PageTransition>
   );

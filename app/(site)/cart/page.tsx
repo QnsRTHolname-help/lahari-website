@@ -23,10 +23,8 @@ export default async function CartPage() {
   ]);
   return (
     <Container className="py-8">
-      <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 text-display">{words.cart_title}</h1>
+      <h1 className="mb-8 text-display lg:text-display-wide">{words.cart_title}</h1>
       <CartView words={words} productsButton={furniture.furniture_products_button} whatsappNumber={whatsappNumber} />
-    </div>
     </Container>
   );
 }

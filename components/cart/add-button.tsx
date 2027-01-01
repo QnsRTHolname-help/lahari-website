@@ -1,15 +1,15 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { buttonClass } from "../button";
+import { buttonClass, type ButtonVariant } from "../button";
 import { track } from "../../lib/track";
 import { flyToCart } from "./fly-to-cart";
 import { addProduct } from "./use-cart";
 
-type Props = { id: number; name: string; tag: string; className?: string };
+type Props = { id: number; name: string; tag: string; className?: string; variant?: ButtonVariant };
 
 // Must sit inside an element marked data-product, whose first image flies to the cart.
-export function AddButton({ id, name, tag, className = "" }: Props) {
+export function AddButton({ id, name, tag, className = "", variant }: Props) {
   const [message, setMessage] = useState<"Added" | "Limit reached" | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -28,7 +28,7 @@ export function AddButton({ id, name, tag, className = "" }: Props) {
   return (
     <>
       <button type="button" onClick={add} aria-label={`Add ${name} to cart`}
-        className={buttonClass("primary", className)}>
+        className={buttonClass(variant, className)}>
         {/* "Added" always takes up its width, so the button never changes size. */}
         <span className="grid justify-items-center *:[grid-area:1/1]">
           <span>{message === "Limit reached" ? "Full" : (message ?? "Add")}</span>
