@@ -96,7 +96,8 @@ export const INTRO_SCRIPT = `(function () {
 
     var tick = function (now) {
       var time = now - start;
-      if (failed || (!timeline && time > PATIENCE)) return welcome();
+      /* Also sooner, when the download is clearly too slow to make it. */
+      if (failed || (!timeline && (time > PATIENCE || (time > 3000 && loaded < 0.35)))) return welcome();
       var part = Math.max(0, Math.min(time / COUNT, timeline ? 1 : loaded * 0.99));
       intro.style.setProperty("--loaded", part);
       count.textContent = Math.floor(part * 100) + "%";
