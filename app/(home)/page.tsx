@@ -8,7 +8,11 @@ import { SiteFooter } from "../../components/site-footer";
 import { serif } from "../../components/serif";
 import { SiteHeader } from "../../components/site-header";
 import { listCategories, listServices } from "../../lib/content";
-import { readSetting, readSettings } from "../../lib/settings";
+import { readSettings } from "../../lib/settings";
+import { database } from "../../site/lib/database";
+import { pageMetadata } from "../../site/lib/seo";
+import { readSetting } from "../../site/lib/settings";
+import { getSite } from "../../site/lib/site";
 import { whatsappUrl } from "../../lib/whatsapp";
 import "./home.css";
 
@@ -16,29 +20,30 @@ import "./home.css";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { env } = await getCloudflareContext({ async: true });
-  const siteName = await readSetting(env.DB, "site_name");
-  if (siteName === null) throw new Error("Missing setting: site_name");
-  return { title: siteName };
+  const { intro } = await getSite();
+  return pageMetadata({ description: intro, path: "/" });
 }
 
 async function getContent() {
   const { env } = await getCloudflareContext({ async: true });
-  const [setting, rooms, furniture, services] = await Promise.all([
+  // The name and number are the ones the admin edits, shared with the rest of the site.
+  const [{ name }, number, setting, rooms, furniture, services] = await Promise.all([
+    getSite(),
+    database().then((db) => readSetting(db, "whatsapp_number")),
     readSettings(env.DB),
     listCategories(env.DB, "interior"),
     listCategories(env.DB, "furniture"),
     listServices(env.DB),
   ]);
   // The four main ones are the first four in the admin's order.
-  return { setting, rooms: rooms.slice(0, 4), furniture: furniture.slice(0, 4), services };
+  if (number === null) throw new Error("Missing setting: whatsapp_number");
+  return { siteName: name, number, setting, rooms: rooms.slice(0, 4), furniture: furniture.slice(0, 4), services };
 }
 
 export default async function Home() {
-  const { setting, rooms, furniture, services } = await getContent();
-  const siteName = setting("site_name");
+  const { siteName, number, setting, rooms, furniture, services } = await getContent();
   const hero = setting("hero_photo");
-  const whatsapp = whatsappUrl(setting("whatsapp_number"), setting("whatsapp_message"));
+  const whatsapp = whatsappUrl(number, setting("whatsapp_message"));
 
   return (
     <div className={serif.variable}>

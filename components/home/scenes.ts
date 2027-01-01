@@ -118,7 +118,7 @@ export function buildReveals(root: HTMLElement) {
   const below = (selector: string) => all(root, selector).filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   const once = (el: Element) => ({ trigger: el, start: "top 88%", once: true });
 
-  below("[data-rise]").forEach((el) => gsap.from(el, { opacity: 0, y: 32, duration: 0.8, delay: (Number(el.dataset.rise) || 0) * 0.08, ease: "power3.out", scrollTrigger: once(el) }));
+  below("[data-rise]").forEach((el) => gsap.from(el, { opacity: 0, y: 32, duration: 0.8, ease: "power3.out", scrollTrigger: once(el) }));
   below("[data-mask]").forEach((el) =>
     gsap.fromTo(
       el,

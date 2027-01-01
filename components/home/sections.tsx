@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Category, Service } from "../../lib/content";
 import { photoUrl } from "../../lib/photos";
+import { Stagger } from "../../site/components/stagger";
 import { ROOM_LAYERS } from "./room-layers";
 
 /** Card photo, resized on upload. */
@@ -116,9 +117,9 @@ export function Services({ title, services }: { title: string; services: Service
       <h2 id="services" className="big" data-rise>
         {title}
       </h2>
-      <ul className="grid-12">
-        {services.map((service, i) => (
-          <li key={service.id} className="col-span-4" data-rise={i}>
+      <Stagger as="ul" className="grid-12">
+        {services.map((service) => (
+          <li key={service.id} className="col-span-4">
             <span className="services-photo cut">
               <Photo photo={service.photo} sizes="(min-width: 48rem) 360px, 100vw" />
             </span>
@@ -126,7 +127,7 @@ export function Services({ title, services }: { title: string; services: Service
             <p>{service.description}</p>
           </li>
         ))}
-      </ul>
+      </Stagger>
     </section>
   );
 }

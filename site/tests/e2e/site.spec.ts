@@ -89,7 +89,8 @@ test.describe("with reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
   test("nothing slides, scales or turns", async ({ page }) => {
-    for (const path of [...(await sitePaths(page)), "/cart"]) {
+    // Not the home page: the client wants its animations on for everyone (docs/plan.md).
+    for (const path of [...(await sitePaths(page)).filter((path) => path !== "/"), "/cart"]) {
       await page.goto(path);
       const moving = await page.evaluate(() =>
         document

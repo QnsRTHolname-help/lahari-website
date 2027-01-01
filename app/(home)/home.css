@@ -710,3 +710,27 @@ body:has(.home, .interior) {
     visibility: hidden;
   }
 }
+
+/* Cards arrive one after another: site/components/stagger.tsx. */
+[data-stagger="wait"] > * {
+  opacity: 0;
+}
+
+[data-stagger="play"] > * {
+  animation: card-in 620ms var(--ease-out) backwards;
+}
+
+[data-stagger="play"] > :nth-child(2) {
+  animation-delay: 70ms;
+}
+
+[data-stagger="play"] > :nth-child(3) {
+  animation-delay: 140ms;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
