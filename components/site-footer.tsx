@@ -6,8 +6,8 @@ import { Wordmark } from "./wordmark";
 export function SiteFooter({ site }: { site: Site }) {
   return (
     <footer className="on-dark mt-16 bg-ink text-cream lg:mt-24">
-      <div className="page py-12 lg:flex lg:justify-between lg:gap-12">
-        <div>
+      <div className="page grid-12 gap-y-8 py-12 lg:py-20">
+        <div className="col-span-full lg:col-span-7">
           {/* On cream, so a dark logo with a clear background still shows. */}
           {site.logo ? (
             <Wordmark site={site} className="footer-logo" />
@@ -17,7 +17,7 @@ export function SiteFooter({ site }: { site: Site }) {
           <p className="mt-4 text-sand">{site.tagline}</p>
           <ChatButton href={site.chatHref} label={site.chatLabel} className="mt-8" />
         </div>
-        <nav aria-label="Footer" className="mt-8 lg:mt-0">
+        <nav aria-label="Footer" className="col-span-full lg:col-span-4 lg:col-start-9">
           <ul className="grid grid-cols-2 gap-x-6">
             {site.nav.map(({ href, label }) => (
               <li key={href}>
