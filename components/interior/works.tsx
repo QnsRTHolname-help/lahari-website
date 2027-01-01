@@ -4,11 +4,12 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import type { InteriorWork } from "../../lib/interior";
 import type { PageContent } from "../../lib/page-content";
 import { photoSrcSet, photoUrl } from "../../lib/photos";
 import { prefersReducedMotion } from "../reduced-motion";
+import { Stagger } from "../stagger";
 import { useSmoothScroll } from "../use-smooth-scroll";
 import { Gallery, type GalleryHandle } from "./gallery";
 import { buildReveals } from "./reveals";
@@ -69,7 +70,7 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
     <div ref={root}>
       <div className="page pt-8 pb-4">
         <h1 className="display">{title}</h1>
-        <p className="mt-4 quiet">{text.interior_page_text}</p>
+        <p className="mt-5 max-w-prose text-lead quiet">{text.interior_page_text}</p>
       </div>
       <div className="works-top" />
       <nav aria-label="Rooms" className="rooms-bar">
@@ -91,9 +92,9 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
 
       <div className="page works-area">
         {works.length > 0 ? (
-          <ul key={slug} className="works">
+          <Stagger as="ul" onLoad key={slug} className="works grid-12">
             {works.map((work, i) => (
-              <li key={work.id} style={{ "--i": Math.min(i, 3) } as CSSProperties}>
+              <li key={work.id} className="col-span-full md:col-span-2 lg:col-span-6">
                 {/* A link to the large photo, so it still opens without JavaScript. */}
                 <a href={photoUrl(work.photos[0], 1600)} className="work press" aria-haspopup="dialog" onClick={(event) => view(event, work)}>
                   <span className="work-photo cut">
@@ -114,7 +115,7 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
                 {work.sample && <p className="quiet px-2">Sample photo</p>}
               </li>
             ))}
-          </ul>
+          </Stagger>
         ) : (
           <div key={slug} className="works-empty cut">
             <h2 className="heading">{text.interior_empty_title.replace("{room}", room?.name.toLowerCase() ?? "")}</h2>

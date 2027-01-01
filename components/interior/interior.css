@@ -19,21 +19,16 @@
   }
 
   .display {
-    font-size: clamp(2.5rem, min(max(3.5rem, 15vw), 18svh), 8rem);
-    line-height: 0.98;
-    letter-spacing: -0.015em;
+    @apply text-display lg:text-display-wide;
     animation: interior-rise 600ms var(--ease-out) both;
   }
 
   .big {
-    font-size: clamp(3rem, 11vw, 6rem);
-    line-height: 1.04;
-    letter-spacing: -0.01em;
+    @apply text-display;
   }
 
   .heading {
-    font-size: clamp(2.25rem, 8vw, 3.5rem);
-    line-height: 1.05;
+    @apply text-heading;
   }
 
   .quiet {
@@ -134,16 +129,13 @@
 }
 
 .works {
-  display: grid;
-  gap: 1.5rem;
+  row-gap: 1.5rem;
 }
 
 .works li {
   border-radius: 2rem;
   padding: 0.75rem 0.75rem 1.25rem;
   @apply glass;
-  animation: card-in 500ms var(--ease-out) both;
-  animation-delay: calc(var(--i) * 60ms);
 }
 
 .work {
@@ -171,9 +163,8 @@
 .work-name {
   margin-top: 1rem;
   font-family: var(--font-display);
-  font-size: 2.25rem;
   font-weight: 600;
-  line-height: 1.1;
+  @apply text-heading;
 }
 
 .works-empty {
@@ -181,12 +172,6 @@
   @apply glass;
   padding: 2rem 1.5rem;
   animation: card-in 500ms var(--ease-out) both;
-}
-
-@media (min-width: 48rem) {
-  .works {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @keyframes card-in {
@@ -292,10 +277,6 @@
   scroll-margin-top: 5rem;
 }
 
-.planner .big {
-  font-size: clamp(3rem, 8vw, 4.5rem);
-}
-
 .planner-inner {
   width: calc(100% - 1rem);
   max-width: 44rem;
@@ -362,7 +343,7 @@
   padding: 0;
   width: 4rem;
   height: 4rem;
-  font-size: 2rem;
+  @apply text-heading;
 }
 
 .counter output,
@@ -376,8 +357,7 @@
 
 .counter output {
   min-width: 6rem;
-  font-size: 5rem;
-  line-height: 1;
+  @apply text-display-wide;
 }
 
 .budget {
@@ -385,8 +365,7 @@
 }
 
 .budget output {
-  font-size: clamp(2.5rem, 12vw, 4rem);
-  line-height: 1.1;
+  @apply text-display;
 }
 
 .budget input {
@@ -422,7 +401,7 @@
   margin-inline: auto;
   border-radius: 3rem;
   padding-inline: 1rem;
-  font-size: 1.25rem;
+  @apply text-lead;
   font-weight: 700;
   text-align: center;
 }
@@ -453,7 +432,6 @@ html:has(.gallery-view[open]) {
 /* Qns's decision: devices set to reduce motion get simple fades instead. Everyone else keeps full motion. */
 @media (prefers-reduced-motion: reduce) {
   .interior .display,
-  .works li,
   .works-empty,
   .planner-screen {
     animation: interior-fade 300ms ease both;

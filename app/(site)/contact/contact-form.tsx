@@ -106,7 +106,7 @@ export function ContactForm({ number, interests, opening, questions }: Props) {
               >
                 <input
                   {...described} type="radio" name="interest" value={interest} checked={value === interest}
-                  onChange={() => change(interest)} className="size-5 shrink-0 accent-brass focus-visible:outline-none"
+                  onChange={() => change(interest)} className="size-5 shrink-0 accent-clay focus-visible:outline-none"
                 />
                 {interest}
               </label>

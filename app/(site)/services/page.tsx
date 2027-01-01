@@ -35,7 +35,7 @@ export default async function ServicesPage() {
         <p className="mt-4 max-w-prose">{words.services_empty_text}</p>
       ) : (
         <>
-          <p className="mt-4 mb-8 max-w-prose lg:mb-12">{words.services_text}</p>
+          <p className="mt-5 mb-10 max-w-prose text-lead text-cocoa lg:mb-16">{words.services_text}</p>
           <ServiceCards
             buttonText={words.services_button}
             services={services.map((service) => ({

@@ -39,9 +39,9 @@ export default async function ProductPage(props: Props) {
     <PageTransition>
     <Container className="py-6 lg:py-12">
       <ProductView tag={product.tag} />
-      <div data-product className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
-      <Gallery photos={product.photos} name={product.name} />
-      <div className="glass cut self-start p-6 [--cut:2rem] lg:p-8">
+      <div data-product className="grid-12 gap-y-8">
+      <div className="col-span-full lg:col-span-7"><Gallery photos={product.photos} name={product.name} /></div>
+      <div className="glass cut col-span-full self-start p-6 lg:col-span-5 [--cut:2rem] lg:p-8">
         <h1 className="text-heading lg:text-display">{product.name}</h1>
         <p className="mt-1">{product.tag} {product.isPlaceholder && <SampleMark />}</p>
         <p className="mt-4 font-display text-heading font-semibold lining-nums">{formatRupees(product.price)}</p>

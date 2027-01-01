@@ -30,11 +30,11 @@ export default async function FurniturePage() {
     <>
       <Intro title={words.furniture_title} text={words.furniture_text} button={words.furniture_categories_button}
         photos={categories.map((category) => category.photo)} />
-      <section id="categories" aria-label="Categories" className="scroll-mt-18 pt-14 lg:scroll-mt-22">
+      <section id="categories" aria-label="Categories" className="section scroll-mt-0">
         <Container>
-        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
+        <ul className="grid-12 gap-y-8">
           {categories.map(({ slug, name, photo }) => (
-            <li key={slug} className={styles.card}>
+            <li key={slug} className={`${styles.card} col-span-full sm:col-span-2 lg:col-span-6`}>
               <Link href={`/furniture/${slug}`} className="card block">
                 <PhotoFrame photo={photo} alt="" sizes="(min-width: 40rem) 50vw, 100vw" />
                 <span className="flex min-h-12 items-center justify-between px-2 pt-3 font-display text-heading font-semibold">

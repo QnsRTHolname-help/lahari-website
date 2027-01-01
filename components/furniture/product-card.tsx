@@ -7,7 +7,7 @@ import { SampleMark } from "./sample-mark";
 
 export function ProductCard({ product }: { product: Product }) {
   return (
-    <li data-product data-testid="product-card" className="relative">
+    <li data-product data-testid="product-card" className="relative col-span-full sm:col-span-2 lg:col-span-4">
       {product.isPlaceholder && <SampleMark className="pointer-events-none absolute left-6 top-6 z-1" />}
       <Card title={product.name} photo={product.photo} href={productPath(product)} badge={formatRupees(product.price)}
         sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw">

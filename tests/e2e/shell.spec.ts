@@ -150,25 +150,25 @@ for (const path of ["/services", "/contact"]) {
   });
 }
 test("a group below the first screen reveals once it is scrolled to", async ({ page }) => {
-  await page.goto("/");
-  const group = page.locator("ul[data-stagger]");
+  await page.goto("/contact");
+  const group = page.locator("[data-stagger]").last();
   await expect(group).toHaveAttribute("data-stagger", "wait");
-  await group.scrollIntoViewIfNeeded();
+  await group.locator("> *").first().scrollIntoViewIfNeeded();
   await expect(group).toHaveAttribute("data-stagger", "play");
-  await expect(group.locator("> li").last()).toHaveCSS("opacity", "1");
+  await expect(group.locator("> *").last()).toHaveCSS("opacity", "1");
 });
 
 test("with reduced motion, a group fades without moving", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/services");
   await expect(page.locator("[data-stagger='play'] > *").first()).toHaveCSS("animation-name", "fade");
 });
 
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
   test("every group is visible", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/contact");
     await expect(page.locator("[data-stagger='wait']")).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 3 }).first()).toHaveCSS("opacity", "1");
+    await expect(page.locator("[data-stagger] h2").first()).toHaveCSS("opacity", "1");
   });
 });

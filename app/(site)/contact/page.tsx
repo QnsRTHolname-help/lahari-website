@@ -4,6 +4,7 @@ import { cache } from "react";
 import { buttonClass } from "../../../components/button";
 import { ChatButton } from "../../../components/chat-button";
 import { Container } from "../../../components/container";
+import { Stagger } from "../../../components/stagger";
 import { readContactDetails } from "../../../lib/contact-details";
 import { readPageContent } from "../../../lib/page-content";
 import { pageMetadata } from "../../../lib/seo";
@@ -37,8 +38,8 @@ export default async function ContactPage() {
     <Container className="pt-8 lg:pt-16">
       <h1 className="text-display lg:text-display-wide">{words.contact_title}</h1>
 
-      <div className="mt-6 grid gap-12 lg:mt-10 lg:grid-cols-2 lg:gap-16">
-        <div>
+      <div className="grid-12 mt-8 lg:mt-12">
+        <Stagger onLoad className="col-span-full lg:col-span-5">
           <div className="flex flex-col gap-4">
             <ChatButton href={site.chatHref} label={site.chatLabel} className="btn-large w-full" />
             {phone ? (
@@ -50,7 +51,7 @@ export default async function ContactPage() {
 
           <section className="mt-12" aria-labelledby="visit">
             <h2 id="visit" className="text-heading">{words.contact_visit_title}</h2>
-            <address className="mt-3 whitespace-pre-line not-italic">{address ?? "Address coming soon."}</address>
+            <address className="mt-4 whitespace-pre-line text-lead not-italic">{address ?? "Address coming soon."}</address>
             <div className="mt-4 flex aspect-[4/3] items-center justify-center glass cut [--cut:2rem]">
               {address ? (
                 <iframe
@@ -70,9 +71,10 @@ export default async function ContactPage() {
               </a>
             )}
           </section>
-        </div>
+        </Stagger>
 
-        <section aria-labelledby="write">
+        <section aria-labelledby="write" className="col-span-full max-lg:section lg:col-span-6 lg:col-start-7">
+          <Stagger>
           <h2 id="write" className="mb-4 text-heading">{words.contact_form_title}</h2>
           <ContactForm
             number={number}
@@ -85,6 +87,7 @@ export default async function ContactPage() {
               message: words.contact_message_question,
             }}
           />
+          </Stagger>
         </section>
       </div>
     </Container>
