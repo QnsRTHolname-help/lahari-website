@@ -1,2 +1,6 @@
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
+/room-story/*
+  Cache-Control: public,max-age=3600
+/doors/*
+  Cache-Control: public,max-age=3600

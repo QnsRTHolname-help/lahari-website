@@ -1,84 +1,48 @@
 import type { Metadata } from "next";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import Link from "next/link";
-import { ChatButton } from "../../components/chat-button";
-import { RoomStory } from "../../components/home/room-story";
-import type { Category, CategoryKind } from "../../lib/content";
-import { readHome } from "../../lib/home";
-import { photoSrcSet, photoUrl } from "../../lib/photos";
+import { HomeMotion } from "../../components/home/home-motion";
+import { Intro } from "../../components/home/intro";
+import { Closing, FurnitureGallery, Interiors, RoomStory, Statement } from "../../components/home/sections";
+import { listCategories } from "../../lib/content";
+import { database } from "../../lib/database";
+import { readPageContent } from "../../lib/page-content";
 import { pageMetadata } from "../../lib/seo";
 import { readSetting } from "../../lib/settings";
 import { whatsappLink } from "../../lib/whatsapp";
-
-// D1 is read on each request, never at build time.
-export const dynamic = "force-dynamic";
-
-async function database(): Promise<D1Database> {
-  return (await getCloudflareContext({ async: true })).env.DB;
-}
+import "../../components/home/home.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { text } = await readHome(await database());
-  return pageMetadata({ description: text.hero_text, path: "/", photo: text.hero_photo });
-}
-
-function CategoryLinks({ kind, categories }: { kind: CategoryKind; categories: Category[] }) {
-  return (
-    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {categories.map(({ slug, name, photo }) => (
-        <li key={slug}>
-          <Link href={`/${kind}/${slug}`} className="block min-h-12">
-            {/* eslint-disable-next-line @next/next/no-img-element -- photos are already resized */}
-            <img src={photoUrl(photo, 800)} alt="" loading="lazy" decoding="async"
-              className="aspect-[4/5] w-full object-cover" />
-            <span className="block py-3">{name}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+  const text = await readPageContent(await database(), "home");
+  return pageMetadata({ description: text.home_search_text, path: "/", photo: text.home_hero_photo });
 }
 
 export default async function Home() {
   const db = await database();
-  const [{ text, interior, furniture }, number] = await Promise.all([
-    readHome(db),
+  const [text, number, rooms, furniture] = await Promise.all([
+    readPageContent(db, "home"),
     readSetting(db, "whatsapp_number"),
+    listCategories(db, "interior"),
+    listCategories(db, "furniture"),
   ]);
 
   return (
     <>
-      <section>
-        {/* eslint-disable-next-line @next/next/no-img-element -- photos are already resized */}
-        <img src={photoUrl(text.hero_photo, 800)} srcSet={photoSrcSet(text.hero_photo)} sizes="100vw" alt=""
-          fetchPriority="high" className="h-[70svh] w-full object-cover" />
-        <h1>{text.hero_title}</h1>
-        <p>{text.hero_text}</p>
-      </section>
-
-      <section>
-        <h2>{text.interior_title}</h2>
-        <p>{text.interior_text}</p>
-        <CategoryLinks kind="interior" categories={interior} />
-      </section>
-
-      <RoomStory room={text.story_photo} interior={interior.map((c) => c.photo)}
-        furniture={furniture.map((c) => c.photo)}>
-        <h2>{text.story_title}</h2>
-        <p>{text.story_text}</p>
-      </RoomStory>
-
-      <section>
-        <h2>{text.furniture_title}</h2>
-        <p>{text.furniture_text}</p>
-        <CategoryLinks kind="furniture" categories={furniture} />
-      </section>
-
-      <section>
-        <h2>{text.contact_title}</h2>
-        <p>{text.contact_text}</p>
-        <ChatButton href={whatsappLink(number, text.whatsapp_message)} label="WhatsApp" />
-      </section>
+      <Intro welcome={text.home_welcome} skip={text.home_skip} />
+      <HomeMotion>
+        <RoomStory
+          title={text.home_hero_title}
+          steps={[
+            { text: text.home_room_step_2, link: { href: "/interior", label: text.home_interior_button } },
+            { text: text.home_room_step_3, link: { href: "/furniture", label: text.home_furniture_button } },
+            { text: text.home_room_step_4 },
+          ]}
+          note={text.home_story_note}
+        />
+        <Statement text={text.home_statement_text} photo={text.home_hero_photo} alt={text.home_hero_alt} />
+        {/* The first four of each, in the admin's order. */}
+        {rooms.length > 0 && <Interiors title={text.home_interior_title} more={text.home_interior_button} rooms={rooms.slice(0, 4)} />}
+        {furniture.length > 0 && <FurnitureGallery title={text.home_furniture_title} categories={furniture.slice(0, 4)} />}
+        <Closing title={text.home_closing_title} button={text.home_closing_button} href={whatsappLink(number, text.home_whatsapp_message)} />
+      </HomeMotion>
     </>
   );
 }

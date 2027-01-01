@@ -74,7 +74,6 @@ describe("starter content", () => {
       { label: "furniture_text" },
       { label: "furniture_title" },
       { label: "home_hero_photo" },
-      { label: "home_story_photo" },
       { label: "intro" },
       { label: "tagline" },
     ]));
