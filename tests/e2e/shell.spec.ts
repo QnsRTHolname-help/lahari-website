@@ -152,6 +152,7 @@ for (const path of ["/services", "/contact"]) {
     await expectReadable(page);
   });
 }
+
 test("a group below the first screen reveals once it is scrolled to", async ({ page }) => {
   await page.goto("/");
   const group = page.locator("main ul[data-stagger]").first();

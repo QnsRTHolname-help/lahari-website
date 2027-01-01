@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { ChatButton } from "../../../components/chat-button";
 import { PhotoFrame } from "../../../components/photo-frame";
+import { Stagger } from "../../../components/stagger";
 
 export type ServiceCard = {
   id: number; name: string; description: string; photo: string; isPlaceholder: boolean; enquiryLink: string;
@@ -12,15 +13,17 @@ function Card({ service, buttonText, first }: { service: ServiceCard; buttonText
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <li className="card">
+    <li className="card col-span-full has-[h2_button:active]:scale-[0.985] motion-reduce:scale-none lg:col-span-6">
       <h2 className="text-heading">
         <button
           type="button" id={`${id}-name`} aria-expanded={open} aria-controls={`${id}-more`}
           onClick={() => setOpen(!open)} className="group block w-full cursor-pointer rounded-3xl text-left"
         >
-          <PhotoFrame
-            photo={service.photo} alt="" priority={first} sizes="(min-width: 64rem) 50vw, 100vw" className="aspect-[3/2]"
-          />
+          <span className="card-photo block cut [--cut:1.375rem] motion-safe:group-hover:[&_img]:scale-[1.04]">
+            <PhotoFrame
+              photo={service.photo} alt="" priority={first} sizes="(min-width: 64rem) 50vw, 100vw" className="aspect-[3/2]"
+            />
+          </span>
           <span className="flex items-center justify-between gap-4 px-2 pt-4 pb-1">
             <span>
               {service.name}
@@ -60,10 +63,10 @@ function Card({ service, buttonText, first }: { service: ServiceCard; buttonText
 
 export function ServiceCards({ services, buttonText }: { services: ServiceCard[]; buttonText: string }) {
   return (
-    <ul className="grid items-start gap-x-6 gap-y-6 lg:grid-cols-2">
+    <Stagger as="ul" onLoad className="grid-12 items-start gap-y-6">
       {services.map((service, index) => (
         <Card key={service.id} service={service} buttonText={buttonText} first={index === 0} />
       ))}
-    </ul>
+    </Stagger>
   );
 }
