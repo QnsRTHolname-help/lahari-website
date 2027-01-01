@@ -5,13 +5,10 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { prefersReducedMotion } from "../reduced-motion";
 import { useSmoothScroll } from "../use-smooth-scroll";
 import { buildReveals, buildScenes, scrollForCard, scrollForStacked } from "./scenes";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-const CALM = "(prefers-reduced-motion: reduce)";
 
 // The page is short until the scenes are built, so the browser's own restore lands in the wrong place
 // after Back. The position is kept on leaving and put back once the page has its full height.
@@ -62,11 +59,11 @@ export function HomeMotion({ children }: { children: ReactNode }) {
     () => {
       const home = root.current!;
       const media = gsap.matchMedia();
-      // A short landscape phone has no room to pin a scene, and reduced motion asks for none.
-      media.add({ all: "all", tall: "(min-height: 34rem)", calm: CALM }, (context) => {
-        const { tall, calm } = context.conditions!;
-        buildReveals(home, calm);
-        if (!tall || calm) return;
+      // A short landscape phone has no room to pin a scene.
+      media.add({ all: "all", tall: "(min-height: 34rem)" }, (context) => {
+        const { tall } = context.conditions!;
+        buildReveals(home);
+        if (!tall) return;
         home.dataset.motion = "";
         ScrollTrigger.config({ ignoreMobileResize: true });
         const cleanup = buildScenes(home);
@@ -83,12 +80,19 @@ export function HomeMotion({ children }: { children: ReactNode }) {
 
   const smooth = useSmoothScroll();
 
-  // The line at the top shows how far down the page is.
+  // The top bar hides on the way down and returns on the way up; the line shows progress.
   useEffect(() => {
-    const line = root.current!.querySelector<HTMLElement>(".progress")!;
+    const home = root.current!;
+    const bar = home.querySelector<HTMLElement>(".home-bar");
+    const line = home.querySelector<HTMLElement>(".progress");
+    let last = window.scrollY;
     const onScroll = () => {
+      const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      line.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      if (line) line.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+      if (Math.abs(y - last) < 8) return;
+      bar?.toggleAttribute("data-hidden", y > last && y > 120);
+      last = y;
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -118,14 +122,13 @@ export function HomeMotion({ children }: { children: ReactNode }) {
     const onClick = (event: MouseEvent) => {
       if ((event.target as Element).closest("a[href]")) keepPlace();
       const target = card(event);
-      if (!target || prefersReducedMotion() || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!target || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (overlay) return;
       const image = target.querySelector("img")!;
       const box = target.getBoundingClientRect();
       overlay = image.cloneNode() as HTMLImageElement;
       overlay.className = "expand";
-      overlay.style.transform = "none"; // the scroll scene moves the original
       overlay.setAttribute("alt", "");
       home.appendChild(overlay);
       const go = () => router.push(target.getAttribute("href")!);

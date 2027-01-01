@@ -1,13 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { plannerPlaces } from "../../lib/interior";
+import { INTERIOR } from "../../lib/interior-data";
 import { formatRupees } from "../../lib/money";
 import { BUDGET_MAX, BUDGET_MIN, EMPTY, SLIDER_END, budgetAt, nudge, plannerMessage, positionOf, restore } from "../../lib/planner";
-import { fieldsOf, type PageContent } from "../../lib/page-content";
-import { whatsappLink } from "../../lib/whatsapp";
+import { whatsappUrl } from "../../lib/whatsapp";
 
-const text = Object.fromEntries(fieldsOf("interior").map(({ key, fallback }) => [key, fallback])) as PageContent<"interior">;
-const places = plannerPlaces(text);
-const greeting = text.budget_message;
+const { places, greeting } = INTERIOR.planner;
 
 describe("budget slider", () => {
   test("runs from 50,000 to 5 crore and never goes down", () => {
@@ -52,7 +49,7 @@ describe("WhatsApp message", () => {
   test("carries every answer and survives URL encoding", () => {
     const message = plannerMessage(greeting, answers);
     expect(message).toBe("Hi, I want interior work for my place. Place: House, Areas: Kitchen, Living Room, Rooms: 3, Budget: ₹15,00,000");
-    expect(new URL(whatsappLink("918310084646", message)).searchParams.get("text")).toBe(message);
+    expect(new URL(whatsappUrl("918123808308", message)).searchParams.get("text")).toBe(message);
   });
 });
 
@@ -67,9 +64,4 @@ describe("saved answers", () => {
     const odd = { step: 9, place: "Shop", areas: ["Cabin"], rooms: -2, budget: 1e12 };
     expect(restore(JSON.stringify(odd), places)).toEqual({ step: 1, place: "Shop", areas: [], rooms: 1, budget: BUDGET_MAX });
   });
-});
-
-test("areas come from the admin's comma-separated list, without blanks or repeats", () => {
-  const [house] = plannerPlaces({ ...text, budget_house_areas: " Kitchen, ,Pooja Room,Kitchen\nStore" });
-  expect(house).toEqual({ name: "House", areas: ["Kitchen", "Pooja Room", "Store"] });
 });

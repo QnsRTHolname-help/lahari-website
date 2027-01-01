@@ -1,32 +1,30 @@
 "use client";
 
 import { useImperativeHandle, useRef, useState, type KeyboardEvent, type Ref } from "react";
-import type { InteriorWork } from "../../lib/interior";
-import { photoSrcSet, photoUrl } from "../../lib/photos";
-import { prefersReducedMotion } from "../reduced-motion";
+import type { InteriorData, Work } from "../../lib/interior-data";
+import { photoUrl } from "../../lib/photos";
 
-export type GalleryHandle = { open: (work: InteriorWork, photo: HTMLElement, opener: HTMLElement) => void };
+export type GalleryHandle = { open: (work: Work, opener: HTMLElement) => void };
 
 /** Full screen. Swiping is the browser's own scroll snapping, across every photo of the works on show. */
-export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<GalleryHandle> }) {
+export function Gallery({ works, data, ref }: { works: Work[]; data: InteriorData; ref: Ref<GalleryHandle> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const from = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
   const slides = works.flatMap((work) => work.photos.map((photo, n) => ({ work, photo, n })));
+  const { close, previous, next } = data.gallery;
 
   useImperativeHandle(ref, () => ({
-    open(work, photo, opener) {
+    open(work, opener) {
       const view = dialog.current!;
       const start = slides.findIndex((slide) => slide.work.id === work.id);
       from.current = opener;
       view.showModal();
       track.current!.scrollTo({ left: start * track.current!.clientWidth, behavior: "instant" });
       setIndex(start);
-      // The stylesheet already fades it in.
-      if (prefersReducedMotion()) return;
       // Grows out of the tapped photo, as the home page cards do.
-      const box = photo.getBoundingClientRect();
+      const box = opener.querySelector("img")!.getBoundingClientRect();
       const inset = `inset(${box.top}px ${window.innerWidth - box.right}px ${window.innerHeight - box.bottom}px ${box.left}px)`;
       view.animate([{ clipPath: inset }, { clipPath: "inset(0px 0px 0px 0px)" }], { duration: 450, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
     },
@@ -34,7 +32,7 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
 
   const go = (to: number) => {
     const list = track.current!;
-    list.scrollTo({ left: Math.min(slides.length - 1, Math.max(0, to)) * list.clientWidth, behavior: prefersReducedMotion() ? "instant" : "smooth" });
+    list.scrollTo({ left: Math.min(slides.length - 1, Math.max(0, to)) * list.clientWidth, behavior: "smooth" });
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -54,8 +52,8 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
     >
       <div className="gallery-top">
         <p aria-live="polite">{slides.length > 1 ? `${index + 1} / ${slides.length}` : ""}</p>
-        <button type="button" className="btn btn-secondary" autoFocus onClick={() => dialog.current?.close()}>
-          Close
+        <button type="button" className="chip cut press" autoFocus onClick={() => dialog.current?.close()}>
+          {close}
         </button>
       </div>
       <ul
@@ -69,15 +67,15 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
               {/* eslint-disable-next-line @next/next/no-img-element -- already resized on upload; no image service */}
               <img
                 src={photoUrl(photo, 800)}
-                srcSet={photoSrcSet(photo)}
+                srcSet={`${photoUrl(photo, 800)} 800w, ${photoUrl(photo, 1600)} 1600w`}
                 sizes="100vw"
                 alt={work.photos.length > 1 ? `${work.title}, ${n + 1}` : work.title}
                 loading="lazy"
               />
               <figcaption>
-                <p className="gallery-name">{work.title}</p>
+                <p className="work-name">{work.title}</p>
                 <p>{work.description}</p>
-                {work.sample && <p className="gallery-note">Sample photo</p>}
+                {work.sample && <p className="gallery-note">{data.sampleLabel}</p>}
               </figcaption>
             </figure>
           </li>
@@ -85,11 +83,11 @@ export function Gallery({ works, ref }: { works: InteriorWork[]; ref: Ref<Galler
       </ul>
       {slides.length > 1 && (
         <div className="gallery-steps">
-          <button type="button" className="btn btn-secondary" aria-disabled={index === 0} onClick={() => go(index - 1)}>
-            Previous
+          <button type="button" className="chip cut press" aria-disabled={index === 0} onClick={() => go(index - 1)}>
+            {previous}
           </button>
-          <button type="button" className="btn btn-secondary" aria-disabled={index === slides.length - 1} onClick={() => go(index + 1)}>
-            Next
+          <button type="button" className="chip cut press" aria-disabled={index === slides.length - 1} onClick={() => go(index + 1)}>
+            {next}
           </button>
         </div>
       )}

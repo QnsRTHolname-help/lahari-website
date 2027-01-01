@@ -1,35 +1,22 @@
 import Link from "next/link";
-import type { Category } from "../../lib/content";
-import { ButtonLink } from "../button";
-import { ChatButton } from "../chat-button";
-import { Stagger } from "../stagger";
-import { Photo } from "./photo";
+import type { Category, Service } from "../../lib/content";
+import { photoUrl } from "../../lib/photos";
 import { ROOM_LAYERS } from "./room-layers";
 
-export function Hero({ title, text, link, photo, alt }: { title: string; text: string; link: { href: string; label: string }; photo: string; alt: string }) {
+/** Card photo, resized on upload. */
+function Photo({ photo, sizes }: { photo: string; sizes: string }) {
   return (
-    <section className="hero on-dark" aria-labelledby="headline">
-      <div className="stage">
-        <div className="hero-photo">
-          <Photo photo={photo} alt={alt} sizes="100vw" eager />
-        </div>
-        <div className="hero-words">
-          <Stagger onLoad className="hero-lines page">
-            <h1 id="headline" className="big">
-              {title}
-            </h1>
-            <p className="text-lead">{text}</p>
-            <div>
-              <ButtonLink href={link.href}>{link.label}</ButtonLink>
-            </div>
-          </Stagger>
-        </div>
-      </div>
-    </section>
+    // eslint-disable-next-line @next/next/no-img-element -- already resized on upload; no image service
+    <img
+      src={photoUrl(photo, 800)}
+      srcSet={`${photoUrl(photo, 800)} 800w, ${photoUrl(photo, 1600)} 1600w`}
+      sizes={sizes}
+      alt=""
+      loading="lazy"
+    />
   );
 }
 
-/** One sentence on its own screen, lighting up word by word. */
 export function Statement({ text }: { text: string }) {
   return (
     <section className="statement">
@@ -46,26 +33,23 @@ export function Statement({ text }: { text: string }) {
   );
 }
 
-/** An empty room built up layer by layer. Without motion: the finished room and every caption. */
 export function Transformation({ title, note, captions }: { title: string; note: string; captions: string[] }) {
   return (
     <section className="room" aria-labelledby="room-title">
       <div className="stage">
-        <h2 id="room-title">{title}</h2>
-        <div className="room-view">
-          <div className="room-frame glass cut">
-            <div className="room-layers" role="img" aria-label={`${title}. ${note}`}>
-              {ROOM_LAYERS.map((src) => (
-                // eslint-disable-next-line @next/next/no-img-element -- static renders in public/
-                <img key={src} data-layer src={src} alt="" loading="lazy" width={1080} height={1350} />
-              ))}
-            </div>
-          </div>
+        <h2 id="room-title" className="page heading">
+          {title}
+        </h2>
+        <div className="room-view cut" role="img" aria-label={`${title}. ${note} of one living room.`}>
+          {ROOM_LAYERS.map((src) => (
+            // eslint-disable-next-line @next/next/no-img-element -- static renders in public/
+            <img key={src} data-layer src={src} alt="" loading="lazy" width={1080} height={1350} />
+          ))}
         </div>
         <p className="room-note">{note}</p>
-        <ol className="room-captions">
-          {captions.map((caption, i) => (
-            <li key={i} data-caption>
+        <ol className="room-captions page">
+          {captions.map((caption) => (
+            <li key={caption} data-caption>
               {caption}
             </li>
           ))}
@@ -85,18 +69,18 @@ export function Interiors({ title, more, rooms }: { title: string; more: string;
         <ul>
           {rooms.map((room) => (
             <li key={room.slug} data-stacked>
-              <Link href={`/interior/${room.slug}`} className="stack-card cut">
-                <span className="mask">
-                  <Photo photo={room.photo} sizes="(min-width: 64rem) 71rem, 100vw" />
+              <Link href={`/interior/${room.slug}`} className="stack-card cut press">
+                <span className="mask" data-mask>
+                  <Photo photo={room.photo} sizes="(min-width: 1024px) 1136px, 100vw" />
                 </span>
                 <span className="card-name">{room.name}</span>
               </Link>
             </li>
           ))}
         </ul>
-        <ButtonLink href="/interior" variant="secondary">
+        <Link href="/interior" className="text-link press">
           {more}
-        </ButtonLink>
+        </Link>
       </div>
     </section>
   );
@@ -109,19 +93,40 @@ export function FurnitureGallery({ title, categories }: { title: string; categor
         <h2 id="furniture" className="page big" data-rise>
           {title}
         </h2>
-        <Stagger as="ul" className="gallery-track">
+        <ul className="gallery-track">
           {categories.map((category) => (
             <li key={category.slug}>
-              <a href={`/furniture/${category.slug}`} className="gallery-card cut" data-expand>
-                <span className="mask">
-                  <Photo photo={category.photo} sizes="(min-width: 64rem) 30rem, 80vw" />
+              <a href={`/furniture/${category.slug}`} className="gallery-card cut press" data-expand>
+                <span className="mask" data-mask>
+                  <Photo photo={category.photo} sizes="(min-width: 1024px) 560px, 80vw" />
                 </span>
                 <span className="card-name">{category.name}</span>
               </a>
             </li>
           ))}
-        </Stagger>
+        </ul>
       </div>
+    </section>
+  );
+}
+
+export function Services({ title, services }: { title: string; services: Service[] }) {
+  return (
+    <section className="services page" aria-labelledby="services">
+      <h2 id="services" className="big" data-rise>
+        {title}
+      </h2>
+      <ul className="grid-12">
+        {services.map((service, i) => (
+          <li key={service.id} className="col-span-4" data-rise={i}>
+            <span className="services-photo cut">
+              <Photo photo={service.photo} sizes="(min-width: 48rem) 360px, 100vw" />
+            </span>
+            <h3>{service.name}</h3>
+            <p>{service.description}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -130,14 +135,12 @@ export function Closing({ title, button, href }: { title: string; button: string
   return (
     <section className="closing" aria-labelledby="closing">
       <div className="closing-shape" aria-hidden="true" />
-      <Stagger className="closing-words">
-        <h2 id="closing" className="big">
-          {title}
-        </h2>
-        <div>
-          <ChatButton href={href} label={button} className="btn-large" />
-        </div>
-      </Stagger>
+      <h2 id="closing" className="display" data-rise>
+        {title}
+      </h2>
+      <a href={href} className="whatsapp cut press" data-rise rel="noopener">
+        {button}
+      </a>
     </section>
   );
 }
