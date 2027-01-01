@@ -84,23 +84,23 @@ Done when: all links reach the right category, the story still reads correctly w
 
 ## Step 5: Interior page
 
-- A category bar at the top: kitchen, bedroom, living room and the rest.
-- All works show first. Tapping a category filters to that room and has its own shareable address.
-- Every work has photos and a description, and opens in a larger view.
+- A sticky, swipeable bar: All, Kitchen, Bedroom, Living Room, Worship Area, Bathroom, Office.
+- All works show first. Tapping a room filters to it with a smooth transition, and has its own shareable address.
+- Every work has photos and a description, and opens in a full-screen gallery with swipe and close.
 
-Done when: filtering works, back and refresh keep the chosen category, and an empty category shows a helpful message.
+Done when: filtering works, back and refresh keep the chosen room, and an empty room shows a helpful message.
 
 ## Step 6: Budget calculator
 
-At the end of the interior page, one question at a time with a progress marker and a back button.
+At the end of the interior page, one question at a time with a progress bar and a Back button.
 
-1. Which place: house, office and others.
-2. Which areas: living hall, kitchen, bedroom, worship area and the rest. Several can be chosen.
-3. How many rooms in total.
+1. Place: House, Apartment, Office, Shop, Other.
+2. Areas to design, suited to the place. Several can be chosen. The admin edits each list.
+3. Number of rooms, with + and - buttons.
 4. Budget: a slider from ₹50,000 to ₹5,00,00,000. It moves in proportional steps, because an even scale would squeeze every budget under ₹10 lakh into 2% of the bar.
-5. Contact: opens WhatsApp with the message ready.
+5. Summary, with a button that opens WhatsApp with the message ready.
 
-Message: `Hi, I want interior work for my place. Place: House. Areas: Kitchen, Bedroom. Total rooms: 4. Budget: ₹12,00,000.`
+Message: `Hi, I want interior work for my place. Place: House, Areas: Kitchen, Bedroom, Rooms: 4, Budget: ₹12,00,000`
 
 Done when: tests cover the message and both ends of the slider, answers survive a refresh, and the link opens WhatsApp with the right text.
 
