@@ -6,12 +6,12 @@ export function buildReveals(root: HTMLElement) {
     [...root.querySelectorAll<HTMLElement>(selector)].filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   const once = (el: Element) => ({ trigger: el, start: "top 88%", once: true });
 
-  below("[data-rise]").forEach((el) => gsap.from(el, { opacity: 0, y: 32, duration: 0.8, ease: "power3.out", scrollTrigger: once(el) }));
+  below("[data-rise]").forEach((el) => gsap.from(el, { opacity: 0, y: 24, duration: 0.62, ease: "power3.out", scrollTrigger: once(el) }));
   below("[data-mask]").forEach((el) =>
     gsap.fromTo(
       el,
       { clipPath: "inset(14% 10% 14% 10%)", opacity: 0 },
-      { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: once(el) },
+      { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.62, ease: "power3.out", scrollTrigger: once(el) },
     ),
   );
 }

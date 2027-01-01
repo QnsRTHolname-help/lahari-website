@@ -131,7 +131,9 @@ test("meets the phone rules", async ({ page }) => {
     const found: string[] = [];
     if (document.documentElement.scrollWidth > window.innerWidth) found.push("page scrolls sideways");
     for (const el of document.querySelectorAll<HTMLElement>("main :is(a, button, input)")) {
-      if (el.offsetWidth && (el.offsetWidth < 48 || el.offsetHeight < 48)) found.push(`small target: ${el.textContent}`);
+      // A card's link covers the whole card.
+      const target = el.matches(".card-link") ? el.closest<HTMLElement>(".card")! : el;
+      if (target.offsetWidth && (target.offsetWidth < 48 || target.offsetHeight < 48)) found.push(`small target: ${el.textContent}`);
     }
     for (const el of document.querySelectorAll<HTMLElement>("main *:not(script, style, noscript)")) {
       const hasText = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim());
