@@ -4,12 +4,11 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import type { InteriorWork } from "../../lib/interior";
 import type { PageContent } from "../../lib/page-content";
 import { photoSrcSet, photoUrl } from "../../lib/photos";
 import { prefersReducedMotion } from "../reduced-motion";
-import { Stagger } from "../stagger";
 import { useSmoothScroll } from "../use-smooth-scroll";
 import { Gallery, type GalleryHandle } from "./gallery";
 import { buildReveals } from "./reveals";
@@ -120,7 +119,7 @@ export function Works({ text, rooms, works: all, siteName }: Props) {
                 </div>
               </li>
             ))}
-          </Stagger>
+          </ul>
         ) : (
           <div key={slug} className="works-empty">
             <h2 className="text-heading lg:text-display">{text.interior_empty_title.replace("{room}", room?.name.toLowerCase() ?? "")}</h2>
