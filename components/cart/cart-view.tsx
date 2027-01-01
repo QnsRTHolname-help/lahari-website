@@ -62,7 +62,7 @@ export function CartView({ words, productsButton, whatsappNumber }: Props) {
     return (
       <>
         {notice}
-        <p className="mb-6">{words.cart_empty_text}</p>
+        <p className="mb-8 text-lead text-cocoa">{words.cart_empty_text}</p>
         <ButtonLink href="/furniture/products">{productsButton}</ButtonLink>
       </>
     );
@@ -84,46 +84,48 @@ export function CartView({ words, productsButton, whatsappNumber }: Props) {
   return (
     <>
       {notice}
-      <ul className="grid gap-4">
-        {items.map(({ product, quantity }) => (
-          <li key={product.id} data-testid="cart-line" className="glass cut grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3 p-4 [--cut:2rem]">
-            <div className="relative self-start">
-              <PhotoFrame photo={product.photo} alt="" sizes="6rem" className="aspect-square" />
-              {product.isPlaceholder && <SampleMark className="absolute inset-x-1.5 bottom-1.5 text-center" />}
-            </div>
-            <div>
-              <Link href={productPath(product)} className="flex min-h-12 items-center font-semibold underline-offset-4 hover:underline">
-                {product.name}
-              </Link>
-              <p>{product.tag}</p>
-              <p className="font-display text-title font-semibold lining-nums">{formatRupees(product.price * quantity)}</p>
-              <p className="font-display text-[1.25rem] font-semibold text-cocoa lining-nums">{formatRupees(product.price)} each</p>
-            </div>
-            <div className="col-span-2 flex flex-wrap items-center justify-between gap-2">
-              <div role="group" aria-label={`Quantity of ${product.name}`} className="flex items-center rounded-full border-2 border-cocoa">
-                <button type="button" aria-label={`One less ${product.name}`} disabled={quantity === 1}
-                  onClick={() => changeQuantity(product.id, quantity - 1)}
-                  className="size-12 rounded-full text-2xl disabled:opacity-40">−</button>
-                <span aria-live="polite" className="min-w-10 text-center font-display text-title font-semibold lining-nums">{quantity}</span>
-                <button type="button" aria-label={`One more ${product.name}`} disabled={quantity === MAX_QUANTITY}
-                  onClick={() => changeQuantity(product.id, quantity + 1)}
-                  className="size-12 rounded-full text-2xl disabled:opacity-40">+</button>
+      <div className="grid-12 gap-y-4">
+        <ul className="col-span-full grid gap-4 self-start lg:col-span-7">
+          {items.map(({ product, quantity }) => (
+            <li key={product.id} data-testid="cart-line" className="glass cut grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3 p-4 [--cut:2rem]">
+              <div className="relative self-start">
+                <PhotoFrame photo={product.photo} alt="" sizes="6rem" className="aspect-square" />
+                {product.isPlaceholder && <SampleMark className="absolute inset-x-1.5 bottom-1.5 text-center" />}
               </div>
-              <button type="button" aria-label={`Remove ${product.name}`} onClick={() => removeProducts([product.id])}
-                className="min-h-12 px-3 underline underline-offset-4">Remove</button>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="glass cut mt-4 p-5 [--cut:2rem]">
-      <p className="flex justify-between items-baseline pb-4 font-display text-heading font-semibold">
-        <span>Total</span>
-        <span data-testid="cart-total" className="lining-nums">{formatRupees(cartTotal(items))}</span>
-      </p>
-      <ButtonLink href={whatsappLink(whatsappNumber, orderMessage(words.cart_message, items))} variant="whatsapp" className="btn-large w-full">
-        {words.cart_button}
-      </ButtonLink>
-      <p className="mt-3 text-center">{words.cart_note}</p>
+              <div>
+                <Link href={productPath(product)} className="flex min-h-12 items-center font-semibold underline-offset-4 hover:underline">
+                  {product.name}
+                </Link>
+                <p className="text-cocoa">{product.tag}</p>
+                <p className="font-display text-title font-semibold lining-nums">{formatRupees(product.price * quantity)}</p>
+                <p className="font-display text-[1.25rem] font-semibold text-cocoa lining-nums">{formatRupees(product.price)} each</p>
+              </div>
+              <div className="col-span-2 flex flex-wrap items-center justify-between gap-2">
+                <div role="group" aria-label={`Quantity of ${product.name}`} className="flex items-center rounded-full border-2 border-cocoa">
+                  <button type="button" aria-label={`One less ${product.name}`} disabled={quantity === 1}
+                    onClick={() => changeQuantity(product.id, quantity - 1)}
+                    className="size-12 rounded-full text-2xl disabled:opacity-40">−</button>
+                  <span aria-live="polite" className="min-w-10 text-center font-display text-title font-semibold lining-nums">{quantity}</span>
+                  <button type="button" aria-label={`One more ${product.name}`} disabled={quantity === MAX_QUANTITY}
+                    onClick={() => changeQuantity(product.id, quantity + 1)}
+                    className="size-12 rounded-full text-2xl disabled:opacity-40">+</button>
+                </div>
+                <button type="button" aria-label={`Remove ${product.name}`} onClick={() => removeProducts([product.id])}
+                  className="min-h-12 px-3 underline underline-offset-4">Remove</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="glass cut col-span-full self-start p-5 [--cut:2rem] lg:sticky lg:top-26 lg:col-span-5 lg:p-8">
+          <p className="flex items-baseline justify-between pb-4 font-display text-heading font-semibold">
+            <span>Total</span>
+            <span data-testid="cart-total" className="lining-nums">{formatRupees(cartTotal(items))}</span>
+          </p>
+          <ButtonLink href={whatsappLink(whatsappNumber, orderMessage(words.cart_message, items))} variant="whatsapp" className="btn-large w-full">
+            {words.cart_button}
+          </ButtonLink>
+          <p className="mt-3 text-center text-cocoa">{words.cart_note}</p>
+        </div>
       </div>
     </>
   );
