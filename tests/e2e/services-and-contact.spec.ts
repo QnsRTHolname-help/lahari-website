@@ -18,7 +18,7 @@ test("a service opens in place and offers its own WhatsApp enquiry", async ({ pa
 test("the contact form checks each card, keeps answers on Back and ends in WhatsApp", async ({ page, context }) => {
   await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
   const posted: string[] = [];
-  page.on("request", (request) => { if (request.method() !== "GET" && !request.url().endsWith("/api/count")) posted.push(request.url()); });
+  page.on("request", (request) => { if (request.method() !== "GET") posted.push(request.postData() ?? ""); });
 
   await page.goto("/contact");
   const next = page.getByRole("button", { name: "Next" });
@@ -60,15 +60,20 @@ test("the contact form checks each card, keeps answers on Back and ends in Whats
   expect(new URL(chat.url()).searchParams.get("text")).toBe(
     "Hi, I would like to get in touch.\nName: Asha\nPhone: +919000000000\nInterested in: Custom furniture\nMessage: A wardrobe & a desk",
   );
-  expect(posted).toEqual([]);
+  // Visits and WhatsApp taps are counted, but nothing typed is sent.
+  expect(posted.filter((body) => /asha|90000|wardrobe|custom furniture/i.test(body))).toEqual([]);
 });
 
-test("contact offers a call and shows the address with a map link", async ({ page }) => {
+test("contact shows the client's number, address and map", async ({ page }) => {
+  await page.route("https://www.google.com/**", (route) => route.fulfill({ contentType: "text/html", body: "Map" }));
   await page.goto("/contact");
-  await expect(page.getByRole("main").getByRole("link", { name: "Chat on WhatsApp" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Call \+91/ })).toHaveAttribute("href", /^tel:\+91\d{10}$/);
-  await expect(page.getByText("Vamanjoor, Mangaluru")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open in Google Maps" })).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\//);
+  const main = page.getByRole("main");
+  const address = "1st Floor, Smart City Complex, Thiruvail, Vamanjoor, Mangaluru, Karnataka 575028";
+  await expect(main.getByRole("link", { name: "Chat on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/918310084646\?/);
+  await expect(main.getByRole("link", { name: "Call +91 83100 84646" })).toHaveAttribute("href", "tel:+918310084646");
+  await expect(main.getByText(address)).toBeVisible();
+  await expect(main.getByTitle("Map of our address")).toHaveAttribute("src", new RegExp(encodeURIComponent(address)));
+  await expect(main.getByRole("link", { name: "Open in Google Maps" })).toBeVisible();
 });
 
 for (const [path, title] of [["/services", "Services"], ["/contact", "Contact"]]) {
