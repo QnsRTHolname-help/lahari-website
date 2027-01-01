@@ -138,6 +138,7 @@ export const PAGES = pages({
     path: "/contact",
     fields: {
       contact_title: short("Heading", "Contact"),
+      contact_text: long("Text under the heading", "Chat, call or visit us, or answer four short questions."),
       contact_visit_title: short("Address part: heading", "Visit us"),
       contact_form_title: short("Questions: heading", "Send us your details"),
       contact_name_question: short("Question 1, name", "What is your name?"),
