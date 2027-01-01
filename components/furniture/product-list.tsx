@@ -18,7 +18,7 @@ export function ProductList({ title, words, products }: Props) {
         </p>
       ) : (
         <Stagger as="ul" onLoad className="grid-12 gap-y-6">
-          {products.map((product) => <ProductCard key={product.id} product={product} />)}
+          {products.map((product, i) => <ProductCard key={product.id} product={product} priority={i === 0} />)}
         </Stagger>
       )}
     </Container>
